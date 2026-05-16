@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useAuthStore } from '../../store/authStore';
+import Step1Companies from './Step1Companies';
+import Step2Date from './Step2Date';
+import Step3Language from './Step3Language';
+import Step4Comfort from './Step4Comfort';
+import Step5Time from './Step5Time';
+
+const STEPS = [Step1Companies, Step2Date, Step3Language, Step4Comfort, Step5Time];
+const LABELS = ['Target Companies', 'Target Date', 'Language', 'Comfort Level', 'Daily Time'];
+
+export default function OnboardingLayout() {
+  const { step } = useParams();
+  const current = Math.max(1, Math.min(parseInt(step) || 1, STEPS.length));
+  const navigate = useNavigate();
+  const { updateUser } = useAuthStore();
+  const [data, setData] = useState({});
+
+  const StepComponent = STEPS[current - 1];
+
+  const next = (stepData) => {
+    const updated = { ...data, ...stepData };
+    setData(updated);
+    if (current < STEPS.length) {
+      navigate(`/onboarding/${current + 1}`);
+    } else {
+      updateUser({ onboardingComplete: true, ...updated });
+      navigate('/app/dashboard');
+    }
+  };
+
+  const prev = () => { if (current > 1) navigate(`/onboarding/${current - 1}`); };
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FC] dark:bg-[#0C0E14] flex items-center justify-center p-6">
+      <div className="w-full max-w-xl">
+        {/* Logo */}
+        <div className="text-2xl font-bold gradient-text text-center mb-8">PPP</div>
+
+        {/* Progress */}
+        <div className="flex items-center gap-2 mb-8">
+          {STEPS.map((_, i) => (
+            <div key={i} className={`flex-1 h-1.5 rounded-full transition-all ${i < current ? 'bg-indigo-500' : 'bg-[#E2E6F0] dark:bg-[#272A38]'}`} />
+          ))}
+        </div>
+
+        <div className="mb-2 text-xs font-medium text-indigo-500 uppercase tracking-wider">Step {current} of {STEPS.length}</div>
+        <div className="mb-6 text-xs text-[#3d4468] dark:text-[#8890A8]">{LABELS[current - 1]}</div>
+
+        <StepComponent data={data} onNext={next} onBack={current > 1 ? prev : null} />
+      </div>
+    </div>
+  );
+}

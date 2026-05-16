@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@variant dark (&:is(.dark *));
+
+@theme {
+  --font-family-sans: 'Inter', system-ui, sans-serif;
+  --font-family-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+/* ─────────────────────────────────────────────────────────────────────
+   PAGE BACKGROUND
+   Light: rich indigo-purple base so blobs are vivid even in daylight.
+          The base colour itself must be saturated — pale bases kill glass.
+   Dark : near-black — unchanged, already looks great.
+───────────────────────────────────────────────────────────────────── */
+html {
+  min-height: 100%;
+  color: #07090f;
+
+  /* Saturated indigo-blue base — this is key */
+  background-color: #b8c0f0;
+
+  background-image:
+    /* Top-left indigo flare */
+    radial-gradient(ellipse 60% 55% at  5%  0%,  rgba(79,82,217,0.75)  0%, transparent 65%),
+    /* Top-right violet flare */
+    radial-gradient(ellipse 50% 45% at 95% 8%,   rgba(139,92,246,0.65) 0%, transparent 60%),
+    /* Centre-bottom blue smudge */
+    radial-gradient(ellipse 55% 50% at 50% 70%,  rgba(59,130,246,0.50) 0%, transparent 65%),
+    /* Bottom-right purple smudge */
+    radial-gradient(ellipse 45% 42% at 88% 95%,  rgba(124,58,237,0.60) 0%, transparent 58%),
+    /* Bottom-left emerald accent */
+    radial-gradient(ellipse 50% 45% at 10% 90%,  rgba(16,185,129,0.35) 0%, transparent 62%),
+    /* Mid pink accent */
+    radial-gradient(ellipse 38% 35% at 72% 38%,  rgba(236,72,153,0.30) 0%, transparent 55%);
+}
+
+html.dark {
+  color: #F0F2FF;
+  background-color: #080a12;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 10%  5%,  rgba(99,102,241,0.40) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 42% at 90% 15%,  rgba(168,85,247,0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 46% at 50% 56%,  rgba(59,130,246,0.25) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 40% at 85% 90%,  rgba(124,58,237,0.30) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 48% at 15% 86%,  rgba(16,185,129,0.18) 0%, transparent 65%);
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  min-height: 100vh;
+  background: transparent;
+  color: inherit;
+}
+
+/* ── Gradient text ───────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, #4F52D9, #7C3AED);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   GLASS — LIGHT
+   Key insight: the dark theme uses rgba(10,12,22,0.36) — a dark tint
+   that lets vivid blobs shine through. We mirror that logic:
+   use a very low white opacity (0.12) so the coloured background bleeds
+   through heavily, just like dark mode bleeds its dark backdrop.
+   High saturate(220%) intensifies whatever colour passes through.
+───────────────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(220%);
+  -webkit-backdrop-filter: blur(22px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.70) inset,   /* glass top-edge shine */
+    0 8px 32px  rgba(79, 82, 217, 0.18),           /* indigo depth glow  */
+    0 2px  6px  rgba(0, 0, 0, 0.10);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   GLASS — DARK  (unchanged — already perfect)
+───────────────────────────────────────────────────────────────────── */
+html.dark .glass {
+  background: rgba(10, 12, 22, 0.36);
+  backdrop-filter: blur(22px) saturate(220%);
+  -webkit-backdrop-filter: blur(22px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.13) inset,
+    0 8px 32px  rgba(99, 102, 241, 0.22),
+    0 2px  8px  rgba(0, 0, 0, 0.44);
+}
+
+/* ── Hover lift ──────────────────────────────────────────────────────── */
+.glass-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  will-change: transform;
+}
+
+/* Light hover — stronger coloured glow to make blobs pop */
+.glass-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.80);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
+    0 14px 44px rgba(79, 82, 217, 0.30),
+    0 4px 12px  rgba(0, 0, 0, 0.10);
+}
+
+html.dark .glass-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.20) inset,
+    0 14px 44px rgba(99, 102, 241, 0.36),
+    0 4px 14px  rgba(0, 0, 0, 0.55);
+}
+
+/* ── Card entrance animation (composited only) ───────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-animate {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.card-visible {
+  animation: fadeUp 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.35); border-radius: 3px; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.45); }

@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPP — Placement Preparation Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══ LANDING PAGE ═══ -->
+<div id="page-landing" class="page active">
+  <!-- Sticky Nav -->
+  <nav class="landing-nav">
+    <div class="nav-inner">
+      <div class="logo-text">PPP</div>
+      <div class="nav-links">
+        <a href="#" onclick="showPage('landing')">Features</a>
+        <a href="#">Companies</a>
+        <a href="#">Pricing</a>
+        <a href="#" onclick="showPage('login')">Login</a>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('signup')">Sign Up Free</button>
+      <button class="mobile-menu-btn" onclick="toggleMobileNav()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="#">Features</a>
+      <a href="#">Companies</a>
+      <a href="#">Pricing</a>
+      <a href="#" onclick="showPage('login')">Login</a>
+      <button class="btn btn-primary" onclick="showPage('signup')">Sign Up Free</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🎓 Designed for Indian Engineering Students</div>
+      <h1 class="hero-headline">Crack your placement,<br><span class="gradient-text">one focused day at a time.</span></h1>
+      <p class="hero-sub">Learn first. Practice second. Test third. With senior wisdom at every step — built for TCS, Infosys, Wipro, Amazon & more.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" onclick="showPage('signup')">Start Free</button>
+        <button class="btn btn-secondary btn-lg">▶ Watch Demo</button>
+      </div>
+      <div class="trust-strip">
+        <span class="trust-text">Trusted by <strong>500+ students</strong> across <strong>30+ colleges</strong></span>
+        <div class="college-logos">
+          <span class="college-pill">VIT</span>
+          <span class="college-pill">SRM</span>
+          <span class="college-pill">Anna Univ</span>
+          <span class="college-pill">NIT</span>
+          <span class="college-pill">BITS</span>
+          <span class="college-pill">+25 more</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section">
+    <h2 class="section-title">Everything you need to crack placements</h2>
+    <div class="features-grid">
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background: linear-gradient(135deg,#6366F1,#8B5CF6)">🗺️</div>
+        <h3>Personalized Roadmap</h3>
+        <p>AI-generated stage-by-stage plan based on your target companies and timeline.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background: linear-gradient(135deg,#10B981,#059669)">📚</div>
+        <h3>Subject Sheets</h3>
+        <p>Curated DSA, DBMS, OS, CN sheets with LeetCode, GFG, HackerRank links.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background: linear-gradient(135deg,#F59E0B,#D97706)">🔄</div>
+        <h3>Spaced Repetition</h3>
+        <p>Smart revision scheduling so you never forget what you've learned.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background: linear-gradient(135deg,#3B82F6,#1D4ED8)">📄</div>
+        <h3>AI Resume Builder</h3>
+        <p>ATS-optimized resume with AI-generated bullet points from your PPP progress.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background: linear-gradient(135deg,#EF4444,#DC2626)">🎤</div>
+        <h3>AI Interview Bot</h3>
+        <p>Dynamic mock interviews with real-time feedback on content, structure, and confidence.</p>
+      </div>
+      <div class="feature-card glass-card">
+        <div class="feature-icon" style="background: linear-gradient(135deg,#8B5CF6,#7C3AED)">👥</div>
+        <h3>Senior Wisdom</h3>
+        <p>Real comments from placed seniors embedded at every topic, problem, and question.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section class="compare-section">
+    <h2 class="section-title">How PPP compares</h2>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="highlight-col">PPP ✦</th>
+            <th>LeetCode</th>
+            <th>GeeksforGeeks</th>
+            <th>PrepInsta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Personalized Roadmap</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+          <tr><td>Senior Wisdom Embedded</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+          <tr><td>Learn → Practice → Test Loop</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="partial">~</td><td class="partial">~</td></tr>
+          <tr><td>AI Resume Builder</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+          <tr><td>AI Mock Interview</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+          <tr><td>Company-Specific Prep</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="partial">~</td><td class="check">✓</td></tr>
+          <tr><td>Spaced Repetition</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+          <tr><td>Friend Circle</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+          <tr><td>No Public Leaderboard</td><td class="highlight-col check">✓</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials-section">
+    <h2 class="section-title">From students who got placed</h2>
+    <div class="testimonials-carousel" id="testimonials-carousel">
+      <div class="testimonial-card glass-card active">
+        <div class="testimonial-quote">"PPP's roadmap was the only thing that gave me clarity. I stopped jumping between random YouTube videos and actually followed a plan."</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">K</div>
+          <div>
+            <div class="author-name">Karthik S.</div>
+            <div class="author-meta">Infosys Systems Engineer '25 · VIT Chennai</div>
+          </div>
+          <div class="company-badge">Infosys</div>
+        </div>
+      </div>
+      <div class="testimonial-card glass-card">
+        <div class="testimonial-quote">"The senior comments on each DSA topic literally saved me. I knew exactly what TCS asks and what to skip."</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div>
+            <div class="author-name">Priya M.</div>
+            <div class="author-meta">TCS Digital '25 · Anna University</div>
+          </div>
+          <div class="company-badge">TCS</div>
+        </div>
+      </div>
+      <div class="testimonial-card glass-card">
+        <div class="testimonial-quote">"The AI resume builder helped me get an ATS score of 91. I got shortlisted from 3 out of 4 companies I applied to."</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">R</div>
+          <div>
+            <div class="author-name">Rohit V.</div>
+            <div class="author-meta">Wipro Turbo '25 · SRM Institute</div>
+          </div>
+          <div class="company-badge">Wipro</div>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-dots">
+      <span class="dot active" onclick="goToSlide(0)"></span>
+      <span class="dot" onclick="goToSlide(1)"></span>
+      <span class="dot" onclick="goToSlide(2)"></span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">PPP</div>
+      <div class="footer-links">
+        <a href="#">GitHub</a>
+        <a href="#">About</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-copy">© 2026 PPP. Built for Indian engineering students.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══ SIGNUP PAGE ═══ -->
+<div id="page-signup" class="page">
+  <div class="auth-split">
+    <div class="auth-form-side">
+      <div class="auth-logo" onclick="showPage('landing')">PPP</div>
+      <div class="auth-form-wrap">
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-sub">Start your placement journey today. Free forever.</p>
+
+        <button class="btn btn-google">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/><path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/><path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/><path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/></svg>
+          Continue with Google
+        </button>
+
+        <div class="divider"><span>OR</span></div>
+
+        <form class="auth-form" onsubmit="return false">
+          <div class="form-group">
+            <input type="text" id="signup-name" class="form-input" placeholder=" " required>
+            <label class="form-label">Full Name</label>
+          </div>
+          <div class="form-group">
+            <input type="email" id="signup-email" class="form-input" placeholder=" " required>
+            <label class="form-label">Email Address</label>
+          </div>
+          <div class="form-group password-group">
+            <input type="password" id="signup-password" class="form-input" placeholder=" " required oninput="updateStrength(this.value)">
+            <label class="form-label">Password</label>
+            <button type="button" class="eye-toggle" onclick="togglePassword('signup-password')">👁</button>
+            <div class="strength-bar">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <div class="strength-label" id="strength-label">Enter a password</div>
+          </div>
+          <div class="form-group password-group">
+            <input type="password" id="signup-confirm" class="form-input" placeholder=" " required>
+            <label class="form-label">Confirm Password</label>
+            <button type="button" class="eye-toggle" onclick="togglePassword('signup-confirm')">👁</button>
+          </div>
+          <div class="form-group">
+            <input type="text" id="signup-college" class="form-input" placeholder=" " autocomplete="off" oninput="filterColleges(this.value)">
+            <label class="form-label">College Name</label>
+            <div class="autocomplete-list" id="college-dropdown"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <select class="form-input form-select" id="signup-branch">
+                <option value="">Branch</option>
+                <option>CSE</option><option>IT</option><option>ECE</option>
+                <option>EEE</option><option>Mechanical</option><option>Civil</option>
+                <option>AI/ML</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <select class="form-input form-select" id="signup-year">
+                <option value="">Grad Year</option>
+                <option>2026</option><option>2027</option><option>2028</option><option>2029</option>
+              </select>
+            </div>
+          </div>
+          <div class="year-selector">
+            <div class="year-label">Current Year</div>
+            <div class="segmented-control">
+              <button type="button" class="seg-btn active" onclick="selectSeg(this)">1st Year</button>
+              <button type="button" class="seg-btn" onclick="selectSeg(this)">2nd Year</button>
+              <button type="button" class="seg-btn" onclick="selectSeg(this)">3rd Year</button>
+              <button type="button" class="seg-btn" onclick="selectSeg(this)">Final Year</button>
+            </div>
+          </div>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="terms-check">
+              <span class="checkmark"></span>
+              I agree to PPP's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </label>
+          </div>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="marketing-check">
+              <span class="checkmark"></span>
+              Send me weekly placement tips and drive alerts
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" onclick="showPage('onboarding')">Create Free Account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="#" onclick="showPage('login')">Log in</a></p>
+      </div>
+    </div>
+    <div class="auth-quote-side">
+      <div class="quote-rotator" id="quote-rotator">
+        <div class="quote-item active">
+          <div class="quote-avatar">K</div>
+          <blockquote>"The roadmap kept me on track when I felt overwhelmed. I followed it daily for 3 months and landed Infosys on day 1."</blockquote>
+          <div class="quote-meta">
+            <strong>Karthik S.</strong>
+            <span>Infosys Systems Engineer</span>
+            <div class="company-badge">Infosys '25</div>
+          </div>
+        </div>
+        <div class="quote-item">
+          <div class="quote-avatar">P</div>
+          <blockquote>"Senior comments saved me hours of guessing. Every topic had real context from people who sat in the exact same room."</blockquote>
+          <div class="quote-meta">
+            <strong>Priya M.</strong>
+            <span>TCS Digital Engineer</span>
+            <div class="company-badge">TCS '25</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LOGIN PAGE ═══ -->
+<div id="page-login" class="page">
+  <div class="auth-split">
+    <div class="auth-form-side">
+      <div class="auth-logo" onclick="showPage('landing')">PPP</div>
+      <div class="auth-form-wrap">
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Pick up where you left off.</p>
+
+        <button class="btn btn-google">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/><path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/><path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/><path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/></svg>
+          Continue with Google
+        </button>
+
+        <div class="divider"><span>OR</span></div>
+
+        <form class="auth-form" onsubmit="return false">
+          <div class="form-group">
+            <input type="email" class="form-input" placeholder=" " required>
+            <label class="form-label">Email Address</label>
+          </div>
+          <div class="form-group password-group">
+            <input type="password" id="login-password" class="form-input" placeholder=" " required>
+            <label class="form-label">Password</label>
+            <button type="button" class="eye-toggle" onclick="togglePassword('login-password')">👁</button>
+          </div>
+          <div class="form-row-space">
+            <label class="checkbox-label small">
+              <input type="checkbox"><span class="checkmark"></span> Remember me for 30 days
+            </label>
+            <a href="#" onclick="showPage('forgot')" class="link-muted">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" onclick="showPage('dashboard')">Log In</button>
+        </form>
+        <p class="auth-switch">New to PPP? <a href="#" onclick="showPage('signup')">Create an account</a></p>
+      </div>
+    </div>
+    <div class="auth-quote-side">
+      <div class="quote-item active" style="display:flex;flex-direction:column;align-items:center;gap:24px;padding:48px">
+        <div class="quote-avatar large">R</div>
+        <blockquote style="font-size:1.2rem;text-align:center;font-style:italic;color:var(--text-secondary)">"I cracked Wipro Turbo, Cognizant GenC, and TCS Digital in the same season. PPP's company-specific prep made the difference."</blockquote>
+        <div class="quote-meta" style="text-align:center">
+          <strong>Rohit V.</strong>
+          <span>Wipro Elite Engineer '25</span>
+          <div class="company-badge">Wipro '25</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FORGOT PASSWORD ═══ -->
+<div id="page-forgot" class="page">
+  <div class="centered-page">
+    <div class="centered-card glass-card">
+      <div class="card-icon">🔒</div>
+      <h1>Forgot your password?</h1>
+      <p class="text-secondary">No worries. We'll send you a reset link.</p>
+      <div class="form-group" style="margin-top:24px">
+        <input type="email" class="form-input" placeholder=" ">
+        <label class="form-label">Email Address</label>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="showForgotSuccess()">Send Reset Link</button>
+      <p style="margin-top:16px;text-align:center"><a href="#" onclick="showPage('login')" class="link-muted">← Remember it? Back to login</a></p>
+    </div>
+    <div class="centered-card glass-card success-state" id="forgot-success" style="display:none">
+      <div class="card-icon">✅</div>
+      <h1>Check your email</h1>
+      <p class="text-secondary">We sent a password reset link to <strong>user@email.com</strong>. The link expires in 1 hour.</p>
+      <button class="btn btn-secondary btn-full" id="resend-btn" onclick="startResendTimer()">Resend email</button>
+      <p style="margin-top:16px;text-align:center"><a href="#" onclick="showPage('login')" class="link-muted">← Back to login</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONBOARDING QUIZ ═══ -->
+<div id="page-onboarding" class="page">
+  <div class="onboarding-wrap">
+    <div class="onboarding-progress">
+      <div class="progress-steps">
+        <div class="prog-step active" id="prog-1">1</div>
+        <div class="prog-line"></div>
+        <div class="prog-step" id="prog-2">2</div>
+        <div class="prog-line"></div>
+        <div class="prog-step" id="prog-3">3</div>
+        <div class="prog-line"></div>
+        <div class="prog-step" id="prog-4">4</div>
+        <div class="prog-line"></div>
+        <div class="prog-step" id="prog-5">5</div>
+      </div>
+      <div class="prog-label" id="prog-label">Step 1 of 5</div>
+    </div>
+
+    <!-- Screen 1: Companies -->
+    <div class="onboard-screen active" id="ob-screen-1">
+      <h2>Which companies are you targeting?</h2>
+      <p class="text-secondary">Pick at least 1. You can change this later in settings.</p>
+      <div class="company-grid">
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">TCS</div><div>TCS</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">INF</div><div>Infosys</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">WIP</div><div>Wipro</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">COG</div><div>Cognizant</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">ACC</div><div>Accenture</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">ZOH</div><div>Zoho</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">AMZ</div><div>Amazon</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">MSF</div><div>Microsoft</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">ADO</div><div>Adobe</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">GOG</div><div>Google</div></div>
+        <div class="company-tile" onclick="toggleCompany(this)"><div class="company-logo">FLK</div><div>Flipkart</div></div>
+        <div class="company-tile add-tile" onclick="this.innerHTML='<input type=text placeholder=Search company... style=background:transparent;border:none;outline:none;width:100%;text-align:center;color:var(--text-primary)>'">+ Add Other</div>
+      </div>
+    </div>
+
+    <!-- Screen 2: Timeline -->
+    <div class="onboard-screen" id="ob-screen-2">
+      <h2>When is your target placement drive?</h2>
+      <p class="text-secondary">We'll pace your roadmap to hit this date.</p>
+      <div class="quick-chips">
+        <span class="chip" onclick="selectChip(this)">In 3 months</span>
+        <span class="chip" onclick="selectChip(this)">In 6 months</span>
+        <span class="chip active" onclick="selectChip(this)">In 1 year</span>
+        <span class="chip" onclick="selectChip(this)">I'm flexible</span>
+      </div>
+      <div class="month-grid">
+        <div class="month-card" onclick="selectMonth(this)">Jun '26</div>
+        <div class="month-card" onclick="selectMonth(this)">Jul '26</div>
+        <div class="month-card active" onclick="selectMonth(this)">Aug '26</div>
+        <div class="month-card" onclick="selectMonth(this)">Sep '26</div>
+        <div class="month-card" onclick="selectMonth(this)">Oct '26</div>
+        <div class="month-card" onclick="selectMonth(this)">Nov '26</div>
+        <div class="month-card" onclick="selectMonth(this)">Dec '26</div>
+        <div class="month-card" onclick="selectMonth(this)">Jan '27</div>
+        <div class="month-card" onclick="selectMonth(this)">Feb '27</div>
+        <div class="month-card" onclick="selectMonth(this)">Mar '27</div>
+        <div class="month-card" onclick="selectMonth(this)">Apr '27</div>
+        <div class="month-card" onclick="selectMonth(this)">May '27</div>
+      </div>
+    </div>
+
+    <!-- Screen 3: Language -->
+    <div class="onboard-screen" id="ob-screen-3">
+      <h2>What's your preferred learning language?</h2>
+      <p class="text-secondary">We'll prioritize videos in your language while still showing English alternatives.</p>
+      <div class="lang-grid">
+        <div class="lang-card active" onclick="selectLang(this)">
+          <div class="lang-name">English</div>
+          <div class="lang-script">The universal language</div>
+        </div>
+        <div class="lang-card" onclick="selectLang(this)">
+          <div class="lang-name">Tamil</div>
+          <div class="lang-script">தமிழ் · தமிழ்நாடு</div>
+        </div>
+        <div class="lang-card" onclick="selectLang(this)">
+          <div class="lang-name">Hindi</div>
+          <div class="lang-script">हिन्दी · भारत</div>
+        </div>
+        <div class="lang-card" onclick="selectLang(this)">
+          <div class="lang-name">Telugu</div>
+          <div class="lang-script">తెలుగు · ఆంధ్రప్రదేశ్</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: Self-Assessment -->
+    <div class="onboard-screen" id="ob-screen-4">
+      <h2>How comfortable are you in these areas?</h2>
+      <p class="text-secondary">Be honest. This helps us start at the right level.</p>
+      <div class="slider-list">
+        <div class="slider-item">
+          <div class="slider-header"><span>Data Structures & Algorithms</span><span class="slider-emoji" id="emoji-0">😐</span></div>
+          <input type="range" min="1" max="5" value="3" class="skill-slider" oninput="updateEmoji(this,0)">
+          <div class="slider-labels"><span>Beginner</span><span>Confident</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-header"><span>Aptitude (Quant/Logical/Verbal)</span><span class="slider-emoji" id="emoji-1">😐</span></div>
+          <input type="range" min="1" max="5" value="3" class="skill-slider" oninput="updateEmoji(this,1)">
+          <div class="slider-labels"><span>Beginner</span><span>Confident</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-header"><span>Core CS (DBMS/OS/CN)</span><span class="slider-emoji" id="emoji-2">😐</span></div>
+          <input type="range" min="1" max="5" value="3" class="skill-slider" oninput="updateEmoji(this,2)">
+          <div class="slider-labels"><span>Beginner</span><span>Confident</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-header"><span>Object-Oriented Programming</span><span class="slider-emoji" id="emoji-3">😐</span></div>
+          <input type="range" min="1" max="5" value="3" class="skill-slider" oninput="updateEmoji(this,3)">
+          <div class="slider-labels"><span>Beginner</span><span>Confident</span></div>
+        </div>
+        <div class="slider-item">
+          <div class="slider-header"><span>Communication & Interview Skills</span><span class="slider-emoji" id="emoji-4">😐</span></div>
+          <input type="range" min="1" max="5" value="3" class="skill-slider" oninput="updateEmoji(this,4)">
+          <div class="slider-labels"><span>Beginner</span><span>Confident</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: Time Commitment -->
+    <div class="onboard-screen" id="ob-screen-5">
+      <h2>How much time per day can you commit?</h2>
+      <p class="text-secondary">Consistency beats hours. A focused 1 hour beats a distracted 3 hours.</p>
+      <div class="time-grid">
+        <div class="time-card" onclick="selectTime(this)">
+          <div class="clock-icon">🕐</div>
+          <div class="time-val">1 hour</div>
+          <div class="time-desc">Focused daily habit</div>
+        </div>
+        <div class="time-card active" onclick="selectTime(this)">
+          <div class="clock-icon">🕑</div>
+          <div class="time-val">2 hours</div>
+          <div class="time-desc">Solid daily grind</div>
+        </div>
+        <div class="time-card" onclick="selectTime(this)">
+          <div class="clock-icon">🕒</div>
+          <div class="time-val">3 hours</div>
+          <div class="time-desc">Serious prep mode</div>
+        </div>
+        <div class="time-card" onclick="selectTime(this)">
+          <div class="clock-icon">🕓</div>
+          <div class="time-val">4+ hours</div>
+          <div class="time-desc">Full placement grind</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="onboard-nav">
+      <button class="btn btn-secondary" id="ob-back" onclick="obPrev()" style="visibility:hidden">← Back</button>
+      <button class="btn btn-primary" id="ob-next" onclick="obNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL (Dashboard + all inner pages) ═══ -->
+<div id="page-dashboard" class="page app-shell">
+
+  <!-- Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">PPP</div>
+      <button class="sidebar-close-btn" onclick="closeSidebar()" title="Close menu">✕</button>
+    </div>
+    <div class="user-mini-card">
+      <div class="user-avatar-circle">V</div>
+      <div class="user-info">
+        <div class="user-name">Vishnu K.</div>
+        <div class="stage-badge">Stage 2: Core Building</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" onclick="switchView('dashboard',this);closeSidebar()">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('roadmap',this);closeSidebar()">
+        <span class="nav-icon">🗺️</span><span class="nav-label">Roadmap</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('subjects',this);closeSidebar()">
+        <span class="nav-icon">📚</span><span class="nav-label">Subjects</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('aptitude',this);closeSidebar()">
+        <span class="nav-icon">🧠</span><span class="nav-label">Aptitude</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('resume',this);closeSidebar()">
+        <span class="nav-icon">📄</span><span class="nav-label">Resume</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('interview',this);closeSidebar()">
+        <span class="nav-icon">🎤</span><span class="nav-label">Interview Prep</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('companies',this);closeSidebar()">
+        <span class="nav-icon">🏢</span><span class="nav-label">Companies</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('mocks',this);closeSidebar()">
+        <span class="nav-icon">⏱️</span><span class="nav-label">Mock Tests</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('friends',this);closeSidebar()">
+        <span class="nav-icon">👥</span><span class="nav-label">Friend Circle</span>
+      </a>
+      <a href="#" class="nav-item" onclick="switchView('resources',this);closeSidebar()">
+        <span class="nav-icon">🔖</span><span class="nav-label">Resources</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main area -->
+  <div class="app-main" id="app-main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="hamburger-btn" onclick="openSidebar()" title="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-logo">PPP</div>
+      <div class="search-bar" onclick="openSearch()">
+        <span class="search-icon">🔍</span>
+        <span class="search-placeholder">Search topics, problems, companies...</span>
+        <span class="search-hint">⌘K</span>
+      </div>
+      <div class="topbar-right">
+        <div class="streak-topbar-pill">🔥 <strong>14</strong></div>
+        <button class="icon-btn" onclick="switchView('notifications',null)" title="Notifications">🔔<span class="notif-dot">3</span></button>
+        <div class="profile-avatar" onclick="toggleProfileMenu()" title="Profile">V
+          <div class="profile-menu" id="profile-menu">
+            <div class="profile-menu-header">
+              <div class="pm-avatar">V</div>
+              <div><div class="pm-name">Vishnu K.</div><div class="pm-email">vishnu@example.com</div></div>
+            </div>
+            <hr>
+            <a href="#">👤 View Profile</a>
+            <a href="#" onclick="switchView('settings',null)">⚙️ Settings</a>
+            <a href="#">📝 My Answer Bank</a>
+            <a href="#">📄 Resume Builds</a>
+            <hr>
+            <div class="pm-theme-row">
+              <span>🎨 Theme</span>
+              <div class="pm-theme-toggle" id="pm-theme-toggle">
+                <button class="pm-theme-btn" id="pm-btn-light" onclick="setTheme('light');syncThemeBtns()">☀️</button>
+                <button class="pm-theme-btn active" id="pm-btn-dark" onclick="setTheme('dark');syncThemeBtns()">🌙</button>
+              </div>
+            </div>
+            <hr>
+            <a href="#" onclick="showPage('landing')" class="danger">🚪 Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search Modal -->
+    <div class="search-overlay" id="search-overlay" onclick="closeSearch()">
+      <div class="search-modal" onclick="event.stopPropagation()">
+        <div class="search-modal-input">
+          <span>🔍</span>
+          <input type="text" placeholder="Search topics, problems, companies..." id="search-input" oninput="filterSearch(this.value)">
+          <button onclick="closeSearch()">ESC</button>
+        </div>
+        <div class="search-results" id="search-results">
+          <div class="search-section-label">Recent Searches</div>
+          <div class="search-result-item">Two Pointer Pattern</div>
+          <div class="search-result-item">TCS NQT Pattern</div>
+          <div class="search-result-item">DBMS Normalization</div>
+          <div class="search-section-label">Topics</div>
+          <div class="search-result-item">📚 Two Pointer · DSA</div>
+          <div class="search-result-item">📚 Sliding Window · DSA</div>
+          <div class="search-section-label">Companies</div>
+          <div class="search-result-item">🏢 TCS — 4 rounds</div>
+          <div class="search-result-item">🏢 Infosys — 3 rounds</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="greeting-strip">
+        <div>
+          <div class="greeting-text">Good morning, Vishnu 👋</div>
+          <div class="greeting-meta">Thursday, 15 May 2026 · <span class="stage-pill">Stage 2: Core Building</span></div>
+        </div>
+        <div class="countdown-card">
+          <div class="countdown-num">47</div>
+          <div class="countdown-label">days until target drive</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Today's Plan -->
+        <div class="dash-card glass-card span-full" id="todays-plan">
+          <div class="card-header">
+            <h3>📋 Today's Plan</h3>
+            <span class="text-secondary small">2 of 6 completed</span>
+          </div>
+          <div class="task-list">
+            <div class="task-row completed">
+              <span class="task-type-icon">📖</span>
+              <div class="task-info">
+                <div class="task-title">Learn: Two Pointer Pattern</div>
+                <div class="task-tags"><span class="tag">DSA</span><span class="tag">Arrays</span></div>
+              </div>
+              <span class="task-time">~45 min</span>
+              <button class="btn btn-sm btn-ghost">Done ✓</button>
+            </div>
+            <div class="task-row completed">
+              <span class="task-type-icon">🔄</span>
+              <div class="task-info">
+                <div class="task-title">Revise: Sliding Window Problems</div>
+                <div class="task-tags"><span class="tag">DSA</span><span class="tag">Revision</span></div>
+              </div>
+              <span class="task-time">~20 min</span>
+              <button class="btn btn-sm btn-ghost">Done ✓</button>
+            </div>
+            <div class="task-row">
+              <span class="task-type-icon">💻</span>
+              <div class="task-info">
+                <div class="task-title">Practice: Binary Search on LeetCode</div>
+                <div class="task-tags"><span class="tag">DSA</span><span class="tag">Medium</span></div>
+              </div>
+              <span class="task-time">~30 min</span>
+              <button class="btn btn-sm btn-primary" onclick="switchView('subjects',null)">Start</button>
+            </div>
+            <div class="task-row">
+              <span class="task-type-icon">🧠</span>
+              <div class="task-info">
+                <div class="task-title">Aptitude: Time & Work Practice</div>
+                <div class="task-tags"><span class="tag">Aptitude</span><span class="tag">Quant</span></div>
+              </div>
+              <span class="task-time">~25 min</span>
+              <button class="btn btn-sm btn-primary" onclick="switchView('aptitude',null)">Start</button>
+            </div>
+            <div class="task-row">
+              <span class="task-type-icon">📄</span>
+              <div class="task-info">
+                <div class="task-title">Resume: Add Projects section</div>
+                <div class="task-tags"><span class="tag">Resume</span></div>
+              </div>
+              <span class="task-time">~20 min</span>
+              <button class="btn btn-sm btn-primary" onclick="switchView('resume',null)">Start</button>
+            </div>
+            <div class="task-row">
+              <span class="task-type-icon">✏️</span>
+              <div class="task-info">
+                <div class="task-title">Test: OOPS Topic Quiz</div>
+                <div class="task-tags"><span class="tag">OOPS</span><span class="tag">Test</span></div>
+              </div>
+              <span class="task-time">~15 min</span>
+              <button class="btn btn-sm btn-primary">Start</button>
+            </div>
+          </div>
+          <div class="plan-progress">
+            <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+            <span class="small text-secondary">2 of 6 tasks complete</span>
+          </div>
+        </div>
+
+        <!-- Streak -->
+        <div class="dash-card glass-card">
+          <div class="card-header"><h3>🔥 Streak</h3></div>
+          <div class="streak-display">
+            <div class="streak-num">14</div>
+            <div class="streak-sub">day streak</div>
+          </div>
+          <div class="heatmap">
+            <div class="heatmap-label">Last 30 days</div>
+            <div class="heatmap-grid" id="heatmap-grid"></div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:12px">🧊 Use Freeze (1 available)</button>
+        </div>
+
+        <!-- Readiness Score -->
+        <div class="dash-card glass-card">
+          <div class="card-header"><h3>📊 Readiness Score</h3></div>
+          <div class="readiness-ring-wrap">
+            <svg class="readiness-ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="8"/>
+              <circle cx="60" cy="60" r="52" fill="none" stroke="url(#grad)" stroke-width="8"
+                stroke-dasharray="326.7" stroke-dashoffset="98" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+              <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient></defs>
+              <text x="60" y="60" text-anchor="middle" dy="0.35em" fill="var(--text-primary)" font-size="22" font-weight="700">70</text>
+              <text x="60" y="78" text-anchor="middle" fill="var(--text-secondary)" font-size="10">/100</text>
+            </svg>
+          </div>
+          <div class="score-bars">
+            <div class="score-bar-item"><span>DSA</span><div class="mini-bar"><div style="width:65%;background:linear-gradient(90deg,#6366F1,#8B5CF6)"></div></div><span>65</span></div>
+            <div class="score-bar-item"><span>Aptitude</span><div class="mini-bar"><div style="width:72%;background:linear-gradient(90deg,#10B981,#059669)"></div></div><span>72</span></div>
+            <div class="score-bar-item"><span>Core CS</span><div class="mini-bar"><div style="width:58%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div><span>58</span></div>
+            <div class="score-bar-item"><span>Interview</span><div class="mini-bar"><div style="width:80%;background:linear-gradient(90deg,#3B82F6,#1D4ED8)"></div></div><span>80</span></div>
+          </div>
+          <div class="confidence-badge warning">⚠ Low confidence — take more mocks for accuracy</div>
+          <a href="#" class="link-accent small">View detailed report →</a>
+        </div>
+
+        <!-- Resume Health -->
+        <div class="dash-card glass-card">
+          <div class="card-header"><h3>📄 Resume Health</h3></div>
+          <div class="ats-score">
+            <div class="ats-num">78</div>
+            <div class="ats-label">ATS Score</div>
+          </div>
+          <div class="resume-suggestions">
+            <div class="suggestion-item">⚠ Add quantified metrics to Project bullets</div>
+            <div class="suggestion-item">⚠ Skills section missing Python frameworks</div>
+            <div class="suggestion-item">✓ Standard section headers found</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="switchView('resume',null)">Improve Resume →</button>
+        </div>
+
+        <!-- Spaced Repetition -->
+        <div class="dash-card glass-card">
+          <div class="card-header"><h3>🔄 Spaced Repetition Queue</h3><span class="badge badge-warning">4 due</span></div>
+          <div class="sr-list">
+            <div class="sr-item"><span class="tag">Two Pointer</span><span class="diff-pill medium">Medium</span><span class="text-secondary small">3 days ago</span><button class="btn btn-sm btn-ghost">Review</button></div>
+            <div class="sr-item"><span class="tag">BFS/DFS</span><span class="diff-pill hard">Hard</span><span class="text-secondary small">5 days ago</span><button class="btn btn-sm btn-ghost">Review</button></div>
+            <div class="sr-item"><span class="tag">SQL Joins</span><span class="diff-pill easy">Easy</span><span class="text-secondary small">7 days ago</span><button class="btn btn-sm btn-ghost">Review</button></div>
+            <div class="sr-item"><span class="tag">OS Scheduling</span><span class="diff-pill medium">Medium</span><span class="text-secondary small">8 days ago</span><button class="btn btn-sm btn-ghost">Review</button></div>
+          </div>
+        </div>
+
+        <!-- Senior Activity -->
+        <div class="dash-card glass-card">
+          <div class="card-header"><h3>💬 Recent Senior Activity</h3></div>
+          <div class="senior-feed">
+            <div class="senior-item">
+              <div class="senior-avatar">K</div>
+              <div class="senior-body">
+                <div class="senior-meta"><strong>Karthik S.</strong> <span class="company-badge small">Infosys '25</span></div>
+                <div class="senior-text">"Two Pointer pattern was asked in TCS round 2 last month..."</div>
+              </div>
+              <a href="#" class="link-accent small">View</a>
+            </div>
+            <div class="senior-item">
+              <div class="senior-avatar">P</div>
+              <div class="senior-body">
+                <div class="senior-meta"><strong>Priya M.</strong> <span class="company-badge small">TCS '25</span></div>
+                <div class="senior-text">"DBMS normalization was asked in almost every company..."</div>
+              </div>
+              <a href="#" class="link-accent small">View</a>
+            </div>
+            <div class="senior-item">
+              <div class="senior-avatar">R</div>
+              <div class="senior-body">
+                <div class="senior-meta"><strong>Rohit V.</strong> <span class="company-badge small">Wipro '25</span></div>
+                <div class="senior-text">"Practice STAR stories early. Don't wait till the HR round..."</div>
+              </div>
+              <a href="#" class="link-accent small">View</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Friend Circle -->
+        <div class="dash-card glass-card span-full">
+          <div class="card-header"><h3>👥 Friend Circle</h3><button class="btn btn-sm btn-secondary" onclick="switchView('friends',null)">View All</button></div>
+          <div class="friend-scroll">
+            <div class="friend-card">
+              <div class="friend-avatar">A</div>
+              <div class="friend-name">Arun</div>
+              <div class="friend-hours"><div class="mini-bar"><div style="width:80%;background:linear-gradient(90deg,#6366F1,#8B5CF6)"></div></div><span>8h</span></div>
+              <div class="friend-streak">🔥 21</div>
+            </div>
+            <div class="friend-card">
+              <div class="friend-avatar online">S</div>
+              <div class="friend-name">Sneha <span class="online-dot">●</span></div>
+              <div class="friend-hours"><div class="mini-bar"><div style="width:60%;background:linear-gradient(90deg,#10B981,#059669)"></div></div><span>6h</span></div>
+              <div class="friend-streak">🔥 9</div>
+            </div>
+            <div class="friend-card">
+              <div class="friend-avatar">M</div>
+              <div class="friend-name">Muthu</div>
+              <div class="friend-hours"><div class="mini-bar"><div style="width:40%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div><span>4h</span></div>
+              <div class="friend-streak">🔥 5</div>
+            </div>
+            <div class="friend-card">
+              <div class="friend-avatar">D</div>
+              <div class="friend-name">Divya</div>
+              <div class="friend-hours"><div class="mini-bar"><div style="width:90%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div><span>12h</span></div>
+              <div class="friend-streak">🔥 30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROADMAP VIEW ── -->
+    <div class="view" id="view-roadmap">
+      <div class="view-header">
+        <div>
+          <h2>Your Roadmap</h2>
+          <p class="text-secondary">6 stages · Stage 2 active · 47 days to target drive</p>
+        </div>
+        <div style="display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap">
+          <div class="stat-pill">📚 7 mastered</div>
+          <div class="stat-pill">💻 42 solved</div>
+          <div class="stat-pill">⏱ 18h</div>
+        </div>
+      </div>
+
+      <!-- Popup card (shown on hover/click) -->
+      <div class="rm-popup glass-card" id="rm-popup">
+        <button class="rm-popup-close" onclick="closeRmPopup()">✕</button>
+        <div class="rm-popup-stage" id="rm-popup-stage"></div>
+        <div class="rm-popup-title" id="rm-popup-title"></div>
+        <div class="rm-popup-pills" id="rm-popup-pills"></div>
+        <div class="rm-popup-meta" id="rm-popup-meta"></div>
+        <button class="rm-popup-btn btn btn-primary btn-sm" id="rm-popup-btn"></button>
+      </div>
+
+      <!-- Winding Road Roadmap -->
+      <div class="road-map-wrap">
+        <svg class="road-svg" viewBox="0 0 780 260" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="roadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10B981"/>
+              <stop offset="38%" stop-color="#6366F1"/>
+              <stop offset="38%" stop-color="#2A2A3A"/>
+              <stop offset="100%" stop-color="#2A2A3A"/>
+            </linearGradient>
+            <linearGradient id="roadGradLight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10B981"/>
+              <stop offset="38%" stop-color="#6366F1"/>
+              <stop offset="38%" stop-color="#D4D4D8"/>
+              <stop offset="100%" stop-color="#D4D4D8"/>
+            </linearGradient>
+            <filter id="nodeglow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Road shadow -->
+          <path d="M 40 220 C 80 180, 140 200, 180 160 C 220 118, 180 80, 240 60 C 290 42, 360 70, 420 58 C 480 46, 540 36, 600 44 C 650 50, 700 38, 740 30"
+            fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="22" stroke-linecap="round"/>
+
+          <!-- Road body -->
+          <path d="M 40 220 C 80 180, 140 200, 180 160 C 220 118, 180 80, 240 60 C 290 42, 360 70, 420 58 C 480 46, 540 36, 600 44 C 650 50, 700 38, 740 30"
+            fill="none" stroke="url(#roadGrad)" stroke-width="18" stroke-linecap="round"/>
+
+          <!-- Dashed center line -->
+          <path d="M 40 220 C 80 180, 140 200, 180 160 C 220 118, 180 80, 240 60 C 290 42, 360 70, 420 58 C 480 46, 540 36, 600 44 C 650 50, 700 38, 740 30"
+            fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+          <!-- ── PIN 1 — Foundation · DONE ── -->
+          <g class="rm-pin" data-stage="1" onmouseenter="rmHover(event,1)" onmouseleave="rmLeave()" onclick="rmClick(event,1)">
+            <!-- Pin shadow -->
+            <ellipse cx="40" cy="226" rx="8" ry="3" fill="rgba(0,0,0,0.3)"/>
+            <!-- Pin body -->
+            <path d="M40 218 C40 207, 28 200, 28 192 C28 183, 33 177, 40 177 C47 177, 52 183, 52 192 C52 200, 40 207, 40 218Z" fill="#10B981" filter="url(#nodeglow)"/>
+            <circle cx="40" cy="191" r="7" fill="white" fill-opacity="0.9"/>
+            <text x="40" y="195" text-anchor="middle" font-size="8" font-weight="800" fill="#10B981">✓</text>
+            <!-- Label -->
+            <text x="40" y="232" text-anchor="middle" fill="#10B981" font-size="7.5" font-weight="700">Foundation</text>
+          </g>
+
+          <!-- ── PIN 2 — Core Building · ACTIVE ── -->
+          <g class="rm-pin rm-pin-active" data-stage="2" onmouseenter="rmHover(event,2)" onmouseleave="rmLeave()" onclick="rmClick(event,2)">
+            <ellipse cx="240" cy="68" rx="9" ry="3.5" fill="rgba(0,0,0,0.35)"/>
+            <!-- Glowing pulse ring -->
+            <circle cx="240" cy="52" r="20" fill="rgba(99,102,241,0.15)" class="rm-pulse-ring"/>
+            <!-- Pin body -->
+            <path d="M240 62 C240 50, 226 42, 226 33 C226 23, 232 16, 240 16 C248 16, 254 23, 254 33 C254 42, 240 50, 240 62Z" fill="url(#pinGrad)" filter="url(#nodeglow)"/>
+            <defs>
+              <linearGradient id="pinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#6366F1"/>
+              </linearGradient>
+            </defs>
+            <circle cx="240" cy="32" r="8" fill="white" fill-opacity="0.95"/>
+            <text x="240" y="36" text-anchor="middle" font-size="9" font-weight="900" fill="#6366F1">2</text>
+            <!-- You are here badge -->
+            <rect x="254" y="22" width="62" height="16" rx="8" fill="#6366F1"/>
+            <text x="285" y="33" text-anchor="middle" fill="white" font-size="7.5" font-weight="700">📍 You are here</text>
+            <!-- Label -->
+            <text x="240" y="77" text-anchor="middle" fill="#6366F1" font-size="7.5" font-weight="700">Core Building</text>
+          </g>
+
+          <!-- ── PIN 3 — Advanced · LOCKED ── -->
+          <g class="rm-pin rm-pin-locked" data-stage="3" onmouseenter="rmHover(event,3)" onmouseleave="rmLeave()" onclick="rmClick(event,3)">
+            <ellipse cx="420" cy="65" rx="7" ry="2.5" fill="rgba(0,0,0,0.25)"/>
+            <path d="M420 59 C420 50, 410 44, 410 37 C410 29, 414 24, 420 24 C426 24, 430 29, 430 37 C430 44, 420 50, 420 59Z" fill="#3F3F50" stroke="#4B4B60" stroke-width="1"/>
+            <circle cx="420" cy="36" r="6" fill="#4B4B60"/>
+            <text x="420" y="40" text-anchor="middle" font-size="8">🔒</text>
+            <text x="420" y="72" text-anchor="middle" fill="var(--text-tertiary)" font-size="7.5">Advanced</text>
+          </g>
+
+          <!-- ── PIN 4 — Aptitude · LOCKED ── -->
+          <g class="rm-pin rm-pin-locked" data-stage="4" onmouseenter="rmHover(event,4)" onmouseleave="rmLeave()" onclick="rmClick(event,4)">
+            <ellipse cx="520" cy="54" rx="7" ry="2.5" fill="rgba(0,0,0,0.25)"/>
+            <path d="M520 48 C520 39, 510 33, 510 26 C510 18, 514 13, 520 13 C526 13, 530 18, 530 26 C530 33, 520 39, 520 48Z" fill="#3F3F50" stroke="#4B4B60" stroke-width="1"/>
+            <circle cx="520" cy="25" r="6" fill="#4B4B60"/>
+            <text x="520" y="29" text-anchor="middle" font-size="8">🔒</text>
+            <text x="520" y="60" text-anchor="middle" fill="var(--text-tertiary)" font-size="7.5">Aptitude</text>
+          </g>
+
+          <!-- ── PIN 5 — Interview Prep · LOCKED ── -->
+          <g class="rm-pin rm-pin-locked" data-stage="5" onmouseenter="rmHover(event,5)" onmouseleave="rmLeave()" onclick="rmClick(event,5)">
+            <ellipse cx="630" cy="52" rx="7" ry="2.5" fill="rgba(0,0,0,0.25)"/>
+            <path d="M630 46 C630 37, 620 31, 620 24 C620 16, 624 11, 630 11 C636 11, 640 16, 640 24 C640 31, 630 37, 630 46Z" fill="#3F3F50" stroke="#4B4B60" stroke-width="1"/>
+            <circle cx="630" cy="23" r="6" fill="#4B4B60"/>
+            <text x="630" y="27" text-anchor="middle" font-size="8">🔒</text>
+            <text x="630" y="58" text-anchor="middle" fill="var(--text-tertiary)" font-size="7.5">Interview</text>
+          </g>
+
+          <!-- ── PIN 6 — Company Crunch · LOCKED (flag style) ── -->
+          <g class="rm-pin rm-pin-locked" data-stage="6" onmouseenter="rmHover(event,6)" onmouseleave="rmLeave()" onclick="rmClick(event,6)">
+            <ellipse cx="740" cy="40" rx="7" ry="2.5" fill="rgba(0,0,0,0.25)"/>
+            <path d="M740 34 C740 25, 730 19, 730 12 C730 4, 734 -1, 740 -1 C746 -1, 750 4, 750 12 C750 19, 740 25, 740 34Z" fill="#4B3F70" stroke="#6B5FA0" stroke-width="1"/>
+            <circle cx="740" cy="11" r="6" fill="#6B5FA0"/>
+            <text x="740" y="15" text-anchor="middle" font-size="8">🏁</text>
+            <text x="740" y="46" text-anchor="middle" fill="var(--text-tertiary)" font-size="7.5">Crunch</text>
+          </g>
+        </svg>
+
+        <!-- Legend -->
+        <div class="rm-legend">
+          <div class="rm-legend-item"><span class="rm-dot done"></span>Completed</div>
+          <div class="rm-legend-item"><span class="rm-dot active"></span>Active (you)</div>
+          <div class="rm-legend-item"><span class="rm-dot locked"></span>Locked</div>
+          <div class="rm-legend-hint">Hover or tap a pin for details</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUBJECTS VIEW ── -->
+    <div class="view" id="view-subjects">
+      <div class="view-header">
+        <h2>Subjects</h2>
+        <div class="filter-bar">
+          <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterTab(this)">All</button>
+            <button class="filter-tab" onclick="filterTab(this)">In Progress</button>
+            <button class="filter-tab" onclick="filterTab(this)">Not Started</button>
+            <button class="filter-tab" onclick="filterTab(this)">Mastered</button>
+          </div>
+        </div>
+      </div>
+      <div class="subjects-grid">
+        <div class="subject-card glass-card" style="--accent-start:#6366F1;--accent-end:#8B5CF6">
+          <div class="subject-icon">⚡</div>
+          <h3 class="subject-name">Data Structures & Algorithms</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill accent" style="width:45%"></div></div><span>45%</span></div>
+          <div class="subject-stats">12 of 26 topics · 42 problems</div>
+          <div class="subject-last">Last studied today</div>
+          <button class="btn btn-sm btn-primary subject-btn">Continue Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#F59E0B;--accent-end:#D97706">
+          <div class="subject-icon">🖥️</div>
+          <h3 class="subject-name">Operating Systems</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:20%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div><span>20%</span></div>
+          <div class="subject-stats">4 of 18 topics · 12 problems</div>
+          <div class="subject-last">Last studied 3 days ago</div>
+          <button class="btn btn-sm btn-primary subject-btn">Continue Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#10B981;--accent-end:#059669">
+          <div class="subject-icon">🗄️</div>
+          <h3 class="subject-name">DBMS + SQL</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#10B981,#059669)"></div></div><span>0%</span></div>
+          <div class="subject-stats">0 of 15 topics · 0 problems</div>
+          <div class="subject-last">Not started</div>
+          <button class="btn btn-sm btn-primary subject-btn">Start Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#3B82F6;--accent-end:#1D4ED8">
+          <div class="subject-icon">🌐</div>
+          <h3 class="subject-name">Computer Networks</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#3B82F6,#1D4ED8)"></div></div><span>0%</span></div>
+          <div class="subject-stats">0 of 12 topics · 0 problems</div>
+          <div class="subject-last">Not started</div>
+          <button class="btn btn-sm btn-primary subject-btn">Start Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#8B5CF6;--accent-end:#7C3AED">
+          <div class="subject-icon">🔷</div>
+          <h3 class="subject-name">Object-Oriented Programming</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,#8B5CF6,#7C3AED)"></div></div><span>60%</span></div>
+          <div class="subject-stats">9 of 14 topics · 28 problems</div>
+          <div class="subject-last">Last studied 2 days ago</div>
+          <button class="btn btn-sm btn-primary subject-btn">Continue Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#EF4444;--accent-end:#DC2626">
+          <div class="subject-icon">📊</div>
+          <h3 class="subject-name">Design & Analysis of Algorithms</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div><span>0%</span></div>
+          <div class="subject-stats">0 of 10 topics · 0 problems</div>
+          <div class="subject-last">Not started</div>
+          <button class="btn btn-sm btn-primary subject-btn">Start Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#14B8A6;--accent-end:#0D9488">
+          <div class="subject-icon">🔧</div>
+          <h3 class="subject-name">Software Engineering</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,#14B8A6,#0D9488)"></div></div><span>0%</span></div>
+          <div class="subject-stats">0 of 8 topics · 0 problems</div>
+          <div class="subject-last">Not started</div>
+          <button class="btn btn-sm btn-primary subject-btn">Start Learning →</button>
+        </div>
+        <div class="subject-card glass-card" style="--accent-start:#F97316;--accent-end:#EA580C">
+          <div class="subject-icon">🧮</div>
+          <h3 class="subject-name">Aptitude</h3>
+          <div class="subject-progress"><div class="progress-bar"><div class="progress-fill" style="width:35%;background:linear-gradient(90deg,#F97316,#EA580C)"></div></div><span>35%</span></div>
+          <div class="subject-stats">7 of 20 topics · 85 problems</div>
+          <div class="subject-last">Last studied yesterday</div>
+          <button class="btn btn-sm btn-primary subject-btn">Continue Learning →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── APTITUDE VIEW ── -->
+    <div class="view" id="view-aptitude">
+      <div class="view-header">
+        <h2>Aptitude</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTab(this)">Topic Drill</button>
+          <button class="filter-tab" onclick="filterTab(this)">Timed Drill</button>
+          <button class="filter-tab" onclick="filterTab(this)">Mock Tests</button>
+        </div>
+      </div>
+      <div class="subjects-grid">
+        <div class="subject-card glass-card"><div class="subject-icon">➗</div><h3>Quantitative Aptitude</h3><div class="subject-stats">72% accuracy · 48 attempted</div><button class="btn btn-sm btn-primary subject-btn">Continue</button></div>
+        <div class="subject-card glass-card"><div class="subject-icon">🧩</div><h3>Logical Reasoning</h3><div class="subject-stats">65% accuracy · 30 attempted</div><button class="btn btn-sm btn-primary subject-btn">Continue</button></div>
+        <div class="subject-card glass-card"><div class="subject-icon">📝</div><h3>Verbal Ability</h3><div class="subject-stats">80% accuracy · 22 attempted</div><button class="btn btn-sm btn-primary subject-btn">Continue</button></div>
+        <div class="subject-card glass-card"><div class="subject-icon">📈</div><h3>Data Interpretation</h3><div class="subject-stats">55% accuracy · 18 attempted</div><button class="btn btn-sm btn-primary subject-btn">Start</button></div>
+        <div class="subject-card glass-card"><div class="subject-icon">🚗</div><h3>Time-Speed-Distance</h3><div class="subject-stats">68% accuracy · 25 attempted</div><button class="btn btn-sm btn-primary subject-btn">Continue</button></div>
+        <div class="subject-card glass-card"><div class="subject-icon">🎲</div><h3>Probability</h3><div class="subject-stats">0% accuracy · 0 attempted</div><button class="btn btn-sm btn-primary subject-btn">Start</button></div>
+      </div>
+    </div>
+
+    <!-- ── RESUME VIEW ── -->
+    <div class="view" id="view-resume">
+      <div class="view-header"><h2>Resume</h2></div>
+      <div class="resume-modes">
+        <div class="mode-card glass-card" onclick="openResumeBuilder()">
+          <div class="mode-icon">🏗️</div>
+          <h3>Build from Scratch</h3>
+          <p class="text-secondary">Guided builder using your PPP progress to auto-suggest skills and projects.</p>
+          <button class="btn btn-primary btn-sm">Start Building →</button>
+        </div>
+        <div class="mode-card glass-card">
+          <div class="mode-icon">📤</div>
+          <h3>Improve Existing</h3>
+          <p class="text-secondary">Upload your resume. Get ATS analysis and targeted AI improvements.</p>
+          <button class="btn btn-secondary btn-sm">Upload Resume →</button>
+        </div>
+        <div class="mode-card glass-card">
+          <div class="mode-icon">🎯</div>
+          <h3>Target a Specific Job</h3>
+          <p class="text-secondary">Paste a job description. Get tailored keyword optimization.</p>
+          <button class="btn btn-secondary btn-sm">Match to JD →</button>
+        </div>
+      </div>
+      <div class="glass-card" style="margin-top:24px;padding:24px">
+        <h4>Resume History</h4>
+        <div class="resume-history">
+          <div class="history-item"><span>v3 · ATS Score: 78</span><span class="text-secondary small">Updated 2 days ago</span><button class="btn btn-sm btn-ghost">View</button></div>
+          <div class="history-item"><span>v2 · ATS Score: 64</span><span class="text-secondary small">1 week ago</span><button class="btn btn-sm btn-ghost">View</button></div>
+          <div class="history-item"><span>v1 · ATS Score: 51</span><span class="text-secondary small">3 weeks ago</span><button class="btn btn-sm btn-ghost">View</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INTERVIEW VIEW ── -->
+    <div class="view" id="view-interview">
+      <div class="view-header"><h2>Interview Prep</h2></div>
+      <div class="resume-modes">
+        <div class="mode-card glass-card">
+          <div class="mode-icon">📋</div>
+          <h3>General Playbook</h3>
+          <p class="text-secondary">HR, Technical, Managerial, and Behavioral — covers 90% of any company interview.</p>
+          <button class="btn btn-primary btn-sm">Open Playbook →</button>
+        </div>
+        <div class="mode-card glass-card">
+          <div class="mode-icon">🏢</div>
+          <h3>Company-Specific</h3>
+          <p class="text-secondary">Unique questions and patterns per company. Start after the General Playbook.</p>
+          <button class="btn btn-secondary btn-sm">Browse Companies →</button>
+        </div>
+        <div class="mode-card glass-card">
+          <div class="mode-icon">🤖</div>
+          <h3>AI Mock Interview</h3>
+          <p class="text-secondary">Dynamic mock interviews with real-time feedback on content, structure, confidence.</p>
+          <button class="btn btn-secondary btn-sm" onclick="openMockSetup()">Start Mock →</button>
+        </div>
+      </div>
+      <div class="glass-card" style="margin-top:24px;padding:24px">
+        <h4>Recent Practice Sessions</h4>
+        <div class="resume-history">
+          <div class="history-item"><span>HR Interview · 10 Qs</span><span class="badge badge-success">Score: 78/100</span><span class="text-secondary small">2 days ago</span><button class="btn btn-sm btn-ghost">Review</button></div>
+          <div class="history-item"><span>Technical · OOPS</span><span class="badge badge-warning">Score: 62/100</span><span class="text-secondary small">5 days ago</span><button class="btn btn-sm btn-ghost">Review</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPANIES VIEW ── -->
+    <div class="view" id="view-companies">
+      <div class="view-header">
+        <h2>Companies</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTab(this)">All</button>
+          <button class="filter-tab" onclick="filterTab(this)">Targeting</button>
+          <button class="filter-tab" onclick="filterTab(this)">Service-Based</button>
+          <button class="filter-tab" onclick="filterTab(this)">Product-Based</button>
+        </div>
+      </div>
+      <div class="companies-grid">
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">TCS</div>
+          <div class="co-name">Tata Consultancy Services</div>
+          <div class="co-stats">CGPA ≥ 6.0 · All branches</div>
+          <span class="badge badge-success">Upcoming</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">INF</div>
+          <div class="co-name">Infosys</div>
+          <div class="co-stats">CGPA ≥ 6.5 · CSE, IT, ECE</div>
+          <span class="badge badge-success">Upcoming</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">WIP</div>
+          <div class="co-name">Wipro</div>
+          <div class="co-stats">CGPA ≥ 6.0 · All branches</div>
+          <span class="badge badge-default">Past</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">COG</div>
+          <div class="co-name">Cognizant</div>
+          <div class="co-stats">CGPA ≥ 6.0 · CSE, IT</div>
+          <span class="badge badge-success">Upcoming</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">ZOH</div>
+          <div class="co-name">Zoho</div>
+          <div class="co-stats">No CGPA cutoff · CSE, IT</div>
+          <span class="badge badge-default">No info</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">AMZ</div>
+          <div class="co-name">Amazon</div>
+          <div class="co-stats">CGPA ≥ 7.0 · CSE, IT</div>
+          <span class="badge badge-default">Past</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">MSF</div>
+          <div class="co-name">Microsoft</div>
+          <div class="co-stats">CGPA ≥ 7.5 · CSE only</div>
+          <span class="badge badge-default">Past</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+        <div class="company-detail-card glass-card">
+          <div class="co-logo">ACC</div>
+          <div class="co-name">Accenture</div>
+          <div class="co-stats">CGPA ≥ 5.5 · All branches</div>
+          <span class="badge badge-success">Upcoming</span>
+          <button class="btn btn-sm btn-primary">View Details →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MOCK TESTS VIEW ── -->
+    <div class="view" id="view-mocks">
+      <div class="view-header"><h2>Mock Tests</h2></div>
+      <div class="subjects-grid">
+        <div class="subject-card glass-card">
+          <div class="subject-icon">📝</div>
+          <h3>TCS NQT Full Mock</h3>
+          <div class="subject-stats">4 sections · 170 min total</div>
+          <div class="text-secondary small">Not attempted yet</div>
+          <button class="btn btn-sm btn-primary subject-btn">Start Mock →</button>
+        </div>
+        <div class="subject-card glass-card">
+          <div class="subject-icon">📝</div>
+          <h3>Infosys Full Mock</h3>
+          <div class="subject-stats">3 sections · 95 min total</div>
+          <div class="text-secondary small">Last score: 68%</div>
+          <button class="btn btn-sm btn-primary subject-btn">Retake →</button>
+        </div>
+        <div class="subject-card glass-card">
+          <div class="subject-icon">📝</div>
+          <h3>Wipro NLTH Mock</h3>
+          <div class="subject-stats">3 sections · 80 min total</div>
+          <div class="text-secondary small">Not attempted yet</div>
+          <button class="btn btn-sm btn-primary subject-btn">Start Mock →</button>
+        </div>
+        <div class="subject-card glass-card">
+          <div class="subject-icon">📝</div>
+          <h3>Generic Aptitude Mock</h3>
+          <div class="subject-stats">80 questions · 90 min</div>
+          <div class="text-secondary small">Last score: 74%</div>
+          <button class="btn btn-sm btn-primary subject-btn">Retake →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FRIENDS VIEW ── -->
+    <div class="view" id="view-friends">
+      <div class="view-header">
+        <h2>Friend Circle</h2>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('invite-modal').style.display='flex'">Invite a Friend</button>
+      </div>
+      <div class="glass-card" style="padding:16px;margin-bottom:24px;background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.1))">
+        <strong>This week your circle studied 34 hours combined.</strong> Most active: Divya with 12 hours 🔥
+      </div>
+      <div class="friends-list">
+        <div class="friend-row glass-card">
+          <div class="friend-avatar large">A</div>
+          <div class="friend-info">
+            <strong>Arun Kumar</strong>
+            <div class="text-secondary small">Last active 2h ago</div>
+          </div>
+          <div class="friend-week-bar"><div class="mini-bar wide"><div style="width:80%;background:linear-gradient(90deg,#6366F1,#8B5CF6)"></div></div><span>8h this week</span></div>
+          <div class="friend-streak large">🔥 21</div>
+        </div>
+        <div class="friend-row glass-card">
+          <div class="friend-avatar large online">S</div>
+          <div class="friend-info">
+            <strong>Sneha R. <span class="online-dot">●</span></strong>
+            <div class="text-secondary small">Active now</div>
+          </div>
+          <div class="friend-week-bar"><div class="mini-bar wide"><div style="width:60%;background:linear-gradient(90deg,#10B981,#059669)"></div></div><span>6h this week</span></div>
+          <div class="friend-streak large">🔥 9</div>
+        </div>
+        <div class="friend-row glass-card">
+          <div class="friend-avatar large">D</div>
+          <div class="friend-info">
+            <strong>Divya S.</strong>
+            <div class="text-secondary small">Last active 1h ago</div>
+          </div>
+          <div class="friend-week-bar"><div class="mini-bar wide"><div style="width:90%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div><span>12h this week</span></div>
+          <div class="friend-streak large">🔥 30</div>
+        </div>
+      </div>
+
+      <!-- Invite Modal -->
+      <div class="modal-overlay" id="invite-modal" style="display:none" onclick="this.style.display='none'">
+        <div class="modal glass-card" onclick="event.stopPropagation()">
+          <div class="modal-header"><h3>Invite a Friend</h3><button onclick="document.getElementById('invite-modal').style.display='none'">✕</button></div>
+          <p class="text-secondary">Friends join only via your invite link. This keeps the circle trusted.</p>
+          <div class="invite-link-row">
+            <input type="text" class="form-input" value="https://ppp.app/invite/vk-a8f2x" readonly>
+            <button class="btn btn-primary btn-sm" onclick="navigator.clipboard.writeText('https://ppp.app/invite/vk-a8f2x')">Copy</button>
+          </div>
+          <div class="share-btns">
+            <button class="btn btn-secondary">WhatsApp</button>
+            <button class="btn btn-secondary">Telegram</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESOURCES VIEW ── -->
+    <div class="view" id="view-resources">
+      <div class="view-header"><h2>Resources</h2><p class="text-secondary small">Every resource is manually verified. Last reviewed: May 2026.</p></div>
+      <div class="resources-accordion">
+        <div class="accordion-item glass-card">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span>⚡ Data Structures & Algorithms</span><span>▾</span></div>
+          <div class="accordion-body">
+            <div class="resource-card"><div>🎥 <strong>Abdul Bari — DSA Playlist</strong> <span class="badge badge-default">English</span></div><div class="text-secondary small">YouTube · Primary video</div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+            <div class="resource-card"><div>🎥 <strong>Sathish Kumar — DSA Tamil</strong> <span class="badge badge-default">Tamil</span></div><div class="text-secondary small">YouTube · Language alternative</div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+            <div class="resource-card"><div>📄 <strong>GeeksforGeeks DSA Guide</strong></div><div class="text-secondary small">Article · Intermediate</div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+          </div>
+        </div>
+        <div class="accordion-item glass-card">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span>🖥️ Operating Systems</span><span>▾</span></div>
+          <div class="accordion-body" style="display:none">
+            <div class="resource-card"><div>🎥 <strong>Neso Academy — OS Lectures</strong> <span class="badge badge-default">English</span></div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+            <div class="resource-card"><div>📖 <strong>OSTEP — OS: Three Easy Pieces</strong></div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+          </div>
+        </div>
+        <div class="accordion-item glass-card">
+          <div class="accordion-header" onclick="toggleAccordion(this)"><span>🗄️ DBMS + SQL</span><span>▾</span></div>
+          <div class="accordion-body" style="display:none">
+            <div class="resource-card"><div>🎥 <strong>Gate Smashers — DBMS</strong> <span class="badge badge-default">Hindi</span></div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+            <div class="resource-card"><div>📄 <strong>Mode Analytics SQL Tutorial</strong></div><a href="#" class="link-accent small">Opens externally ↗</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICATIONS VIEW ── -->
+    <div class="view" id="view-notifications">
+      <div class="view-header">
+        <h2>Notifications</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTab(this)">Daily Plan</button>
+          <button class="filter-tab" onclick="filterTab(this)">Senior Activity</button>
+          <button class="filter-tab" onclick="filterTab(this)">Drive Alerts</button>
+        </div>
+      </div>
+      <div class="notif-bulk-bar">
+        <button class="btn btn-sm btn-ghost">Mark all as read</button>
+        <button class="btn btn-sm btn-ghost danger">Clear all</button>
+      </div>
+      <div class="notif-list">
+        <div class="notif-card glass-card unread">
+          <span class="notif-icon">📋</span>
+          <div class="notif-body"><strong>Today's plan is ready</strong><div class="text-secondary small">6 tasks planned for today · Start now</div></div>
+          <span class="text-secondary small">9:00 AM</span>
+          <button class="btn btn-sm btn-ghost">View Topic</button>
+        </div>
+        <div class="notif-card glass-card unread">
+          <span class="notif-icon">💬</span>
+          <div class="notif-body"><strong>Karthik commented on Two Pointer</strong><div class="text-secondary small">"This pattern was asked in TCS Round 2 last month..."</div></div>
+          <span class="text-secondary small">2h ago</span>
+          <button class="btn btn-sm btn-ghost">View</button>
+        </div>
+        <div class="notif-card glass-card unread">
+          <span class="notif-icon">🏢</span>
+          <div class="notif-body"><strong>TCS drive alert — Applications open</strong><div class="text-secondary small">TCS is accepting applications for 2026 batch. Deadline: June 15.</div></div>
+          <span class="text-secondary small">1 day ago</span>
+          <button class="btn btn-sm btn-ghost">View Company</button>
+        </div>
+        <div class="notif-card glass-card">
+          <span class="notif-icon">📊</span>
+          <div class="notif-body"><strong>Weekly report ready</strong><div class="text-secondary small">You studied 14h last week. Readiness +4 pts.</div></div>
+          <span class="text-secondary small">3 days ago</span>
+          <button class="btn btn-sm btn-ghost">View Report</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS VIEW ── -->
+    <div class="view" id="view-settings">
+      <div class="view-header"><h2>Settings</h2></div>
+      <div class="settings-tabs">
+        <button class="filter-tab active" onclick="settingsTab(this,'account')">Account</button>
+        <button class="filter-tab" onclick="settingsTab(this,'preferences')">Preferences</button>
+        <button class="filter-tab" onclick="settingsTab(this,'notifications-tab')">Notifications</button>
+        <button class="filter-tab" onclick="settingsTab(this,'privacy')">Privacy</button>
+        <button class="filter-tab" onclick="settingsTab(this,'connected')">Connected Accounts</button>
+      </div>
+
+      <!-- Account Tab -->
+      <div class="settings-body glass-card" id="settings-account">
+        <div class="setting-group">
+          <label class="setting-label">Full Name</label>
+          <input type="text" class="form-input" value="Vishnu K.">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Email Address</label>
+          <div class="input-with-action">
+            <input type="email" class="form-input" value="vishnu@example.com" disabled>
+            <button class="btn btn-sm btn-ghost">Change</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">College</label>
+          <input type="text" class="form-input" value="VIT Chennai">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Branch</label>
+          <select class="form-input form-select"><option>CSE</option><option>IT</option><option>ECE</option></select>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Change Password</label>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input type="password" class="form-input" placeholder="Current password">
+            <input type="password" class="form-input" placeholder="New password">
+            <input type="password" class="form-input" placeholder="Confirm new password">
+            <button class="btn btn-primary btn-sm" style="align-self:flex-start">Update Password</button>
+          </div>
+        </div>
+        <div class="danger-zone">
+          <div class="danger-label">Danger Zone</div>
+          <button class="btn btn-danger" onclick="showDeleteModal()">Delete My Account</button>
+        </div>
+      </div>
+
+      <!-- Preferences Tab -->
+      <div class="settings-body glass-card" id="settings-preferences" style="display:none">
+        <div class="setting-group">
+          <label class="setting-label">Theme</label>
+          <div class="segmented-control" style="max-width:300px">
+            <button type="button" class="seg-btn" onclick="setTheme('light');selectSeg(this)">☀️ Light</button>
+            <button type="button" class="seg-btn active" id="theme-seg-dark" onclick="setTheme('dark');selectSeg(this)">🌙 Dark</button>
+            <button type="button" class="seg-btn" onclick="setThemeSystem();selectSeg(this)">💻 System</button>
+          </div>
+          <div class="setting-hint">Changes take effect immediately across the whole app.</div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Preferred Learning Language</label>
+          <div class="segmented-control" style="max-width:400px">
+            <button type="button" class="seg-btn active" onclick="selectSeg(this)">English</button>
+            <button type="button" class="seg-btn" onclick="selectSeg(this)">Tamil</button>
+            <button type="button" class="seg-btn" onclick="selectSeg(this)">Hindi</button>
+            <button type="button" class="seg-btn" onclick="selectSeg(this)">Telugu</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Daily Time Commitment</label>
+          <div class="slider-item" style="max-width:400px">
+            <input type="range" min="1" max="4" value="2" class="skill-slider" oninput="updateTimeLabel(this)">
+            <div class="slider-labels"><span>1 hr</span><span>2 hrs</span><span>3 hrs</span><span>4+ hrs</span></div>
+            <div class="setting-hint" id="time-label">Currently: 2 hours/day</div>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Default Landing Page</label>
+          <div class="segmented-control" style="max-width:360px">
+            <button type="button" class="seg-btn active" onclick="selectSeg(this)">Dashboard</button>
+            <button type="button" class="seg-btn" onclick="selectSeg(this)">Roadmap</button>
+            <button type="button" class="seg-btn" onclick="selectSeg(this)">Subjects</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Interface Density</label>
+          <div class="segmented-control" style="max-width:260px">
+            <button type="button" class="seg-btn active" onclick="selectSeg(this)">Comfortable</button>
+            <button type="button" class="seg-btn" onclick="selectSeg(this)">Compact</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="showToast('Preferences saved.','success')">Save Preferences</button>
+      </div>
+
+      <!-- Notifications Tab -->
+      <div class="settings-body glass-card" id="settings-notifications-tab" style="display:none">
+        <div class="setting-group">
+          <label class="setting-label">Daily Plan Reminder</label>
+          <input type="time" class="form-input" value="08:00" style="max-width:180px">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Email Notifications</label>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+            <label class="toggle-row"><span>Weekly Report</span><input type="checkbox" class="toggle-input" checked></label>
+            <label class="toggle-row"><span>Drive Alerts</span><input type="checkbox" class="toggle-input" checked></label>
+            <label class="toggle-row"><span>Senior Comment Replies</span><input type="checkbox" class="toggle-input"></label>
+            <label class="toggle-row"><span>Friend Circle Updates</span><input type="checkbox" class="toggle-input" checked></label>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Quiet Hours</label>
+          <div style="display:flex;gap:12px;align-items:center">
+            <input type="time" class="form-input" value="22:00" style="max-width:160px">
+            <span class="text-secondary">to</span>
+            <input type="time" class="form-input" value="07:00" style="max-width:160px">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('Notification settings saved.','success')">Save</button>
+      </div>
+
+      <!-- Privacy Tab -->
+      <div class="settings-body glass-card" id="settings-privacy" style="display:none">
+        <div class="setting-group">
+          <label class="setting-label">Profile Visibility</label>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+            <label class="toggle-row"><span>Show profile to friends only</span><input type="checkbox" class="toggle-input" checked></label>
+            <label class="toggle-row"><span>Appear in Friend Circle</span><input type="checkbox" class="toggle-input" checked></label>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Data</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Data export emailed to you.','info')">📦 Download All My Data</button>
+            <button class="btn btn-danger btn-sm" onclick="showToast('Activity data cleared.','warning')">🗑 Delete All Activity Data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connected Accounts Tab -->
+      <div class="settings-body glass-card" id="settings-connected" style="display:none">
+        <div class="setting-group">
+          <label class="setting-label">LeetCode</label>
+          <div class="input-with-action">
+            <input type="text" class="form-input" placeholder="Your LeetCode username">
+            <button class="btn btn-sm btn-primary" onclick="showToast('LeetCode linked!','success')">Link</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">GitHub</label>
+          <div class="input-with-action">
+            <input type="text" class="form-input" placeholder="Your GitHub username">
+            <button class="btn btn-sm btn-primary" onclick="showToast('GitHub linked!','success')">Link</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">HackerRank</label>
+          <div class="input-with-action">
+            <input type="text" class="form-input" placeholder="Your HackerRank username">
+            <button class="btn btn-sm btn-primary" onclick="showToast('HackerRank linked!','success')">Link</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Google</label>
+          <div class="input-with-action">
+            <input type="text" class="form-input" value="vishnu@gmail.com" disabled>
+            <button class="btn btn-sm btn-ghost" onclick="showToast('Google account unlinked.','warning')">Unlink</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end app-main -->
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+    <a class="mobile-nav-item active" onclick="switchView('dashboard',this)"><span>🏠</span><span>Home</span></a>
+    <a class="mobile-nav-item" onclick="switchView('subjects',this)"><span>📚</span><span>Subjects</span></a>
+    <a class="mobile-nav-item" onclick="switchView('resume',this)"><span>📄</span><span>Resume</span></a>
+    <a class="mobile-nav-item" onclick="switchView('interview',this)"><span>🎤</span><span>Interview</span></a>
+    <a class="mobile-nav-item" onclick="switchView('settings',this)"><span>⚙️</span><span>More</span></a>
+  </nav>
+
+</div><!-- end page-dashboard -->
+
+<!-- ═══ DELETE ACCOUNT MODAL ═══ -->
+<div class="modal-overlay" id="delete-modal" style="display:none" onclick="this.style.display='none'">
+  <div class="modal glass-card" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>Delete Account</h3><button onclick="document.getElementById('delete-modal').style.display='none'">✕</button></div>
+    <p class="text-secondary">This action is <strong>irreversible</strong>. All your progress, submissions, and data will be permanently removed.</p>
+    <div class="form-group" style="margin:16px 0">
+      <input type="text" class="form-input" placeholder="Type DELETE to confirm" id="delete-confirm-input" oninput="checkDeleteConfirm(this.value)">
+    </div>
+    <button class="btn btn-danger btn-full" id="delete-confirm-btn" disabled>Delete My Account</button>
+  </div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═══ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

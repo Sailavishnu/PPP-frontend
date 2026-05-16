@@ -1,0 +1,75 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { useAuthStore } from './store/authStore';
+
+import Landing from './pages/Landing';
+import AuthPage from './pages/AuthPage';
+import ForgotPassword from './pages/ForgotPassword';
+import OnboardingLayout from './pages/onboarding/OnboardingLayout';
+
+import AppLayout from './components/layout/AppLayout';
+import Dashboard from './pages/app/Dashboard';
+import Roadmap from './pages/app/Roadmap';
+import Subjects from './pages/app/Subjects';
+import Aptitude from './pages/app/Aptitude';
+import Resume from './pages/app/Resume';
+import InterviewPrep from './pages/app/InterviewPrep';
+import Companies from './pages/app/Companies';
+import FriendCircle from './pages/app/FriendCircle';
+import Resources from './pages/app/Resources';
+import Notifications from './pages/app/Notifications';
+import Settings from './pages/app/Settings';
+import Profile from './pages/app/Profile';
+
+function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useAuthStore();
+  return isAuthenticated ? children : <Navigate to="/login" replace />;
+}
+
+function OnboardedRoute({ children }) {
+  const { user } = useAuthStore();
+  if (!user?.onboardingComplete) return <Navigate to="/onboarding/1" replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Toaster position="top-right" />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login"  element={<AuthPage />} />
+        <Route path="/signup" element={<AuthPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        <Route path="/onboarding/:step" element={
+          <ProtectedRoute><OnboardingLayout /></ProtectedRoute>
+        } />
+
+        <Route path="/app" element={
+          <ProtectedRoute>
+            <OnboardedRoute>
+              <AppLayout />
+            </OnboardedRoute>
+          </ProtectedRoute>
+        }>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="roadmap" element={<Roadmap />} />
+          <Route path="subjects" element={<Subjects />} />
+          <Route path="aptitude" element={<Aptitude />} />
+          <Route path="resume" element={<Resume />} />
+          <Route path="interview" element={<InterviewPrep />} />
+          <Route path="companies" element={<Companies />} />
+          <Route path="friends" element={<FriendCircle />} />
+          <Route path="resources" element={<Resources />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
