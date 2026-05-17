@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
+import { saveOnboarding } from '../../services/authService';
 import Step1Companies from './Step1Companies';
 import Step2Date from './Step2Date';
 import Step3Language from './Step3Language';
@@ -16,17 +17,30 @@ export default function OnboardingLayout() {
   const navigate = useNavigate();
   const { updateUser } = useAuthStore();
   const [data, setData] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const StepComponent = STEPS[current - 1];
 
-  const next = (stepData) => {
+  const next = async (stepData) => {
     const updated = { ...data, ...stepData };
     setData(updated);
+
     if (current < STEPS.length) {
       navigate(`/onboarding/${current + 1}`);
-    } else {
-      updateUser({ onboardingComplete: true, ...updated });
+      return;
+    }
+
+    // Final step — persist everything to the backend
+    setSaving(true);
+    setSaveError('');
+    try {
+      const res = await saveOnboarding(updated);
+      updateUser(res.data.user);
       navigate('/app/dashboard');
+    } catch (err) {
+      setSaveError(err.response?.data?.message || 'Failed to save. Please try again.');
+      setSaving(false);
     }
   };
 
@@ -48,7 +62,18 @@ export default function OnboardingLayout() {
         <div className="mb-2 text-xs font-medium text-indigo-500 uppercase tracking-wider">Step {current} of {STEPS.length}</div>
         <div className="mb-6 text-xs text-[#3d4468] dark:text-[#8890A8]">{LABELS[current - 1]}</div>
 
-        <StepComponent data={data} onNext={next} onBack={current > 1 ? prev : null} />
+        {saveError && (
+          <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium">
+            {saveError}
+          </div>
+        )}
+
+        <StepComponent
+          data={data}
+          onNext={next}
+          onBack={current > 1 ? prev : null}
+          saving={saving}
+        />
       </div>
     </div>
   );

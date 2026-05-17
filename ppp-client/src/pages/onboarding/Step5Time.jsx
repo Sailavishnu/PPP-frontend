@@ -9,7 +9,7 @@ const OPTIONS = [
   { id: 4, label: '4+ hours/day', desc: 'Full hustle mode', emoji: '🔥' },
 ];
 
-export default function Step5Time({ data, onNext, onBack }) {
+export default function Step5Time({ data, onNext, onBack, saving }) {
   const [hours, setHours] = useState(data.dailyHours || null);
 
   return (
@@ -18,7 +18,7 @@ export default function Step5Time({ data, onNext, onBack }) {
       <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mb-6">We'll plan tasks that fit your schedule.</p>
       <div className="grid grid-cols-2 gap-3 mb-6">
         {OPTIONS.map(o => (
-          <button key={o.id} type="button" onClick={() => setHours(o.id)}
+          <button key={o.id} type="button" onClick={() => !saving && setHours(o.id)}
             className={`flex flex-col items-center gap-2 p-4 rounded-xl border text-center transition-all ${hours === o.id ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'border-[#E2E6F0] dark:border-[#272A38] hover:border-[#C8D0E0]'}`}>
             <span className="text-3xl">{o.emoji}</span>
             <div className="font-semibold text-sm text-[#07090f] dark:text-[#F0F2FF]">{o.label}</div>
@@ -27,8 +27,10 @@ export default function Step5Time({ data, onNext, onBack }) {
         ))}
       </div>
       <div className="flex gap-3">
-        {onBack && <Button variant="secondary" onClick={onBack} className="flex-1">Back</Button>}
-        <Button onClick={() => onNext({ dailyHours: hours })} disabled={!hours} className="flex-1">Let's Go 🚀</Button>
+        {onBack && <Button variant="secondary" onClick={onBack} disabled={saving} className="flex-1">Back</Button>}
+        <Button onClick={() => onNext({ dailyHours: hours })} disabled={!hours || saving} className="flex-1">
+          {saving ? 'Saving…' : "Let's Go 🚀"}
+        </Button>
       </div>
     </Card>
   );

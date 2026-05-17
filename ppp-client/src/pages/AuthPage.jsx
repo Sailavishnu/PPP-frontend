@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight, Check, X, GraduationCap, BookOpen, Users, Zap, Shield } from 'lucide-react';
+import { useGoogleLogin } from '@react-oauth/google';
 import { useAuthStore } from '../store/authStore';
-import { MOCK_USER, COLLEGES } from '../data/mockData';
+import { COLLEGES } from '../data/mockData';
+import { login as apiLogin, signup as apiSignup, googleAuth as apiGoogleAuth, saveOnboarding as apiSaveOnboarding } from '../services/authService';
 
 /* ─── Tokens ─────────────────────────────────────────────────────────── */
 const T      = '#1e1b4b';
@@ -154,10 +156,10 @@ function Divider() {
   );
 }
 
-function GoogleBtn() {
+function GoogleBtn({ onClick, loading }) {
   const [hov, setHov] = useState(false);
   return (
-    <button type="button"
+    <button type="button" onClick={onClick} disabled={loading}
       onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
       style={{
         width:'100%', display:'flex', alignItems:'center', justifyContent:'center', gap:10,
@@ -166,18 +168,214 @@ function GoogleBtn() {
         background: hov ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.12)',
         backdropFilter:'blur(8px)',
         color:T, fontSize:14, fontWeight:600,
-        fontFamily:JK, cursor:'pointer', transition:'all 0.2s',
+        fontFamily:JK, cursor: loading ? 'not-allowed' : 'pointer', transition:'all 0.2s',
+        opacity: loading ? 0.6 : 1,
         boxShadow: hov ? '0 4px 16px rgba(99,102,241,0.15)' : '0 1px 0 0 rgba(255,255,255,0.50) inset',
       }}
     >
-      <svg width="17" height="17" viewBox="0 0 18 18">
-        <path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/>
-        <path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/>
-        <path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/>
-        <path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/>
-      </svg>
-      Continue with Google
+      {loading
+        ? <span style={{ width:16, height:16, border:'2.5px solid rgba(30,27,75,0.3)', borderTopColor:T, borderRadius:'50%', display:'inline-block', animation:'auth-spin 0.7s linear infinite' }}/>
+        : <svg width="17" height="17" viewBox="0 0 18 18">
+            <path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/>
+            <path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/>
+            <path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/>
+            <path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/>
+          </svg>
+      }
+      {loading ? 'Signing in…' : 'Continue with Google'}
     </button>
+  );
+}
+
+/* ── Google Profile Completion Modal — same layout as SignupForm, no password ── */
+function GoogleProfileModal({ onComplete }) {
+  const [form, setForm] = useState({
+    college:'', branch:'', gradYear:'2027', currentYear:'3rd',
+  });
+  const [cQ, setCQ]           = useState('');
+  const [drop, setDrop]       = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState('');
+  const dropRef = useRef(null);
+
+  const filtered = COLLEGES.filter(c => c.toLowerCase().includes(cQ.toLowerCase()) && cQ.length > 0);
+  const canSubmit = form.college && form.branch && !loading;
+
+  useEffect(() => {
+    const h = e => { if (dropRef.current && !dropRef.current.contains(e.target)) setDrop(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+
+  const submit = async e => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiSaveOnboarding({
+        college:        form.college,
+        branch:         form.branch,
+        currentYear:    form.currentYear,
+        targetGradYear: form.gradYear,
+      });
+      onComplete(res.data.user);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to save profile.');
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{
+      position:'fixed', inset:0, zIndex:1000,
+      background:'rgba(10,8,30,0.70)', backdropFilter:'blur(6px)',
+      display:'flex', alignItems:'center', justifyContent:'center', padding:16,
+      overflowY:'auto',
+    }}>
+      {/* Same card shape as signup — 920px wide, sidebar + right panel */}
+      <div style={{
+        width:920, maxWidth:'97vw',
+        borderRadius:22, overflow:'hidden',
+        margin:'auto',
+        display:'flex',
+        background:'rgba(255,255,255,0.96)',
+        backdropFilter:'blur(60px) saturate(200%) brightness(1.05)',
+        WebkitBackdropFilter:'blur(60px) saturate(200%) brightness(1.05)',
+        border:'1px solid rgba(255,255,255,1)',
+        boxShadow:'0 0 0 1px rgba(99,102,241,0.08), 0 32px 80px rgba(0,0,0,0.14), 0 8px 24px rgba(99,102,241,0.10)',
+      }}>
+
+        {/* ── Sidebar ── */}
+        <div style={{
+          width:210, flexShrink:0,
+          display:'flex', flexDirection:'column', justifyContent:'space-between',
+          padding:'26px 20px',
+          background:'rgba(245,246,255,0.95)',
+          borderRight:'1px solid rgba(99,102,241,0.10)',
+        }}>
+          <div>
+            <Logo/>
+            <p style={{ fontSize:9.5, fontWeight:700, letterSpacing:'0.16em', textTransform:'uppercase', color:T2, margin:'0 0 24px' }}>
+              Placement Platform
+            </p>
+            <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+              {SIDEBAR_PTS.map(({icon:Icon,text})=>(
+                <div key={text} style={{ display:'flex', alignItems:'flex-start', gap:10 }}>
+                  <div style={{ width:30, height:30, borderRadius:8, background:'rgba(129,140,248,0.15)', border:'1px solid rgba(129,140,248,0.20)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                    <Icon size={14} color={ACC}/>
+                  </div>
+                  <span style={{ fontSize:12.5, color:T, lineHeight:1.45, paddingTop:6, fontWeight:500, fontFamily:JK }}>{text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ padding:'14px 16px', borderRadius:10, background:'rgba(129,140,248,0.10)', border:'1px solid rgba(129,140,248,0.18)' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:5 }}>
+              <Shield size={12} color={ACC}/>
+              <span style={{ fontSize:11, fontWeight:700, color:T, fontFamily:JK }}>500+ students · 30+ colleges</span>
+            </div>
+            <p style={{ fontSize:11.5, color:T2, margin:0, lineHeight:1.4, fontFamily:JK }}>Free forever. No credit card.</p>
+          </div>
+        </div>
+
+        {/* ── Right panel — academic fields only, no password ── */}
+        <div style={{ flex:1, padding:'26px 36px 22px', display:'flex', flexDirection:'column', fontFamily:JK }}>
+          <h1 style={{ fontSize:28, fontWeight:800, margin:'0 0 4px', letterSpacing:'-0.02em',
+            background:'linear-gradient(135deg,#4338ca 0%,#7c3aed 60%,#a21caf 100%)',
+            WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }}>
+            One last step.
+          </h1>
+          <p style={{ fontSize:13, color:T2, margin:'0 0 2px' }}>Tell us about your academic background.</p>
+
+          <form onSubmit={submit} style={{ display:'flex', flexDirection:'column' }}>
+            <SecHead>Academic Profile</SecHead>
+
+            {/* College full width */}
+            <div style={{ position:'relative', marginBottom:10 }} ref={dropRef}>
+              <FL>College Name</FL>
+              <GF sm type="text" placeholder="Start typing your college…" value={cQ}
+                onChange={e=>{ setCQ(e.target.value); setForm(f=>({...f,college:e.target.value})); setDrop(true); }}
+                onFocus={()=>setDrop(true)}/>
+              {drop && filtered.length > 0 && (
+                <div style={{ position:'absolute', top:'100%', left:0, right:0, zIndex:300, marginTop:3,
+                  background:'rgba(20,20,40,0.95)', backdropFilter:'blur(20px)',
+                  border:'1px solid rgba(255,255,255,0.15)', borderRadius:10,
+                  boxShadow:'0 8px 28px rgba(0,0,0,0.40)', overflow:'hidden' }}>
+                  {filtered.slice(0,4).map(c=>(
+                    <button key={c} type="button"
+                      onClick={()=>{ setForm(f=>({...f,college:c})); setCQ(c); setDrop(false); }}
+                      onMouseEnter={e=>e.currentTarget.style.background='rgba(129,140,248,0.15)'}
+                      onMouseLeave={e=>e.currentTarget.style.background='transparent'}
+                      style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', fontSize:13, color:'#fff', background:'transparent', border:'none', borderBottom:'1px solid rgba(255,255,255,0.06)', cursor:'pointer', fontFamily:JK }}>
+                      {c}
+                    </button>
+                  ))}
+                  {cQ && (
+                    <button type="button"
+                      onClick={()=>{ setForm(f=>({...f,college:cQ})); setCQ(cQ); setDrop(false); }}
+                      style={{ display:'block', width:'100%', textAlign:'left', padding:'8px 14px', fontSize:12, color:ACC, fontWeight:600, background:'none', border:'none', cursor:'pointer', fontFamily:JK }}>
+                      + Add "{cQ}" manually
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Branch + Grad Year */}
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
+              <div>
+                <FL>Branch</FL>
+                <GS sm value={form.branch} onChange={e=>setForm(f=>({...f,branch:e.target.value}))} required>
+                  <option value="" disabled style={{background:'#fff',color:'#999'}}>Select branch</option>
+                  {BRANCHES.map(b=><option key={b} value={b} style={{background:'#fff',color:T}}>{b}</option>)}
+                </GS>
+              </div>
+              <div>
+                <FL>Graduation Year</FL>
+                <GS sm value={form.gradYear} onChange={e=>setForm(f=>({...f,gradYear:e.target.value}))}>
+                  {GRAD_YEARS.map(y=><option key={y} value={y} style={{background:'#fff',color:T}}>{y}</option>)}
+                </GS>
+              </div>
+            </div>
+
+            {/* Current Year */}
+            <div style={{ marginBottom:12 }}>
+              <FL>Current Year</FL>
+              <div style={{ display:'flex', gap:8 }}>
+                {YEAR_BTNS.map(y=>{
+                  const active = form.currentYear === y;
+                  return (
+                    <button key={y} type="button" onClick={()=>setForm(f=>({...f,currentYear:y}))}
+                      style={{
+                        flex:1, padding:'10px 6px', borderRadius:9, cursor:'pointer',
+                        fontSize:12.5, fontWeight:700, fontFamily:JK,
+                        background: active ? GRAD : 'rgba(255,255,255,0.30)',
+                        border: active ? '1px solid transparent' : '1px solid rgba(99,102,241,0.25)',
+                        color: active ? '#fff' : T2,
+                        transition:'all 0.15s',
+                        boxShadow: active ? '0 2px 8px rgba(99,102,241,0.35)' : 'none',
+                      }}>
+                      {y}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {error && (
+              <div style={{ padding:'10px 14px', borderRadius:9, background:'rgba(220,38,38,0.10)', border:'1px solid rgba(220,38,38,0.30)', color:DANGER, fontSize:13, fontWeight:600, fontFamily:JK, marginBottom:6 }}>
+                {error}
+              </div>
+            )}
+
+            <PBtn loading={loading} disabled={!canSubmit}>
+              Complete Setup <ArrowRight size={14}/>
+            </PBtn>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -229,18 +427,61 @@ function Logo() {
 /* ══════════════════════════════════════════════════════════════════════
    LOGIN FORM
 ══════════════════════════════════════════════════════════════════════ */
-function LoginForm({ onSwitchToSignup }) {
-  const [form, setForm]       = useState({ email:'', password:'' });
-  const [showPw, setShowPw]   = useState(false);
-  const [loading, setLoading] = useState(false);
+function LoginForm({ onSwitchToSignup, onGoogleNeedsProfile }) {
+  const [form, setForm]         = useState({ email:'', password:'' });
+  const [showPw, setShowPw]     = useState(false);
+  const [loading, setLoading]   = useState(false);
+  const [gLoading, setGLoading] = useState(false);
+  const [error,   setError]     = useState('');
   const { setAuth } = useAuthStore();
   const navigate = useNavigate();
 
-  const submit = e => {
+  const submit = async e => {
     e.preventDefault();
+    setError('');
     setLoading(true);
-    setTimeout(()=>{ setAuth(MOCK_USER,'mock-token-123'); navigate('/app/dashboard'); }, 900);
+    try {
+      const res = await apiLogin({ email: form.email, password: form.password });
+      setAuth(res.data.user, res.data.token);
+      navigate(res.data.user.onboardingComplete ? '/app/dashboard' : '/onboarding/1');
+    } catch (err) {
+      const code = err.response?.data?.code;
+      if (code === 'UNVERIFIED') {
+        setError('Please verify your email before logging in.');
+      } else {
+        setError(err.response?.data?.message || 'Login failed. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const googleLogin = useGoogleLogin({
+    onSuccess: async ({ access_token }) => {
+      setError('');
+      setGLoading(true);
+      try {
+        const res = await apiGoogleAuth({ access_token });
+        setAuth(res.data.user, res.data.token);
+        if (res.data.needsProfile) {
+          onGoogleNeedsProfile(res.data.token, res.data.user);
+        } else {
+          navigate(res.data.user.onboardingComplete ? '/app/dashboard' : '/onboarding/1');
+        }
+      } catch (err) {
+        if (err.response?.data?.code === 'USE_PASSWORD') {
+          setError('This email is registered with password. Please use email & password to log in.');
+        } else {
+          setError(err.response?.data?.message || 'Google sign-in failed. Please try again.');
+        }
+      } finally {
+        setGLoading(false);
+      }
+    },
+    onError: () => {
+      setError('Google sign-in was cancelled or failed.');
+    },
+  });
 
   return (
     <div style={{ padding:'40px 44px 36px', fontFamily:JK }}>
@@ -282,11 +523,17 @@ function LoginForm({ onSwitchToSignup }) {
           </Link>
         </div>
 
+        {error && (
+          <div style={{ padding:'10px 14px', borderRadius:9, background:'rgba(220,38,38,0.10)', border:'1px solid rgba(220,38,38,0.30)', color:DANGER, fontSize:13, fontWeight:600, fontFamily:JK }}>
+            {error}
+          </div>
+        )}
+
         <PBtn loading={loading}>Log In <ArrowRight size={14}/></PBtn>
       </form>
 
       <Divider/>
-      <GoogleBtn/>
+      <GoogleBtn onClick={googleLogin} loading={gLoading}/>
 
       <p style={{ textAlign:'center', marginTop:24, fontSize:13, color:T2 }}>
         Don't have an account?{' '}
@@ -322,6 +569,7 @@ function SignupForm({ onSwitchToLogin }) {
   const [cQ, setCQ]           = useState('');
   const [drop, setDrop]       = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error,   setError]   = useState('');
   const dropRef = useRef(null);
   const { setAuth } = useAuthStore();
   const navigate = useNavigate();
@@ -338,13 +586,33 @@ function SignupForm({ onSwitchToLogin }) {
     return ()=>document.removeEventListener('mousedown',h);
   },[]);
 
-  const submit = e=>{
-    e.preventDefault(); if(!canSubmit) return;
+  const submit = async e => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setError('');
     setLoading(true);
-    setTimeout(()=>{
-      setAuth({...MOCK_USER,name:form.name,email:form.email,onboardingComplete:false},'mock-token-123');
+    try {
+      const res = await apiSignup({
+        name:        form.name,
+        email:       form.email,
+        password:    form.password,
+        college:     form.college,
+        branch:      form.branch,
+        targetGradYear: form.gradYear,
+        currentYear: form.currentYear,
+      });
+      setAuth(res.data.user, res.data.token);
       navigate('/onboarding/1');
-    },900);
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Signup failed. Please try again.';
+      if (msg.toLowerCase().includes('already registered')) {
+        setError('Email already registered. Try logging in instead.');
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -431,7 +699,7 @@ function SignupForm({ onSwitchToLogin }) {
           <div style={{ position:'relative', marginBottom:10 }} ref={dropRef}>
             <FL>College Name</FL>
             <GF sm type="text" placeholder="Start typing your college…" value={cQ}
-              onChange={e=>{ setCQ(e.target.value); setForm(f=>({...f,college:''})); setDrop(true); }}
+              onChange={e=>{ setCQ(e.target.value); setForm(f=>({...f,college:e.target.value})); setDrop(true); }}
               onFocus={()=>setDrop(true)}/>
             {drop&&filtered.length>0&&(
               <div style={{ position:'absolute', top:'100%', left:0, right:0, zIndex:300, marginTop:3,
@@ -519,6 +787,12 @@ function SignupForm({ onSwitchToLogin }) {
             </label>
           </div>
 
+          {error && (
+            <div style={{ padding:'10px 14px', borderRadius:9, background:'rgba(220,38,38,0.10)', border:'1px solid rgba(220,38,38,0.30)', color:DANGER, fontSize:13, fontWeight:600, fontFamily:JK, marginBottom:6 }}>
+              {error}
+            </div>
+          )}
+
           <PBtn loading={loading} disabled={!canSubmit}>
             Create Free Account <ArrowRight size={14}/>
           </PBtn>
@@ -539,13 +813,29 @@ function SignupForm({ onSwitchToLogin }) {
    ROOT
 ══════════════════════════════════════════════════════════════════════ */
 export default function AuthPage() {
-  const location = useLocation();
+  const location  = useLocation();
+  const navigate  = useNavigate();
+  const { setAuth } = useAuthStore();
   const [mode, setMode] = useState(location.pathname==='/signup' ? 'signup' : 'login');
+  const [googleModal, setGoogleModal] = useState(false); // show profile-completion modal
   const isLogin = mode === 'login';
 
   const switchTo = m => {
     setMode(m);
     window.history.replaceState(null, '', m === 'login' ? '/login' : '/signup');
+  };
+
+  // Called by both LoginForm & SignupForm when Google returns needsProfile:true
+  const handleGoogleNeedsProfile = (token, user) => {
+    setAuth(user, token);   // store token so the profile-save request is authenticated
+    setGoogleModal(true);
+  };
+
+  // Called when modal saves successfully
+  const handleProfileComplete = updatedUser => {
+    setAuth(updatedUser, useAuthStore.getState().token);
+    setGoogleModal(false);
+    navigate('/onboarding/1');
   };
 
   return (
@@ -560,16 +850,23 @@ export default function AuthPage() {
           borderRadius: 22,
           overflow: 'hidden',
           position: 'relative',
-          /* single clean width transition */
           transition: 'width 0.38s cubic-bezier(0.4,0,0.2,1)',
           ...CARD_GLASS,
         }}>
           {isLogin
-            ? <LoginForm onSwitchToSignup={()=>switchTo('signup')}/>
+            ? <LoginForm onSwitchToSignup={()=>switchTo('signup')} onGoogleNeedsProfile={handleGoogleNeedsProfile}/>
             : <SignupForm onSwitchToLogin={()=>switchTo('login')}/>
           }
         </div>
       </div>
+
+      {/* Google profile-completion modal — shown once, first-time Google sign-in only */}
+      {googleModal && (
+        <GoogleProfileModal
+          onComplete={handleProfileComplete}
+          onError={msg => console.error('profile modal error:', msg)}
+        />
+      )}
     </>
   );
 }
