@@ -1,108 +1,404 @@
-import { useState } from 'react';
-import Card from '../../components/common/Card';
-import Button from '../../components/common/Button';
-import Badge from '../../components/common/Badge';
-import { MOCK_APTITUDE_TOPICS } from '../../data/mockData';
+import { useState, useMemo } from 'react';
+import { APTITUDE_AREAS, getTopicById } from '../../data/aptitude/topics';
+import { TOPIC_CONTENT } from '../../data/aptitude/content';
+import { getQuestionsByTopic } from '../../data/aptitude/questions';
+import { useAptitudeStore } from '../../store/aptitudeStore';
+import TopicLearnPanel from '../../components/aptitude/TopicLearnPanel';
+import TestConfig from '../../components/aptitude/TestConfig';
+import TestSession from '../../components/aptitude/TestSession';
+import TestResult from '../../components/aptitude/TestResult';
 import { useCardAnimate } from '../../hooks/useCardAnimate';
 
-const MOCK_QUESTION = {
-  text: 'A train 125 m long passes a man running at 5 km/hr in the same direction in 10 seconds. Find the speed of the train.',
-  options: ['45 km/hr', '50 km/hr', '54 km/hr', '55 km/hr'],
-  correct: 1,
-  explanation: 'Relative speed = 125/(10) m/s = 12.5 m/s = 45 km/hr. Train speed = 45 + 5 = 50 km/hr.',
-};
+// View states: 'home' | 'learn' | 'test_config' | 'test_session' | 'test_result'
 
 export default function Aptitude() {
-  const [mode, setMode] = useState('topics');
-  const [selected, setSelected] = useState(null);
-  const [revealed, setRevealed] = useState(false);
+  const [view, setView] = useState('home');
+  const [activeAreaId, setActiveAreaId] = useState(null); // null = show all areas
+  const [activeTopic, setActiveTopic] = useState(null);   // { id, label, areaId }
+  const [testConfig, setTestConfig]   = useState(null);
+  const [testAnswers, setTestAnswers] = useState([]);
+  const [savedResult, setSavedResult] = useState(null);
+  const [preTestTopics, setPreTestTopics] = useState([]);
+
+  const addResult = useAptitudeStore(s => s.addResult);
+  const results = useAptitudeStore(s => s.results);
   const animRef = useCardAnimate();
 
-  const diffColor = { Easy: 'success', Medium: 'warning', Hard: 'danger' };
+  const filteredAreas = activeAreaId
+    ? APTITUDE_AREAS.filter(a => a.id === activeAreaId)
+    : APTITUDE_AREAS;
 
+  /* ─── navigation helpers ─── */
+  const openLearn = (topicId) => {
+    setActiveTopic(getTopicById(topicId));
+    setView('learn');
+    window.scrollTo(0, 0);
+  };
+
+  const openTestConfig = (preTopics = []) => {
+    setPreTestTopics(preTopics);
+    setView('test_config');
+    window.scrollTo(0, 0);
+  };
+
+  const handleStartTest = (config) => {
+    setTestConfig(config);
+    setTestAnswers([]);
+    setSavedResult(null);
+    setView('test_session');
+    window.scrollTo(0, 0);
+  };
+
+  const handleTestComplete = (answers) => {
+    setTestAnswers(answers);
+    const correctCount  = answers.filter(a => a.isCorrect).length;
+    const wrongCount    = answers.filter(a => !a.isCorrect && !a.timedOut).length;
+    const timedOutCount = answers.filter(a => a.timedOut).length;
+    const score         = Math.round((correctCount / answers.length) * 100);
+    const totalTimeSec  = answers.reduce((sum, a) => sum + (a.timeTakenSec ?? 0), 0);
+    const topicLabels   = testConfig.selectedTopics.map(id => getTopicById(id)?.label ?? id);
+    const areaIds       = [...new Set(testConfig.selectedTopics.map(id => getTopicById(id)?.areaId).filter(Boolean))];
+
+    const result = addResult({
+      config: { ...testConfig, topicLabels, areaIds },
+      attempts: answers.map(a => ({
+        questionId:     a.questionId,
+        topicId:        a.topicId,
+        topicLabel:     a.topicLabel,
+        areaId:         a.areaId,
+        difficulty:     a.difficulty,
+        selectedOption: a.selectedOption,
+        correctOption:  a.correctOption,
+        isCorrect:      a.isCorrect,
+        timedOut:       a.timedOut,
+        timeTakenSec:   a.timeTakenSec,
+      })),
+      totalQuestions: answers.length,
+      correctCount,
+      wrongCount,
+      timedOutCount,
+      score,
+      totalTimeSec,
+    });
+    setSavedResult(result);
+    setView('test_result');
+    window.scrollTo(0, 0);
+  };
+
+  const goHome = () => {
+    setView('home');
+    setActiveTopic(null);
+    setTestConfig(null);
+    window.scrollTo(0, 0);
+  };
+
+  /* ─── render ─── */
   return (
     <div className="space-y-6" ref={animRef}>
+
+      {/* ── Top bar (always visible) ── */}
       <div className="flex items-start justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Aptitude</h1>
-          <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">Quant, Logical & Verbal — company-tagged questions</p>
+        <div className="flex items-center gap-3">
+          {view !== 'home' && (
+            <button onClick={goHome}
+              className="p-2 rounded-xl hover:bg-[#F0F2FF] dark:hover:bg-[#1a1a2e] transition-colors">
+              <svg className="w-5 h-5 text-[#3d4468] dark:text-[#8890A8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+          )}
+          <div>
+            <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
+              {view === 'home' ? 'Aptitude' :
+               view === 'learn' ? activeTopic?.label :
+               view === 'test_config' ? 'Configure Test' :
+               view === 'test_session' ? 'Test in Progress' :
+               'Test Result'}
+            </h1>
+            <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-0.5">
+              {view === 'home' ? 'Quant, Logical & Verbal — company-tagged preparation' :
+               view === 'learn' ? `${activeTopic?.areaLabel} · Learn formulas & solve examples` :
+               view === 'test_config' ? 'Pick topics, difficulty & length' :
+               view === 'test_session' ? 'Answer each question before time runs out' :
+               'Check your answers and explanations'}
+            </p>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => setMode('topics')} className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${mode === 'topics' ? 'bg-indigo-500 text-white border-indigo-500' : 'border-[#E2E6F0] dark:border-[#272A38] text-[#1e2340] dark:text-[#9096B0]'}`}>Topics</button>
-          <button onClick={() => setMode('practice')} className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${mode === 'practice' ? 'bg-indigo-500 text-white border-indigo-500' : 'border-[#E2E6F0] dark:border-[#272A38] text-[#1e2340] dark:text-[#9096B0]'}`}>Practice Mode</button>
+
+        {view === 'home' && (
+          <button
+            onClick={() => openTestConfig([])}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
+                       bg-gradient-to-r from-indigo-500 to-purple-600 text-white
+                       hover:opacity-90 transition-opacity shadow-lg shadow-indigo-500/25"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+            </svg>
+            Take a Test
+          </button>
+        )}
+      </div>
+
+      {/* ── View: HOME ── */}
+      {view === 'home' && (
+        <HomeView
+          areas={APTITUDE_AREAS}
+          filteredAreas={filteredAreas}
+          activeAreaId={activeAreaId}
+          setActiveAreaId={setActiveAreaId}
+          onLearn={openLearn}
+          onTest={openTestConfig}
+          results={results}
+        />
+      )}
+
+      {/* ── View: LEARN ── */}
+      {view === 'learn' && activeTopic && (
+        <TopicLearnPanel
+          topicId={activeTopic.id}
+          onStartTest={() => openTestConfig([activeTopic.id])}
+        />
+      )}
+
+      {/* ── View: TEST CONFIG ── */}
+      {view === 'test_config' && (
+        <TestConfig
+          preSelectedTopics={preTestTopics}
+          onStartTest={handleStartTest}
+          onBack={goHome}
+        />
+      )}
+
+      {/* ── View: TEST SESSION ── */}
+      {view === 'test_session' && testConfig && (
+        <TestSession
+          config={testConfig}
+          onComplete={handleTestComplete}
+        />
+      )}
+
+      {/* ── View: TEST RESULT ── */}
+      {view === 'test_result' && testAnswers.length > 0 && (
+        <TestResult
+          answers={testAnswers}
+          config={testConfig}
+          savedResult={savedResult}
+          onRetake={() => handleStartTest(testConfig)}
+          onGoHome={goHome}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────── HOME VIEW ─── */
+function HomeView({ areas, filteredAreas, activeAreaId, setActiveAreaId, onLearn, onTest, results }) {
+  return (
+    <div className="space-y-6">
+
+      {/* Area filter pills */}
+      <div className="flex flex-wrap gap-2">
+        <FilterPill active={activeAreaId === null} onClick={() => setActiveAreaId(null)} label="All" icon="📚" />
+        {areas.map(area => (
+          <FilterPill
+            key={area.id}
+            active={activeAreaId === area.id}
+            onClick={() => setActiveAreaId(activeAreaId === area.id ? null : area.id)}
+            label={area.label}
+            icon={area.icon}
+          />
+        ))}
+      </div>
+
+      {/* Past results strip */}
+      {results.length > 0 && (
+        <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38]
+                        bg-[#F8F9FF] dark:bg-[#13131f] p-4">
+          <div className="text-xs font-semibold text-[#3d4468] dark:text-[#6b7080] uppercase tracking-wide mb-3">Recent Test Scores</div>
+          <div className="flex flex-wrap gap-2">
+            {results.slice(0, 6).map(r => (
+              <div key={r.id}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E2E6F0] dark:border-[#272A38]
+                           bg-white dark:bg-[#0d0d1a] text-sm">
+                <span className={`font-bold ${r.score >= 80 ? 'text-emerald-500' : r.score >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
+                  {r.score}%
+                </span>
+                <span className="text-[#3d4468] dark:text-[#8890A8] text-xs">{r.topicLabels.slice(0, 2).join(', ')}{r.topicLabels.length > 2 ? '…' : ''}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Area sections with glassmorphic topic cards */}
+      {filteredAreas.map(area => (
+        <AreaSection
+          key={area.id}
+          area={area}
+          onLearn={onLearn}
+          onTest={onTest}
+          results={results}
+        />
+      ))}
+    </div>
+  );
+}
+
+function FilterPill({ active, onClick, label, icon }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
+        active
+          ? 'bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-500/25'
+          : 'border-[#E2E6F0] dark:border-[#272A38] text-[#3d4468] dark:text-[#8890A8] hover:border-indigo-400 hover:text-indigo-500'
+      }`}
+    >
+      <span>{icon}</span>
+      {label}
+    </button>
+  );
+}
+
+function AreaSection({ area, onLearn, onTest, results }) {
+  const [open, setOpen] = useState(true);
+  const bestForArea = useMemo(() => {
+    const areaTopicIds = area.topics.map(t => t.id);
+    return results.reduce((acc, r) => {
+      r.topicIds.forEach(tid => {
+        if (areaTopicIds.includes(tid)) {
+          if (!acc[tid] || r.score > acc[tid]) acc[tid] = r.score;
+        }
+      });
+      return acc;
+    }, {});
+  }, [results, area.topics]);
+
+  return (
+    <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] overflow-hidden">
+      {/* Area header — div not button to avoid nested button violation */}
+      <div
+        onClick={() => setOpen(o => !o)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={e => e.key === 'Enter' && setOpen(o => !o)}
+        className={`w-full flex items-center justify-between p-5 cursor-pointer
+                    bg-gradient-to-r ${area.color} hover:opacity-95 transition-opacity`}
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">{area.icon}</span>
+          <div className="text-left">
+            <div className="text-white font-bold text-base">{area.label}</div>
+            <div className="text-white/70 text-xs">{area.description}</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-white/80 text-xs font-medium">{area.topics.length} topics</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={e => { e.stopPropagation(); onTest(area.topics.map(t => t.id)); }}
+              className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition-colors"
+            >
+              Test All
+            </button>
+            <svg className={`w-5 h-5 text-white transition-transform ${open ? 'rotate-90' : ''}`}
+                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
         </div>
       </div>
 
-      {mode === 'topics' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MOCK_APTITUDE_TOPICS.map((topic, idx) => {
-            const pct = Math.round(topic.done / topic.total * 100);
-            return (
-              <Card key={topic.id} i={idx} hover className="p-5 cursor-pointer" onClick={() => setMode('practice')}>
-                <div className="flex items-start justify-between mb-3">
-                  <span className="text-3xl">{topic.icon}</span>
-                  <Badge variant={diffColor[topic.difficulty]}>{topic.difficulty}</Badge>
-                </div>
-                <h3 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-1">{topic.name}</h3>
-                <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mb-3">{topic.done}/{topic.total} done · {pct}%</div>
-                <div className="h-1.5 rounded-full bg-[#E2E6F0] dark:bg-[#272A38] overflow-hidden mb-3">
-                  <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all" style={{ width: `${pct}%` }}/>
-                </div>
-                <Button size="sm" variant={topic.done === topic.total ? 'secondary' : 'primary'} className="w-full">
-                  {topic.done === 0 ? 'Start' : topic.done === topic.total ? 'Review' : 'Continue'}
-                </Button>
-              </Card>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="max-w-2xl mx-auto">
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <Badge variant="info">Time & Work</Badge>
-              <div className="flex items-center gap-2 text-sm text-[#3d4468] dark:text-[#8890A8]">
-                <span>⏱ 1:23</span>
-                <Badge variant="warning">Q3/10</Badge>
-              </div>
-            </div>
-            <p className="text-[#07090f] dark:text-[#F0F2FF] font-medium leading-relaxed mb-6">{MOCK_QUESTION.text}</p>
-            <div className="flex flex-col gap-3 mb-6">
-              {MOCK_QUESTION.options.map((opt, i) => {
-                let cls = 'border-[#E2E6F0] dark:border-[#272A38] hover:border-indigo-400';
-                if (revealed) {
-                  if (i === MOCK_QUESTION.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20';
-                  else if (selected === i) cls = 'border-red-500 bg-red-50 dark:bg-red-900/20';
-                } else if (selected === i) {
-                  cls = 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20';
-                }
-                return (
-                  <button key={i} onClick={() => !revealed && setSelected(i)}
-                    className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${cls}`}>
-                    <span className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0 border-current">
-                      {String.fromCharCode(65 + i)}
-                    </span>
-                    <span className="text-sm text-[#07090f] dark:text-[#F0F2FF]">{opt}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {revealed && (
-              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 mb-4">
-                <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mb-1">Explanation</div>
-                <p className="text-sm text-emerald-700 dark:text-emerald-300">{MOCK_QUESTION.explanation}</p>
-              </div>
-            )}
-            <div className="flex gap-3">
-              {!revealed ? (
-                <Button onClick={() => setRevealed(true)} disabled={selected === null} className="flex-1">Submit Answer</Button>
-              ) : (
-                <Button onClick={() => { setRevealed(false); setSelected(null); }} className="flex-1">Next Question →</Button>
-              )}
-              <Button variant="secondary" onClick={() => setMode('topics')}>Exit</Button>
-            </div>
-          </Card>
+      {/* Topics grid — glassmorphism cards */}
+      {open && (
+        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3
+                        bg-white dark:bg-[#0d0d1a]">
+          {area.topics.map(topic => (
+            <TopicGlassCard
+              key={topic.id}
+              topic={topic}
+              area={area}
+              bestScore={bestForArea[topic.id]}
+              onLearn={() => onLearn(topic.id)}
+              onTest={() => onTest([topic.id])}
+            />
+          ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function TopicGlassCard({ topic, area, bestScore, onLearn, onTest }) {
+  const content = TOPIC_CONTENT[topic.id];
+  const qCount = getQuestionsByTopic(topic.id).length;
+  const formulaCount = content?.formulas?.length ?? 0;
+
+  return (
+    <div className="relative rounded-xl overflow-hidden group
+                    border border-white/10 dark:border-white/5
+                    backdrop-blur-md
+                    bg-white/60 dark:bg-[#13131f]/80
+                    shadow-sm hover:shadow-md
+                    transition-all duration-200 hover:-translate-y-0.5">
+
+      {/* Subtle gradient top accent */}
+      <div className={`h-0.5 bg-gradient-to-r ${area.color}`} />
+
+      <div className="p-4 space-y-3">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">{topic.icon}</span>
+            <span className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF] leading-tight">
+              {topic.label}
+            </span>
+          </div>
+          {bestScore != null && (
+            <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+              bestScore >= 80 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' :
+              bestScore >= 50 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400' :
+              'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+            }`}>
+              {bestScore}%
+            </span>
+          )}
+        </div>
+
+        {/* Meta */}
+        <div className="flex items-center gap-3 text-xs text-[#3d4468] dark:text-[#8890A8]">
+          <span>{qCount} questions</span>
+          {formulaCount > 0 && <span>· {formulaCount} formulas</span>}
+          {content ? <span className="text-emerald-500">· Content ready</span> : <span className="text-amber-500">· Coming soon</span>}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 pt-1">
+          <button
+            onClick={onLearn}
+            disabled={!content}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              content
+                ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-800/50'
+                : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] cursor-not-allowed'
+            }`}
+          >
+            Learn
+          </button>
+          <button
+            onClick={onTest}
+            disabled={qCount === 0}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              qCount > 0
+                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800/50'
+                : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] cursor-not-allowed'
+            }`}
+          >
+            Test
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

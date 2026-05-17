@@ -1,0 +1,741 @@
+
+DETAILED CORE CS INTERVIEW PREPARATION ROADMAP
+==============================================
+
+INTRODUCTION
+============
+This roadmap contains:
+1. Subjects important for placements/interviews
+2. Concepts in correct preparation order
+3. Important subtopics
+4. Frequently asked interview areas
+5. What to focus more
+6. Fresher priority levels
+
+============================================================
+1. DATA STRUCTURES & ALGORITHMS (DSA)
+============================================================
+
+IMPORTANCE:
+-----------
+Most important subject for coding rounds and product companies.
+
+INTERVIEW WEIGHT:
+-----------------
+Very High
+
+LANGUAGES COMMONLY USED:
+------------------------
+1. C++
+2. Java
+3. Python
+
+------------------------------------------------------------
+A. COMPLEXITY ANALYSIS (START HERE)
+------------------------------------------------------------
+
+1. Time Complexity
+   - Big O notation
+   - Worst case analysis
+   - Average case analysis
+   - Best case analysis
+
+2. Space Complexity
+   - Auxiliary space
+   - Memory usage
+
+3. Common Complexities
+   - O(1)
+   - O(log n)
+   - O(n)
+   - O(n log n)
+   - O(n²)
+   - O(2^n)
+
+4. Complexity Comparison
+   - Which algorithm is better
+   - Tradeoffs
+
+IMPORTANT:
+-----------
+Every DSA problem starts with complexity analysis.
+
+------------------------------------------------------------
+B. RECURSION
+------------------------------------------------------------
+
+1. Base Condition
+2. Recursive Calls
+3. Stack Memory
+4. Backtracking Basics
+5. Recursive Trees
+6. Tail Recursion
+
+COMMON PROBLEMS:
+----------------
+- Factorial
+- Fibonacci
+- Power calculation
+- Tower of Hanoi
+
+IMPORTANT:
+-----------
+Recursion is foundation for Trees, Graphs, DP.
+
+------------------------------------------------------------
+C. ARRAYS
+------------------------------------------------------------
+
+1. Array Basics
+   - Traversal
+   - Insertion
+   - Deletion
+   - Searching
+
+2. Prefix Sum
+3. Sliding Window
+4. Two Pointer Technique
+5. Kadane’s Algorithm
+6. Binary Search
+7. Matrix Problems
+8. Rotation Problems
+9. Merge Intervals
+10. Sorting Arrays
+
+VERY IMPORTANT QUESTIONS:
+-------------------------
+- Maximum subarray
+- Pair sum
+- Longest subarray
+- Stock buy and sell
+
+------------------------------------------------------------
+D. STRINGS
+------------------------------------------------------------
+
+1. String Traversal
+2. Character Arrays
+3. Palindrome Problems
+4. Anagrams
+5. Frequency Counting
+6. Hashing
+7. String Compression
+8. Pattern Matching
+
+ADVANCED:
+----------
+1. KMP Algorithm
+2. Rabin Karp
+3. Z Algorithm
+
+COMMON QUESTIONS:
+-----------------
+- Reverse words
+- Longest substring
+- Remove duplicates
+
+------------------------------------------------------------
+E. LINKED LIST
+------------------------------------------------------------
+
+1. Singly Linked List
+2. Doubly Linked List
+3. Circular Linked List
+
+OPERATIONS:
+------------
+1. Insert
+2. Delete
+3. Reverse
+4. Traverse
+
+IMPORTANT PROBLEMS:
+-------------------
+1. Reverse Linked List
+2. Detect Cycle
+3. Middle Node
+4. Merge Two Lists
+5. Remove nth node
+6. Fast & Slow Pointer
+
+------------------------------------------------------------
+F. STACK
+------------------------------------------------------------
+
+1. Stack Basics
+2. Push/Pop
+3. Applications of Stack
+
+IMPORTANT TOPICS:
+-----------------
+1. Infix to Postfix
+2. Postfix Evaluation
+3. Balanced Parentheses
+4. Monotonic Stack
+5. Next Greater Element
+
+------------------------------------------------------------
+G. QUEUE
+------------------------------------------------------------
+
+1. Queue Basics
+2. Circular Queue
+3. Deque
+4. Priority Queue
+
+APPLICATIONS:
+--------------
+- Scheduling
+- BFS
+- Caching
+
+------------------------------------------------------------
+H. HASHING
+------------------------------------------------------------
+
+1. HashMap
+2. HashSet
+3. Frequency Map
+4. Collision Handling
+
+IMPORTANT:
+-----------
+Very common in interviews for optimization.
+
+------------------------------------------------------------
+I. TREES
+------------------------------------------------------------
+
+MOST IMPORTANT DSA TOPIC.
+
+1. Binary Tree
+----------------
+Topics:
+- Traversals
+  * Inorder
+  * Preorder
+  * Postorder
+  * Level Order
+
+- Height
+- Diameter
+- Depth
+- Leaf Nodes
+- Lowest Common Ancestor
+
+IMPORTANT QUESTIONS:
+--------------------
+- Maximum depth
+- Diameter
+- Balanced tree
+- Zigzag traversal
+
+2. Binary Search Tree (BST)
+----------------------------
+Topics:
+- Insert
+- Delete
+- Search
+- Min/Max
+- Validate BST
+
+IMPORTANT QUESTIONS:
+--------------------
+- Kth smallest
+- BST iterator
+- Convert sorted array to BST
+
+3. Heap
+--------
+Topics:
+- Min Heap
+- Max Heap
+- Heapify
+- Priority Queue
+
+APPLICATIONS:
+-------------
+- Top K elements
+- Heap sort
+- Scheduling
+
+4. Balanced Trees
+------------------
+1. AVL Tree
+2. Red Black Tree
+3. Splay Tree
+
+NOTE:
+-----
+Mostly theoretical for freshers.
+
+5. Trie
+--------
+Topics:
+- Prefix matching
+- Dictionary implementation
+- Auto complete
+
+6. Segment Tree
+7. Fenwick Tree / BIT
+
+NOTE:
+-----
+Advanced topics.
+
+------------------------------------------------------------
+J. GRAPHS
+------------------------------------------------------------
+
+VERY IMPORTANT FOR PRODUCT COMPANIES.
+
+1. Graph Representation
+   - Adjacency Matrix
+   - Adjacency List
+
+2. Traversal
+   - BFS
+   - DFS
+
+3. Topological Sort
+4. Cycle Detection
+
+SHORTEST PATH:
+--------------
+1. Dijkstra
+2. Bellman Ford
+3. Floyd Warshall
+
+MINIMUM SPANNING TREE:
+----------------------
+1. Kruskal
+2. Prim’s
+
+ADVANCED:
+----------
+1. Union Find / DSU
+2. Strongly Connected Components
+
+------------------------------------------------------------
+K. SORTING ALGORITHMS
+------------------------------------------------------------
+
+BASIC:
+------
+1. Bubble Sort
+2. Selection Sort
+3. Insertion Sort
+
+IMPORTANT:
+-----------
+1. Merge Sort
+2. Quick Sort
+3. Heap Sort
+
+INTERVIEW FOCUS:
+----------------
+- Time complexity
+- Stability
+- In-place sorting
+
+------------------------------------------------------------
+L. DYNAMIC PROGRAMMING (DP)
+------------------------------------------------------------
+
+MOST FEARED TOPIC.
+
+FOUNDATION:
+-----------
+1. Recursion
+2. Memoization
+3. Tabulation
+
+IMPORTANT PROBLEMS:
+-------------------
+1. Fibonacci DP
+2. Knapsack
+3. Longest Common Subsequence
+4. Longest Increasing Subsequence
+5. Coin Change
+6. Matrix Chain Multiplication
+
+============================================================
+2. OBJECT ORIENTED PROGRAMMING (OOP)
+============================================================
+
+IMPORTANCE:
+-----------
+Very frequently asked in interviews.
+
+------------------------------------------------------------
+A. CORE PILLARS
+------------------------------------------------------------
+
+1. Encapsulation
+   - Data hiding
+   - Access control
+
+2. Abstraction
+   - Hide implementation
+   - Show functionality
+
+3. Inheritance
+   - Single
+   - Multiple
+   - Multilevel
+   - Hierarchical
+
+4. Polymorphism
+   - Compile time
+   - Runtime
+
+------------------------------------------------------------
+B. IMPORTANT CONCEPTS
+------------------------------------------------------------
+
+1. Class & Object
+2. Constructor
+3. Destructor
+4. Static Keyword
+5. Access Specifiers
+6. Friend Function
+7. Virtual Function
+8. Interface
+9. Abstract Class
+
+------------------------------------------------------------
+C. FREQUENTLY ASKED QUESTIONS
+------------------------------------------------------------
+
+1. Overloading vs Overriding
+2. Interface vs Abstract Class
+3. Deep Copy vs Shallow Copy
+4. Diamond Problem
+5. Virtual Destructor
+6. Object Slicing
+
+============================================================
+3. DATABASE MANAGEMENT SYSTEM (DBMS)
+============================================================
+
+IMPORTANCE:
+-----------
+Extremely important.
+
+------------------------------------------------------------
+A. SQL (VERY IMPORTANT)
+------------------------------------------------------------
+
+1. SELECT
+2. WHERE
+3. GROUP BY
+4. HAVING
+5. ORDER BY
+6. LIMIT
+
+JOINS:
+------
+1. INNER JOIN
+2. LEFT JOIN
+3. RIGHT JOIN
+4. FULL JOIN
+5. SELF JOIN
+
+ADVANCED:
+----------
+1. Subqueries
+2. Nested Queries
+3. Views
+4. Stored Procedures
+5. Triggers
+
+------------------------------------------------------------
+B. DATABASE CONCEPTS
+------------------------------------------------------------
+
+1. DBMS vs RDBMS
+2. Schema
+3. Keys
+   - Primary Key
+   - Foreign Key
+   - Candidate Key
+   - Composite Key
+
+4. ER Diagram
+5. Relationships
+
+------------------------------------------------------------
+C. NORMALIZATION
+------------------------------------------------------------
+
+1. 1NF
+2. 2NF
+3. 3NF
+4. BCNF
+
+------------------------------------------------------------
+D. TRANSACTIONS
+------------------------------------------------------------
+
+1. ACID Properties
+2. Concurrency Control
+3. Locking
+4. Deadlocks
+
+------------------------------------------------------------
+E. INDEXING
+------------------------------------------------------------
+
+1. Index
+2. Clustered Index
+3. Non-clustered Index
+4. B+ Trees
+
+============================================================
+4. OPERATING SYSTEMS (OS)
+============================================================
+
+------------------------------------------------------------
+A. PROCESS MANAGEMENT
+------------------------------------------------------------
+
+1. Process
+2. Thread
+3. PCB
+4. Context Switching
+5. Multithreading
+
+IMPORTANT:
+-----------
+Process vs Thread is extremely common.
+
+------------------------------------------------------------
+B. CPU SCHEDULING
+------------------------------------------------------------
+
+1. FCFS
+2. SJF
+3. Round Robin
+4. Priority Scheduling
+
+QUESTIONS:
+----------
+- Waiting time
+- Turnaround time
+- Gantt chart
+
+------------------------------------------------------------
+C. SYNCHRONIZATION
+------------------------------------------------------------
+
+1. Critical Section
+2. Mutex
+3. Semaphore
+
+CLASSIC PROBLEMS:
+-----------------
+1. Producer Consumer
+2. Dining Philosopher
+3. Readers Writers
+
+------------------------------------------------------------
+D. MEMORY MANAGEMENT
+------------------------------------------------------------
+
+1. Paging
+2. Segmentation
+3. Virtual Memory
+4. Demand Paging
+
+PAGE REPLACEMENT:
+-----------------
+1. FIFO
+2. LRU
+3. Optimal
+
+------------------------------------------------------------
+E. DEADLOCKS
+------------------------------------------------------------
+
+1. Necessary Conditions
+2. Prevention
+3. Avoidance
+4. Detection
+5. Banker’s Algorithm
+
+============================================================
+5. COMPUTER NETWORKS (CN)
+============================================================
+
+------------------------------------------------------------
+A. BASICS
+------------------------------------------------------------
+
+1. OSI Model
+2. TCP/IP Model
+3. Encapsulation
+
+------------------------------------------------------------
+B. TRANSPORT LAYER
+------------------------------------------------------------
+
+1. TCP
+   - Reliable
+   - Connection oriented
+
+2. UDP
+   - Fast
+   - Connectionless
+
+3. Three-way Handshake
+4. Flow Control
+5. Congestion Control
+
+COMMON QUESTION:
+----------------
+TCP vs UDP
+
+------------------------------------------------------------
+C. APPLICATION LAYER
+------------------------------------------------------------
+
+1. HTTP
+2. HTTPS
+3. DNS
+4. DHCP
+5. FTP
+6. SMTP
+
+COMMON QUESTION:
+----------------
+What happens when you type google.com?
+
+------------------------------------------------------------
+D. NETWORKING CONCEPTS
+------------------------------------------------------------
+
+1. IP Address
+2. MAC Address
+3. Routing
+4. Switching
+5. NAT
+6. Subnetting
+
+============================================================
+6. SOFTWARE ENGINEERING
+============================================================
+
+1. SDLC
+2. Agile
+3. Scrum
+4. Waterfall Model
+5. Requirement Gathering
+6. UML Diagrams
+7. Software Testing
+8. Version Control
+9. CI/CD Basics
+
+============================================================
+7. COMPUTER ORGANIZATION & ARCHITECTURE (COA)
+============================================================
+
+1. CPU Organization
+2. Registers
+3. Instruction Cycle
+4. Addressing Modes
+5. Cache Memory
+6. Memory Hierarchy
+7. Pipelining
+8. Interrupts
+9. Assembly Basics
+
+============================================================
+8. SYSTEM DESIGN (FRESHER LEVEL)
+============================================================
+
+1. Client-Server Architecture
+2. APIs
+3. Load Balancer
+4. Caching
+5. Database Scaling
+6. Message Queues
+7. Rate Limiting
+
+============================================================
+9. WEB DEVELOPMENT BASICS
+============================================================
+
+FRONTEND:
+---------
+1. HTML
+2. CSS
+3. JavaScript
+4. DOM
+5. Async JS
+6. Fetch API
+
+BACKEND:
+--------
+1. REST APIs
+2. CRUD
+3. Authentication
+4. JWT
+5. Sessions & Cookies
+
+============================================================
+10. GIT & DEVELOPMENT WORKFLOW
+============================================================
+
+1. git init
+2. git clone
+3. git add
+4. git commit
+5. git push
+6. git pull
+7. git fetch
+8. git branch
+9. git merge
+10. git rebase
+11. git stash
+12. Conflict Resolution
+
+============================================================
+FINAL PRIORITY ORDER FOR PLACEMENTS
+============================================================
+
+TOP PRIORITY:
+-------------
+1. DSA
+2. OOP
+3. DBMS
+4. OS
+5. CN
+
+MID PRIORITY:
+-------------
+6. SQL
+7. Git
+8. Projects
+9. Web Basics
+
+LOW PRIORITY:
+-------------
+10. System Design
+11. COA
+12. Software Engineering
+
+============================================================
+BEST INTERVIEW STRATEGY
+============================================================
+
+1. Master one language properly.
+2. Practice DSA daily.
+3. Learn SQL deeply.
+4. Build at least one strong project.
+5. Learn Git practically.
+6. Explain concepts aloud.
+7. Attend mock interviews.
+8. Improve communication skills.
+9. Revise OS, DBMS, CN repeatedly.
+10. Solve previous interview questions.
+
