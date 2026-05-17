@@ -1,250 +1,575 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, BookOpen, Trophy, Users, Zap } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Check, X, GraduationCap, BookOpen, Users, Zap, Shield } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { MOCK_USER } from '../data/mockData';
+import { MOCK_USER, COLLEGES } from '../data/mockData';
 
-const FEATURES = [
-  { icon: BookOpen, text: 'Personalised DSA roadmap' },
-  { icon: Trophy,   text: 'XP ranks — Bronze to Legend' },
-  { icon: Users,    text: 'Friend circle & leaderboard' },
-  { icon: Zap,      text: 'AI mock interviews & resume check' },
-];
+/* ─── Tokens ─────────────────────────────────────────────────────────── */
+const T      = '#1e1b4b';
+const T2     = '#3730a3';
+const T3     = '#6366f1';
+const ACC    = '#4f46e5';
+const GRAD   = 'linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%)';
+const GBDR   = 'rgba(99,102,241,0.25)';
+const GBDF   = '#6366f1';
+const GIBG   = 'rgba(255,255,255,0.55)';
+const GIBGF  = 'rgba(255,255,255,0.85)';
+const SUCCESS= '#059669';
+const DANGER = '#dc2626';
+const WARN   = '#d97706';
+const JK     = "'Plus Jakarta Sans',system-ui,sans-serif";
 
-export default function AuthPage() {
-  const location = useLocation();
-  const navigate  = useNavigate();
-  const { setAuth } = useAuthStore();
+const CARD_GLASS = {
+  background:          'rgba(255,255,255,0.10)',
+  backdropFilter:      'blur(48px) saturate(200%) brightness(1.08)',
+  WebkitBackdropFilter:'blur(48px) saturate(200%) brightness(1.08)',
+  border:              '1px solid rgba(255,255,255,0.22)',
+  boxShadow: [
+    '0 0 0 1px rgba(255,255,255,0.06) inset',
+    '0 1px 0 0 rgba(255,255,255,0.55) inset',
+    '0 -1px 0 0 rgba(0,0,0,0.12) inset',
+    '0 32px 80px rgba(0,0,0,0.35)',
+    '0 8px 24px rgba(99,102,241,0.22)',
+    '0 2px 8px rgba(0,0,0,0.20)',
+  ].join(','),
+};
 
-  // Derive initial mode from route
-  const [mode, setMode] = useState(location.pathname === '/signup' ? 'signup' : 'login');
+/* ─── Global CSS ────────────────────────────────────────────────────── */
+const STYLES = `
+  @keyframes auth-spin { to{transform:rotate(360deg)} }
+  ::placeholder { color: rgba(99,102,241,0.40) !important; }
+`;
 
-  const [loginForm,  setLoginForm]  = useState({ email: '', password: '' });
-  const [signupForm, setSignupForm] = useState({ name: '', email: '', password: '' });
-  const [showPw, setShowPw] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState('');
+/* ─── Password strength ─────────────────────────────────────────────── */
+function getStr(pw) {
+  if (!pw) return { score:0, label:'', color:'' };
+  const s = [pw.length>=8,/[A-Z]/.test(pw),/[0-9]/.test(pw),/[^a-zA-Z0-9]/.test(pw)].filter(Boolean).length;
+  return { score:s, label:['','Weak','Fair','Good','Strong'][s], color:['',DANGER,WARN,SUCCESS,ACC][s] };
+}
 
-  const switchTo = (m) => {
-    setError('');
-    setMode(m);
-    // keep URL in sync without a hard nav
-    window.history.replaceState(null, '', m === 'login' ? '/login' : '/signup');
-  };
+/* ══════════════════════════════════════════════════════════════════════
+   ATOMS
+══════════════════════════════════════════════════════════════════════ */
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    setTimeout(() => {
-      setAuth(MOCK_USER, 'mock-token-123');
-      navigate('/app/dashboard');
-      setLoading(false);
-    }, 800);
-  };
-
-  const handleSignup = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    setTimeout(() => {
-      setAuth({ ...MOCK_USER, name: signupForm.name || MOCK_USER.name, email: signupForm.email || MOCK_USER.email, onboardingComplete: false }, 'mock-token-123');
-      navigate('/onboarding/1');
-      setLoading(false);
-    }, 800);
-  };
-
-  const isLogin = mode === 'login';
-
+function FL({ children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <label style={{
+      display:'block', marginBottom:6,
+      fontSize:11, fontWeight:700, letterSpacing:'0.10em',
+      textTransform:'uppercase', color:T2, fontFamily:JK,
+    }}>
+      {children}
+    </label>
+  );
+}
 
-      {/* 85% width container */}
-      <div
-        className="glass relative w-full overflow-hidden rounded-3xl shadow-2xl"
+function GF({ rightSlot, style, sm, ...props }) {
+  const [foc, setFoc] = useState(false);
+  return (
+    <div style={{ position:'relative' }}>
+      <input
+        onFocus={()=>setFoc(true)} onBlur={()=>setFoc(false)}
         style={{
-          maxWidth: '960px',
-          minHeight: '580px',
-          height: 'clamp(540px, 80vh, 680px)',
+          width:'100%',
+          padding: sm ? '10px 14px' : '12px 16px',
+          paddingRight: rightSlot ? 40 : (sm ? 14 : 16),
+          borderRadius:11,
+          border:`1px solid ${foc ? GBDF : GBDR}`,
+          background: foc ? GIBGF : GIBG,
+          backdropFilter:'blur(8px)',
+          WebkitBackdropFilter:'blur(8px)',
+          fontSize:14, color:T, fontFamily:JK, outline:'none',
+          transition:'border-color 0.15s, background 0.15s',
+          boxShadow: foc
+            ? '0 0 0 3px rgba(129,140,248,0.20), 0 1px 0 0 rgba(255,255,255,0.25) inset'
+            : '0 1px 0 0 rgba(255,255,255,0.10) inset',
+          ...style,
         }}
-      >
-        {/* ── Sliding colored panel ──────────────────────────────────── */}
-        <div
-          className="absolute top-0 h-full w-1/2 z-10 transition-all duration-700 ease-in-out"
-          style={{
-            left: isLogin ? '50%' : '0%',
-            background: 'linear-gradient(135deg, #4F52D9 0%, #7C3AED 100%)',
-          }}
-        >
-          <div className="h-full flex flex-col items-center justify-center px-10 text-white text-center">
-            {isLogin ? (
-              <>
-                <div className="text-4xl font-bold mb-3">Welcome Back!</div>
-                <p className="text-white/80 text-sm mb-8 leading-relaxed">
-                  Pick up right where you left off.<br/>Your placement journey continues.
-                </p>
-                <p className="text-white/70 text-sm mb-4">Don't have an account?</p>
-                <button
-                  onClick={() => switchTo('signup')}
-                  className="px-8 py-2.5 rounded-full border-2 border-white text-white font-semibold text-sm hover:bg-white hover:text-indigo-600 transition-all duration-200"
-                >
-                  Sign Up Free
-                </button>
-              </>
-            ) : (
-              <>
-                <div className="text-4xl font-bold mb-3">Hello!</div>
-                <p className="text-white/80 text-sm mb-8 leading-relaxed">
-                  Join thousands of students cracking<br/>placements with a proven roadmap.
-                </p>
-                <div className="space-y-3 mb-8 w-full text-left">
-                  {FEATURES.map(({ icon: Icon, text }) => (
-                    <div key={text} className="flex items-center gap-3 text-sm text-white/90">
-                      <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                        <Icon size={13}/>
-                      </div>
-                      {text}
-                    </div>
-                  ))}
-                </div>
-                <p className="text-white/70 text-sm mb-4">Already have an account?</p>
-                <button
-                  onClick={() => switchTo('login')}
-                  className="px-8 py-2.5 rounded-full border-2 border-white text-white font-semibold text-sm hover:bg-white hover:text-indigo-600 transition-all duration-200"
-                >
-                  Log In
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* ── Login form (left slot) ─────────────────────────────────── */}
-        <div
-          className="absolute top-0 left-0 w-1/2 h-full flex flex-col items-center justify-center px-10 transition-all duration-700 ease-in-out"
-          style={{ opacity: isLogin ? 1 : 0, pointerEvents: isLogin ? 'auto' : 'none', transform: isLogin ? 'translateX(0)' : 'translateX(-30px)' }}
-        >
-          <Link to="/" className="text-2xl font-bold gradient-text mb-8 self-start">PPP</Link>
-          <div className="w-full max-w-xs">
-            <h2 className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-1">Log in</h2>
-            <p className="text-[#3d4468] dark:text-[#8890A8] text-xs mb-6">Continue your placement prep</p>
-
-            <GoogleBtn/>
-
-            <Divider/>
-
-            <form onSubmit={handleLogin} className="flex flex-col gap-3">
-              {error && <ErrorBox msg={error}/>}
-              <FieldInput label="Email" type="email" placeholder="you@example.com" value={loginForm.email} onChange={e => setLoginForm(f => ({ ...f, email: e.target.value }))}/>
-              <div className="relative">
-                <FieldInput label="Password" type={showPw ? 'text' : 'password'} placeholder="••••••••" value={loginForm.password} onChange={e => setLoginForm(f => ({ ...f, password: e.target.value }))}/>
-                <button type="button" onClick={() => setShowPw(s => !s)} className="absolute right-3 bottom-2.5 text-[#3d4468] dark:text-[#8890A8] hover:text-[#4B5168]">
-                  {showPw ? <EyeOff size={14}/> : <Eye size={14}/>}
-                </button>
-              </div>
-              <div className="flex justify-end">
-                <Link to="/forgot-password" className="text-xs text-indigo-500 hover:text-indigo-600">Forgot password?</Link>
-              </div>
-              <SubmitBtn loading={loading} label="Log In"/>
-            </form>
-          </div>
-        </div>
-
-        {/* ── Signup form (right slot) ───────────────────────────────── */}
-        <div
-          className="absolute top-0 right-0 w-1/2 h-full flex flex-col items-center justify-center px-10 transition-all duration-700 ease-in-out"
-          style={{ opacity: isLogin ? 0 : 1, pointerEvents: isLogin ? 'none' : 'auto', transform: isLogin ? 'translateX(30px)' : 'translateX(0)' }}
-        >
-          <Link to="/" className="text-2xl font-bold gradient-text mb-8 self-start">PPP</Link>
-          <div className="w-full max-w-xs">
-            <h2 className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-1">Create account</h2>
-            <p className="text-[#3d4468] dark:text-[#8890A8] text-xs mb-6">Free forever · No credit card</p>
-
-            <GoogleBtn/>
-
-            <Divider/>
-
-            <form onSubmit={handleSignup} className="flex flex-col gap-3">
-              {error && <ErrorBox msg={error}/>}
-              <FieldInput label="Full Name" type="text" placeholder="Vishnu Kumar" value={signupForm.name} onChange={e => setSignupForm(f => ({ ...f, name: e.target.value }))}/>
-              <FieldInput label="Email" type="email" placeholder="you@example.com" value={signupForm.email} onChange={e => setSignupForm(f => ({ ...f, email: e.target.value }))}/>
-              <div className="relative">
-                <FieldInput label="Password" type={showPw ? 'text' : 'password'} placeholder="Min 8 characters" value={signupForm.password} onChange={e => setSignupForm(f => ({ ...f, password: e.target.value }))}/>
-                <button type="button" onClick={() => setShowPw(s => !s)} className="absolute right-3 bottom-2.5 text-[#3d4468] dark:text-[#8890A8] hover:text-[#4B5168]">
-                  {showPw ? <EyeOff size={14}/> : <Eye size={14}/>}
-                </button>
-              </div>
-              <SubmitBtn loading={loading} label="Create Account"/>
-            </form>
-
-            <p className="text-center text-[11px] text-[#3d4468] dark:text-[#8890A8] mt-4">
-              By signing up you agree to our{' '}
-              <span className="text-indigo-500 cursor-pointer hover:underline">Terms</span> &amp;{' '}
-              <span className="text-indigo-500 cursor-pointer hover:underline">Privacy Policy</span>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile fallback links (panel hidden on small screens) */}
-      <p className="absolute bottom-4 text-xs text-[#3d4468] dark:text-[#8890A8] sm:hidden">
-        {isLogin
-          ? <span>No account? <button onClick={() => switchTo('signup')} className="text-indigo-500 font-medium">Sign up</button></span>
-          : <span>Have an account? <button onClick={() => switchTo('login')} className="text-indigo-500 font-medium">Log in</button></span>
-        }
-      </p>
+        {...props}
+      />
+      {rightSlot && (
+        <span style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', display:'flex', alignItems:'center', gap:4 }}>
+          {rightSlot}
+        </span>
+      )}
     </div>
   );
 }
 
-/* ── Shared sub-components ──────────────────────────────────────────── */
-function GoogleBtn() {
+function GS({ children, sm, ...props }) {
+  const [foc, setFoc] = useState(false);
   return (
-    <button type="button" className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#E2E6F0] dark:border-white/10 bg-white/70 dark:bg-white/05 text-sm font-medium text-[#07090f] dark:text-[#F0F2FF] hover:bg-white dark:hover:bg-white/10 transition-colors mb-4">
-      <svg width="16" height="16" viewBox="0 0 18 18"><path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/><path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/><path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/><path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/></svg>
-      Continue with Google
+    <div style={{ position:'relative' }}>
+      <select
+        onFocus={()=>setFoc(true)} onBlur={()=>setFoc(false)}
+        style={{
+          width:'100%',
+          padding: sm ? '10px 30px 10px 12px' : '12px 30px 12px 14px',
+          borderRadius:11,
+          border:`1px solid ${foc ? GBDF : GBDR}`,
+          background: foc ? GIBGF : GIBG,
+          backdropFilter:'blur(8px)',
+          fontSize:13.5, color:T, fontFamily:JK, outline:'none',
+          appearance:'none', cursor:'pointer',
+          transition:'border-color 0.15s, background 0.15s',
+          boxShadow: foc ? '0 0 0 3px rgba(129,140,248,0.20)' : 'none',
+        }}
+        {...props}
+      >{children}</select>
+      <span style={{ position:'absolute', right:10, top:'50%', transform:'translateY(-50%)', fontSize:10, color:T3, pointerEvents:'none' }}>▾</span>
+    </div>
+  );
+}
+
+function EyeBtn({ show, onToggle }) {
+  return (
+    <button type="button" onClick={onToggle} style={{ background:'none', border:'none', cursor:'pointer', color:T2, padding:0, display:'flex', alignItems:'center' }}>
+      {show ? <EyeOff size={15}/> : <Eye size={15}/>}
     </button>
+  );
+}
+
+function StrBar({ pw }) {
+  const { score, label, color } = getStr(pw);
+  if (!pw) return null;
+  return (
+    <div style={{ marginTop:7 }}>
+      <div style={{ display:'flex', gap:3, marginBottom:3 }}>
+        {[1,2,3,4].map(i=>(
+          <div key={i} style={{ flex:1, height:2.5, borderRadius:999, background: i<=score ? color : 'rgba(99,102,241,0.15)', transition:'background 0.3s' }}/>
+        ))}
+      </div>
+      <span style={{ fontSize:11, fontWeight:600, color, fontFamily:JK }}>{label}</span>
+    </div>
   );
 }
 
 function Divider() {
   return (
-    <div className="flex items-center gap-3 mb-4">
-      <div className="flex-1 h-px bg-[#E2E6F0] dark:bg-white/10"/>
-      <span className="text-[11px] text-[#3d4468] dark:text-[#8890A8]">OR</span>
-      <div className="flex-1 h-px bg-[#E2E6F0] dark:bg-white/10"/>
+    <div style={{ display:'flex', alignItems:'center', gap:12, margin:'20px 0' }}>
+      <div style={{ flex:1, height:1, background:'rgba(99,102,241,0.20)' }}/>
+      <span style={{ fontSize:11, fontWeight:600, color:T2, letterSpacing:'0.10em', fontFamily:JK }}>OR</span>
+      <div style={{ flex:1, height:1, background:'rgba(99,102,241,0.20)' }}/>
     </div>
   );
 }
 
-function FieldInput({ label, ...props }) {
+function GoogleBtn() {
+  const [hov, setHov] = useState(false);
   return (
-    <div>
-      <label className="block text-xs font-medium text-[#1e2340] dark:text-[#9096B0] mb-1">{label}</label>
-      <input
-        className="w-full px-3 py-2 rounded-xl border border-[#E2E6F0] dark:border-white/10 bg-white/70 dark:bg-white/05 text-sm text-[#07090f] dark:text-[#F0F2FF] placeholder-[#C8D0E0] dark:placeholder-[#3A3E52] outline-none focus:border-indigo-400 dark:focus:border-indigo-500 focus:ring-2 focus:ring-indigo-400/20 transition-all"
-        {...props}
-      />
-    </div>
-  );
-}
-
-function SubmitBtn({ loading, label }) {
-  return (
-    <button
-      type="submit"
-      disabled={loading}
-      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white text-sm font-semibold hover:from-indigo-600 hover:to-violet-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow-md mt-1"
+    <button type="button"
+      onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+      style={{
+        width:'100%', display:'flex', alignItems:'center', justifyContent:'center', gap:10,
+        padding:'12px 18px', borderRadius:11,
+        border:`1px solid ${hov ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.22)'}`,
+        background: hov ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.12)',
+        backdropFilter:'blur(8px)',
+        color:T, fontSize:14, fontWeight:600,
+        fontFamily:JK, cursor:'pointer', transition:'all 0.2s',
+        boxShadow: hov ? '0 4px 16px rgba(99,102,241,0.15)' : '0 1px 0 0 rgba(255,255,255,0.50) inset',
+      }}
     >
-      {loading ? (
-        <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"/>
-      ) : (
-        <>{label} <ArrowRight size={14}/></>
-      )}
+      <svg width="17" height="17" viewBox="0 0 18 18">
+        <path fill="#4285F4" d="M16.51 8H8.98v3h4.3c-.18 1-.74 1.48-1.6 2.04v2.01h2.6a7.8 7.8 0 0 0 2.38-5.88c0-.57-.05-.66-.15-1.18z"/>
+        <path fill="#34A853" d="M8.98 17c2.16 0 3.97-.72 5.3-1.94l-2.6-2a4.8 4.8 0 0 1-7.18-2.54H1.83v2.07A8 8 0 0 0 8.98 17z"/>
+        <path fill="#FBBC05" d="M4.5 10.52a4.8 4.8 0 0 1 0-3.04V5.41H1.83a8 8 0 0 0 0 7.18l2.67-2.07z"/>
+        <path fill="#EA4335" d="M8.98 4.18c1.17 0 2.23.4 3.06 1.2l2.3-2.3A8 8 0 0 0 1.83 5.4L4.5 7.49a4.77 4.77 0 0 1 4.48-3.3z"/>
+      </svg>
+      Continue with Google
     </button>
   );
 }
 
-function ErrorBox({ msg }) {
-  return <div className="px-3 py-2 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 text-xs">{msg}</div>;
+function PBtn({ loading, disabled, children }) {
+  const [hov, setHov] = useState(false);
+  const off = disabled || loading;
+  return (
+    <button type="submit" disabled={off}
+      onMouseEnter={()=>!off&&setHov(true)} onMouseLeave={()=>setHov(false)}
+      style={{
+        width:'100%', display:'flex', alignItems:'center', justifyContent:'center', gap:8,
+        padding:'13px 20px', borderRadius:11, border:'none',
+        background: off ? 'rgba(200,200,230,0.30)' : hov ? 'linear-gradient(135deg,#4f52d9,#7c3aed)' : GRAD,
+        color: off ? 'rgba(80,80,120,0.5)' : '#fff',
+        fontSize:14, fontWeight:700, letterSpacing:'0.02em',
+        fontFamily:JK, cursor: off ? 'not-allowed' : 'pointer',
+        transition:'all 0.2s',
+        boxShadow: off ? 'none' : hov ? '0 8px 24px rgba(99,102,241,0.50)' : '0 4px 16px rgba(99,102,241,0.35)',
+      }}
+    >
+      {loading
+        ? <span style={{ width:16, height:16, border:'2.5px solid rgba(255,255,255,0.3)', borderTopColor:'#fff', borderRadius:'50%', display:'inline-block', animation:'auth-spin 0.7s linear infinite' }}/>
+        : children}
+    </button>
+  );
+}
+
+function SecHead({ children }) {
+  return (
+    <div style={{ display:'flex', alignItems:'center', gap:8, margin:'10px 0 7px' }}>
+      <div style={{ width:16, height:2, background:GRAD, borderRadius:999, flexShrink:0 }}/>
+      <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.16em', textTransform:'uppercase', color:T3, fontFamily:JK }}>{children}</span>
+    </div>
+  );
+}
+
+function Logo() {
+  return (
+    <Link to="/" style={{ display:'block', marginBottom:20, textDecoration:'none' }}>
+      <span style={{
+        fontSize:22, fontWeight:800, letterSpacing:'-0.02em',
+        background:'linear-gradient(135deg,#4338ca,#7c3aed)',
+        WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
+      }}>PPP</span>
+    </Link>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LOGIN FORM
+══════════════════════════════════════════════════════════════════════ */
+function LoginForm({ onSwitchToSignup }) {
+  const [form, setForm]       = useState({ email:'', password:'' });
+  const [showPw, setShowPw]   = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { setAuth } = useAuthStore();
+  const navigate = useNavigate();
+
+  const submit = e => {
+    e.preventDefault();
+    setLoading(true);
+    setTimeout(()=>{ setAuth(MOCK_USER,'mock-token-123'); navigate('/app/dashboard'); }, 900);
+  };
+
+  return (
+    <div style={{ padding:'40px 44px 36px', fontFamily:JK }}>
+      <Logo/>
+
+      <h1 style={{ fontSize:32, fontWeight:800, margin:'0 0 6px', letterSpacing:'-0.02em',
+        background:'linear-gradient(135deg,#4338ca 0%,#7c3aed 60%,#a21caf 100%)',
+        WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }}>
+        Welcome back.
+      </h1>
+      <p style={{ fontSize:14, color:T2, margin:'0 0 30px', fontWeight:400 }}>
+        Continue your placement journey.
+      </p>
+
+      <form onSubmit={submit} style={{ display:'flex', flexDirection:'column', gap:16 }}>
+        <div>
+          <FL>Email Address</FL>
+          <GF type="email" placeholder="you@college.edu"
+            value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))}
+            required autoFocus/>
+        </div>
+
+        <div>
+          <FL>Password</FL>
+          <GF type={showPw?'text':'password'} placeholder="••••••••"
+            value={form.password} onChange={e=>setForm(f=>({...f,password:e.target.value}))}
+            required
+            rightSlot={<EyeBtn show={showPw} onToggle={()=>setShowPw(s=>!s)}/>}
+          />
+        </div>
+
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <label style={{ display:'flex', alignItems:'center', gap:6, fontSize:12.5, color:T2, cursor:'pointer', userSelect:'none' }}>
+            <input type="checkbox" style={{ accentColor:ACC, width:13, height:13, cursor:'pointer' }}/>
+            Remember me
+          </label>
+          <Link to="/forgot-password" style={{ fontSize:12.5, color:ACC, fontWeight:600, textDecoration:'none' }}>
+            Forgot password?
+          </Link>
+        </div>
+
+        <PBtn loading={loading}>Log In <ArrowRight size={14}/></PBtn>
+      </form>
+
+      <Divider/>
+      <GoogleBtn/>
+
+      <p style={{ textAlign:'center', marginTop:24, fontSize:13, color:T2 }}>
+        Don't have an account?{' '}
+        <button onClick={onSwitchToSignup} style={{ background:'none', border:'none', cursor:'pointer', color:ACC, fontWeight:700, fontSize:13, fontFamily:JK, padding:0 }}>
+          Sign up free →
+        </button>
+      </p>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SIGNUP FORM
+══════════════════════════════════════════════════════════════════════ */
+const BRANCHES   = ['CSE','IT','ECE','EEE','Mechanical','Civil','AI/ML','Other'];
+const GRAD_YEARS = ['2026','2027','2028','2029'];
+const YEAR_BTNS  = ['1st','2nd','3rd','Final'];
+const SIDEBAR_PTS = [
+  { icon:GraduationCap, text:'Personalised placement roadmap' },
+  { icon:BookOpen,      text:'Learn → Practice → Test loop'  },
+  { icon:Zap,           text:'AI mock interviews & resume'   },
+  { icon:Users,         text:'Senior wisdom at every step'   },
+];
+
+function SignupForm({ onSwitchToLogin }) {
+  const [form, setForm] = useState({
+    name:'', email:'', password:'', confirm:'',
+    college:'', branch:'', gradYear:'2027', currentYear:'3rd',
+    terms:false,
+  });
+  const [showPw,  setShowPw]  = useState(false);
+  const [showCfm, setShowCfm] = useState(false);
+  const [cQ, setCQ]           = useState('');
+  const [drop, setDrop]       = useState(false);
+  const [loading, setLoading] = useState(false);
+  const dropRef = useRef(null);
+  const { setAuth } = useAuthStore();
+  const navigate = useNavigate();
+
+  const filtered = COLLEGES.filter(c=>c.toLowerCase().includes(cQ.toLowerCase())&&cQ.length>0);
+  const pwMatch    = form.confirm && form.password===form.confirm;
+  const pwMismatch = form.confirm && form.password!==form.confirm;
+  const canSubmit  = form.name&&form.email&&form.password.length>=8
+    &&pwMatch&&form.college&&form.branch&&form.terms&&!loading;
+
+  useEffect(()=>{
+    const h=e=>{ if(dropRef.current&&!dropRef.current.contains(e.target)) setDrop(false); };
+    document.addEventListener('mousedown',h);
+    return ()=>document.removeEventListener('mousedown',h);
+  },[]);
+
+  const submit = e=>{
+    e.preventDefault(); if(!canSubmit) return;
+    setLoading(true);
+    setTimeout(()=>{
+      setAuth({...MOCK_USER,name:form.name,email:form.email,onboardingComplete:false},'mock-token-123');
+      navigate('/onboarding/1');
+    },900);
+  };
+
+  return (
+    <div style={{ display:'flex' }}>
+
+      {/* ── Sidebar ─────────────────────────────────────────── */}
+      <div style={{
+        width:210, flexShrink:0,
+        display:'flex', flexDirection:'column', justifyContent:'space-between',
+        padding:'26px 20px',
+        background:'rgba(255,255,255,0.06)',
+        borderRight:'1px solid rgba(255,255,255,0.10)',
+      }}>
+        <div>
+          <Logo/>
+          <p style={{ fontSize:9.5, fontWeight:700, letterSpacing:'0.16em', textTransform:'uppercase', color:T2, margin:'0 0 24px' }}>
+            Placement Platform
+          </p>
+          <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+            {SIDEBAR_PTS.map(({icon:Icon,text})=>(
+              <div key={text} style={{ display:'flex', alignItems:'flex-start', gap:10 }}>
+                <div style={{ width:30, height:30, borderRadius:8, background:'rgba(129,140,248,0.15)', border:'1px solid rgba(129,140,248,0.20)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                  <Icon size={14} color={ACC}/>
+                </div>
+                <span style={{ fontSize:12.5, color:T, lineHeight:1.45, paddingTop:6, fontWeight:500, fontFamily:JK }}>{text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ padding:'14px 16px', borderRadius:10, background:'rgba(129,140,248,0.10)', border:'1px solid rgba(129,140,248,0.18)' }}>
+          <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:5 }}>
+            <Shield size={12} color={ACC}/>
+            <span style={{ fontSize:11, fontWeight:700, color:T, fontFamily:JK }}>500+ students · 30+ colleges</span>
+          </div>
+          <p style={{ fontSize:11.5, color:T2, margin:0, lineHeight:1.4, fontFamily:JK }}>Free forever. No credit card.</p>
+        </div>
+      </div>
+
+      {/* ── Right form ──────────────────────────────────────── */}
+      <div style={{ flex:1, padding:'26px 36px 22px', display:'flex', flexDirection:'column', fontFamily:JK }}>
+
+        <h1 style={{ fontSize:28, fontWeight:800, margin:'0 0 4px', letterSpacing:'-0.02em',
+          background:'linear-gradient(135deg,#4338ca 0%,#7c3aed 60%,#a21caf 100%)',
+          WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }}>
+          Create your account.
+        </h1>
+        <p style={{ fontSize:13, color:T2, margin:'0 0 2px' }}>Setup your workspace in minutes.</p>
+
+        <form onSubmit={submit} style={{ display:'flex', flexDirection:'column' }}>
+
+          <SecHead>Personal Information</SecHead>
+
+          {/* Name + Email */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
+            <div><FL>Full Name</FL><GF sm type="text" placeholder="Vishnu Kumar" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} required autoFocus/></div>
+            <div><FL>Email Address</FL><GF sm type="email" placeholder="you@college.edu" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} required/></div>
+          </div>
+
+          {/* Password + Confirm */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:3 }}>
+            <div>
+              <FL>Password</FL>
+              <GF sm type={showPw?'text':'password'} placeholder="Min 8 chars" value={form.password} onChange={e=>setForm(f=>({...f,password:e.target.value}))} required
+                rightSlot={<EyeBtn show={showPw} onToggle={()=>setShowPw(s=>!s)}/>}/>
+            </div>
+            <div>
+              <FL>Confirm Password</FL>
+              <GF sm type={showCfm?'text':'password'} placeholder="Re-enter" value={form.confirm} onChange={e=>setForm(f=>({...f,confirm:e.target.value}))}
+                style={{ borderColor: pwMismatch ? DANGER : pwMatch ? SUCCESS : GBDR }}
+                rightSlot={<>
+                  {form.confirm&&(pwMatch?<Check size={12} color={SUCCESS}/>:<X size={12} color={DANGER}/>)}
+                  <EyeBtn show={showCfm} onToggle={()=>setShowCfm(s=>!s)}/>
+                </>}/>
+            </div>
+          </div>
+
+          <StrBar pw={form.password}/>
+          {pwMismatch&&<p style={{ fontSize:11, color:DANGER, margin:'3px 0 0', fontFamily:JK, fontWeight:600 }}>Passwords do not match</p>}
+
+          <SecHead>Academic Profile</SecHead>
+
+          {/* College full width */}
+          <div style={{ position:'relative', marginBottom:10 }} ref={dropRef}>
+            <FL>College Name</FL>
+            <GF sm type="text" placeholder="Start typing your college…" value={cQ}
+              onChange={e=>{ setCQ(e.target.value); setForm(f=>({...f,college:''})); setDrop(true); }}
+              onFocus={()=>setDrop(true)}/>
+            {drop&&filtered.length>0&&(
+              <div style={{ position:'absolute', top:'100%', left:0, right:0, zIndex:300, marginTop:3,
+                background:'rgba(20,20,40,0.95)', backdropFilter:'blur(20px)',
+                border:'1px solid rgba(255,255,255,0.15)', borderRadius:10,
+                boxShadow:'0 8px 28px rgba(0,0,0,0.40)', overflow:'hidden' }}>
+                {filtered.slice(0,4).map(c=>(
+                  <button key={c} type="button"
+                    onClick={()=>{ setForm(f=>({...f,college:c})); setCQ(c); setDrop(false); }}
+                    onMouseEnter={e=>e.currentTarget.style.background='rgba(129,140,248,0.15)'}
+                    onMouseLeave={e=>e.currentTarget.style.background='transparent'}
+                    style={{ display:'block', width:'100%', textAlign:'left', padding:'10px 14px', fontSize:13, color:'#fff', background:'transparent', border:'none', borderBottom:'1px solid rgba(255,255,255,0.06)', cursor:'pointer', fontFamily:JK }}>
+                    {c}
+                  </button>
+                ))}
+                {cQ&&(
+                  <button type="button"
+                    onClick={()=>{ setForm(f=>({...f,college:cQ})); setDrop(false); }}
+                    style={{ display:'block', width:'100%', textAlign:'left', padding:'8px 14px', fontSize:12, color:ACC, fontWeight:600, background:'none', border:'none', cursor:'pointer', fontFamily:JK }}>
+                    + Add "{cQ}" manually
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Branch + Grad Year side by side */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
+            <div>
+              <FL>Branch</FL>
+              <GS sm value={form.branch} onChange={e=>setForm(f=>({...f,branch:e.target.value}))} required>
+                <option value="" disabled style={{background:'#fff',color:'#999'}}>Select branch</option>
+                {BRANCHES.map(b=><option key={b} value={b} style={{background:'#fff',color:T}}>{b}</option>)}
+              </GS>
+            </div>
+            <div>
+              <FL>Graduation Year</FL>
+              <GS sm value={form.gradYear} onChange={e=>setForm(f=>({...f,gradYear:e.target.value}))}>
+                {GRAD_YEARS.map(y=><option key={y} value={y} style={{background:'#fff',color:T}}>{y}</option>)}
+              </GS>
+            </div>
+          </div>
+
+          {/* Current Year — 4 buttons in one row */}
+          <div style={{ marginBottom:12 }}>
+            <FL>Current Year</FL>
+            <div style={{ display:'flex', gap:8 }}>
+              {YEAR_BTNS.map(y=>{
+                const active = form.currentYear===y;
+                return (
+                  <button key={y} type="button" onClick={()=>setForm(f=>({...f,currentYear:y}))}
+                    style={{
+                      flex:1, padding:'10px 6px', borderRadius:9, cursor:'pointer',
+                      fontSize:12.5, fontWeight:700, fontFamily:JK,
+                      background: active ? GRAD : 'rgba(255,255,255,0.30)',
+                      border: active ? '1px solid transparent' : '1px solid rgba(99,102,241,0.25)',
+                      color: active ? '#fff' : T2,
+                      transition:'all 0.15s',
+                      boxShadow: active ? '0 2px 8px rgba(99,102,241,0.35)' : 'none',
+                    }}>
+                    {y}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Terms */}
+          <div style={{ marginBottom:12 }}>
+            <label style={{ display:'flex', alignItems:'center', gap:10, cursor:'pointer', userSelect:'none' }}>
+              <div onClick={()=>setForm(f=>({...f,terms:!f.terms}))}
+                style={{ width:18, height:18, borderRadius:5, flexShrink:0, cursor:'pointer',
+                  background: form.terms ? GRAD : 'rgba(255,255,255,0.20)',
+                  border: form.terms ? '1px solid transparent' : '2px solid rgba(99,102,241,0.55)',
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  transition:'all 0.2s', boxShadow: form.terms ? '0 2px 8px rgba(99,102,241,0.35)' : 'none' }}>
+                {form.terms && <Check size={11} color="#fff" strokeWidth={3}/>}
+              </div>
+              <span style={{ fontSize:13, fontWeight:600, color:T, lineHeight:1.5, fontFamily:JK }}>
+                I agree to PPP's{' '}
+                <span style={{color:ACC, textDecoration:'underline', cursor:'pointer'}}>Terms</span>
+                {' '}and{' '}
+                <span style={{color:ACC, textDecoration:'underline', cursor:'pointer'}}>Privacy Policy</span>
+              </span>
+            </label>
+          </div>
+
+          <PBtn loading={loading} disabled={!canSubmit}>
+            Create Free Account <ArrowRight size={14}/>
+          </PBtn>
+        </form>
+
+        <p style={{ textAlign:'center', marginTop:10, fontSize:13, color:T2, fontFamily:JK }}>
+          Already have an account?{' '}
+          <button onClick={onSwitchToLogin} style={{ background:'none', border:'none', cursor:'pointer', color:ACC, fontWeight:700, fontSize:13, fontFamily:JK, padding:0 }}>
+            Log in →
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ROOT
+══════════════════════════════════════════════════════════════════════ */
+export default function AuthPage() {
+  const location = useLocation();
+  const [mode, setMode] = useState(location.pathname==='/signup' ? 'signup' : 'login');
+  const isLogin = mode === 'login';
+
+  const switchTo = m => {
+    setMode(m);
+    window.history.replaceState(null, '', m === 'login' ? '/login' : '/signup');
+  };
+
+  return (
+    <>
+      <style>{STYLES}</style>
+      {/* Full viewport, no scroll */}
+      <div style={{ height:'100vh', overflow:'hidden', display:'flex', alignItems:'center', justifyContent:'center', padding:'16px' }}>
+        <div style={{
+          width: isLogin ? 460 : 920,
+          maxWidth: '97vw',
+          maxHeight: 'calc(100vh - 32px)',
+          borderRadius: 22,
+          overflow: 'hidden',
+          position: 'relative',
+          /* single clean width transition */
+          transition: 'width 0.38s cubic-bezier(0.4,0,0.2,1)',
+          ...CARD_GLASS,
+        }}>
+          {isLogin
+            ? <LoginForm onSwitchToSignup={()=>switchTo('signup')}/>
+            : <SignupForm onSwitchToLogin={()=>switchTo('login')}/>
+          }
+        </div>
+      </div>
+    </>
+  );
 }

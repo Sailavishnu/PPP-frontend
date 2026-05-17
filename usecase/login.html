@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Luminous Academic | Sign In</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #faf8ff;
+            overflow: hidden;
+        }
+        .glass-modal {
+            backdrop-filter: blur(25px) saturate(180%);
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 104, 119, 0.1);
+        }
+        .bg-overlay {
+            background: linear-gradient(rgba(250, 248, 255, 0.4), rgba(250, 248, 255, 0.6));
+        }
+        .typewriter-text {
+            overflow: hidden;
+            border-right: .15em solid #006877;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: -0.02em;
+            animation: 
+                typing 2.5s steps(30, end),
+                blink-caret .75s step-end infinite;
+        }
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #006877; }
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "surface": "#faf8ff",
+                "on-secondary-fixed-variant": "#2f3aa3",
+                "surface-dim": "#d2d9f4",
+                "on-tertiary-fixed": "#3d0026",
+                "tertiary-fixed-dim": "#ffafd3",
+                "on-primary": "#ffffff",
+                "surface-container-lowest": "#ffffff",
+                "inverse-on-surface": "#eef0ff",
+                "primary-fixed-dim": "#2fd9f4",
+                "surface-tint": "#006877",
+                "on-primary-fixed": "#001f25",
+                "primary": "#006877",
+                "error": "#ba1a1a",
+                "on-secondary-container": "#17228f",
+                "outline": "#6c797d",
+                "on-error": "#ffffff",
+                "inverse-surface": "#283044",
+                "surface-container": "#eaedff",
+                "secondary-container": "#8792fe",
+                "secondary-fixed-dim": "#bdc2ff",
+                "surface-container-highest": "#dae2fd",
+                "tertiary-fixed": "#ffd8e7",
+                "secondary-fixed": "#e0e0ff",
+                "on-tertiary": "#ffffff",
+                "on-tertiary-fixed-variant": "#85145a",
+                "on-primary-fixed-variant": "#004e5a",
+                "primary-container": "#22d3ee",
+                "tertiary-container": "#ffa6cf",
+                "error-container": "#ffdad6",
+                "on-surface": "#131b2e",
+                "on-secondary": "#ffffff",
+                "surface-bright": "#faf8ff",
+                "tertiary": "#a43073",
+                "background": "#faf8ff",
+                "on-background": "#131b2e",
+                "on-tertiary-container": "#8f1e62",
+                "primary-fixed": "#a2eeff",
+                "outline-variant": "#bbc9cd",
+                "surface-container-low": "#f2f3ff",
+                "on-surface-variant": "#3c494c",
+                "inverse-primary": "#2fd9f4",
+                "on-primary-container": "#005763",
+                "surface-container-high": "#e2e7ff",
+                "on-secondary-fixed": "#000767",
+                "secondary": "#4953bc",
+                "surface-variant": "#dae2fd",
+                "on-error-container": "#93000a"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "2xl": "1rem",
+                "3xl": "1.5rem",
+                "full": "9999px"
+              },
+              "spacing": {
+                "base": "8px",
+                "section-gap": "80px",
+                "gutter": "24px",
+                "container-padding-mobile": "20px",
+                "container-padding-desktop": "40px"
+              },
+              "fontFamily": {
+                "label-md": ["Plus Jakarta Sans"],
+                "headline-lg": ["Plus Jakarta Sans"],
+                "body-md": ["Plus Jakarta Sans"],
+                "label-sm": ["Plus Jakarta Sans"],
+                "headline-xl": ["Plus Jakarta Sans"],
+                "body-lg": ["Plus Jakarta Sans"],
+                "headline-lg-mobile": ["Plus Jakarta Sans"]
+              },
+              "fontSize": {
+                "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background min-h-screen relative">
+<!-- Background: Recessed Landing Page (Light Theme Image) -->
+<div class="fixed inset-0 z-0">
+<img alt="Background Landing Page" class="w-full h-full object-cover blur-[6px] scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGqWqQDhin0Pwhi-BoUmcqsHPJMBjnJuJSZL6TLBdHWALUk0u5rcS7msJidlwjiVrQmxfRvXn5q17mkSZ9Gv7eeNhiGwaI8pVDDXiCV9f-BsDFU_lk9_4qxVmgNWpFnIlmrStekoGurNA3Ym4M3u-1a3-iE28GyZB1CB7yNcvcJlZ-zRPydQNniUEwNJI6HtAEGqMAwpTSSF-FTgSIaiF2xxE6EiB1tY77qv1-WAxvMohrn9cmw5Xpk__fjbFZPt0jX3wUfAbk8w"/>
+<div class="absolute inset-0 bg-overlay"></div>
+</div>
+<!-- Header Overlay (Recessed Branding) -->
+<header class="fixed top-0 left-0 right-0 z-10 flex justify-between items-center px-container-padding-desktop py-6 opacity-60">
+<div class="font-headline-lg text-headline-lg font-extrabold text-primary tracking-tighter">Luminous Academic</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="#">Resources</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="#">Admissions</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="#">Research</a>
+<button class="material-symbols-outlined text-primary" data-icon="help_outline">help_outline</button>
+</div>
+</header>
+<!-- Modal Container -->
+<div class="relative z-20 min-h-screen flex items-center justify-center p-container-padding-mobile">
+<div class="w-full max-w-[460px] glass-modal rounded-3xl p-8 md:p-12 shadow-2xl overflow-hidden">
+<!-- Welcome Header -->
+<div class="mb-10 text-center">
+<div class="inline-block">
+<h1 class="typewriter-text font-headline-xl text-[32px] md:text-headline-xl text-on-surface mb-3">
+                        Welcome Back
+                    </h1>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant/80">
+                    Step back into your digital sanctuary of learning.
+                </p>
+</div>
+<!-- Login Form -->
+<form class="space-y-6">
+<!-- Email Field -->
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface" for="email">Email Address</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/50 group-focus-within:text-primary transition-colors" data-icon="mail">mail</span>
+<input class="w-full bg-white/40 border border-on-surface-variant/20 rounded-2xl py-4 pl-12 pr-4 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all" id="email" placeholder="student@luminous.edu" type="email"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface" for="password">Password</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/50 group-focus-within:text-primary transition-colors" data-icon="lock">lock</span>
+<input class="w-full bg-white/40 border border-on-surface-variant/20 rounded-2xl py-4 pl-12 pr-12 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all" id="password" placeholder="••••••••" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/50 hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility">visibility</span>
+</button>
+</div>
+</div>
+<!-- Extras -->
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface transition-colors">
+<input class="w-4 h-4 rounded border-on-surface-variant/30 bg-white/50 text-secondary focus:ring-secondary focus:ring-offset-surface" type="checkbox"/>
+<span>Remember me</span>
+</label>
+<a class="text-primary hover:text-primary-fixed-variant transition-colors font-semibold" href="#">Forgot password?</a>
+</div>
+<!-- CTA Button -->
+<button class="w-full bg-primary-container text-on-primary-container py-4 rounded-2xl font-bold text-label-md shadow-lg shadow-primary-container/20 hover:brightness-105 active:scale-[0.98] transition-all" type="submit">
+                    Sign In
+                </button>
+</form>
+<!-- Toggle View -->
+<div class="mt-10 text-center border-t border-on-surface-variant/10 pt-8">
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+                    Don't have an account? 
+                    <a class="text-secondary font-bold hover:text-secondary-container transition-colors ml-1" href="#">Sign Up</a>
+</p>
+</div>
+</div>
+</div>
+<!-- Minimal Footer -->
+<footer class="fixed bottom-0 left-0 right-0 z-10 px-container-padding-desktop py-6 flex justify-between items-center opacity-60">
+<div class="font-body-md text-sm text-on-surface-variant">© 2024 Luminous Academic</div>
+<div class="flex gap-6">
+<a class="text-xs text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="text-xs text-on-surface-variant hover:text-primary transition-colors" href="#">Terms</a>
+</div>
+</footer>
+</body></html>
