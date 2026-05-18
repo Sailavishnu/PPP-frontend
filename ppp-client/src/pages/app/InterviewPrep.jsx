@@ -1,107 +1,412 @@
-import { useState } from 'react';
-import Card from '../../components/common/Card';
-import Button from '../../components/common/Button';
-import Badge from '../../components/common/Badge';
-import { Mic, Send, Star } from 'lucide-react';
-import { useCardAnimate } from '../../hooks/useCardAnimate';
+import { useState, useMemo } from 'react';
+import { INTERVIEW_AREAS, getInterviewTopicById } from '../../data/interview/topics';
+import { INTERVIEW_CONTENT } from '../../data/interview/content';
+import { getInterviewQuestionsByTopic } from '../../data/interview/questions';
+import { useInterviewStore } from '../../store/interviewStore';
+import InterviewLearnPanel  from '../../components/interview/InterviewLearnPanel';
+import InterviewTestConfig  from '../../components/interview/InterviewTestConfig';
+import InterviewTestSession from '../../components/interview/InterviewTestSession';
+import InterviewTestResult  from '../../components/interview/InterviewTestResult';
 
-const CATEGORIES = [
-  { id: 'hr', label: 'HR Questions', icon: '🤝', count: 50, desc: 'Tell me about yourself, strengths, weaknesses…' },
-  { id: 'tech', label: 'Technical', icon: '💻', count: 80, desc: 'DSA, OOPs, system design concepts' },
-  { id: 'behavioral', label: 'Behavioral', icon: '🎯', count: 40, desc: 'STAR method, situational questions' },
-  { id: 'company', label: 'Company-Specific', icon: '🏢', count: 60, desc: 'TCS NQT, Infosys, Wipro patterns' },
-];
-
-const MOCK_EXCHANGE = [
-  { role: 'ai', text: 'Tell me about yourself.' },
-  { role: 'user', text: 'I am a third-year CSE student at VIT Chennai with a passion for software development. I have worked on 3 projects involving React and Node.js, and I have solved over 100 DSA problems on LeetCode.' },
-  { role: 'ai', text: 'That\'s a good start! Can you elaborate on one specific project and the impact it had? What problem were you solving?' },
-];
+// Views: 'home' | 'learn' | 'test_config' | 'test_session' | 'test_result'
 
 export default function InterviewPrep() {
-  const [mode, setMode] = useState('select');
-  const [category, setCategory] = useState(null);
-  const [answer, setAnswer] = useState('');
-  const animRef = useCardAnimate();
+  const [view,          setView]          = useState('home');
+  const [activeAreaId,  setActiveAreaId]  = useState(null);
+  const [activeTopic,   setActiveTopic]   = useState(null);
+  const [testConfig,    setTestConfig]    = useState(null);
+  const [testAnswers,   setTestAnswers]   = useState([]);
+  const [savedResult,   setSavedResult]   = useState(null);
+  const [preTestTopics, setPreTestTopics] = useState([]);
 
+  const addResult = useInterviewStore(s => s.addResult);
+  const results   = useInterviewStore(s => s.results);
+
+  const filteredAreas = activeAreaId
+    ? INTERVIEW_AREAS.filter(a => a.id === activeAreaId)
+    : INTERVIEW_AREAS;
+
+  /* ── navigation ── */
+  const openLearn = (topicId) => {
+    setActiveTopic(getInterviewTopicById(topicId));
+    setView('learn');
+    window.scrollTo(0, 0);
+  };
+
+  const openTestConfig = (preTopics = []) => {
+    setPreTestTopics(preTopics);
+    setView('test_config');
+    window.scrollTo(0, 0);
+  };
+
+  const handleStartTest = (config) => {
+    setTestConfig(config);
+    setTestAnswers([]);
+    setSavedResult(null);
+    setView('test_session');
+    window.scrollTo(0, 0);
+  };
+
+  const handleTestComplete = async (answers) => {
+    setTestAnswers(answers);
+    const correctCount  = answers.filter(a => a.isCorrect).length;
+    const wrongCount    = answers.filter(a => !a.isCorrect && !a.timedOut).length;
+    const timedOutCount = answers.filter(a => a.timedOut).length;
+    const score         = Math.round((correctCount / answers.length) * 100);
+    const totalTimeSec  = answers.reduce((sum, a) => sum + (a.timeTakenSec ?? 0), 0);
+    const topicLabels   = testConfig.selectedTopics.map(id => getInterviewTopicById(id)?.label ?? id);
+    const areaIds       = [...new Set(testConfig.selectedTopics.map(id => getInterviewTopicById(id)?.areaId).filter(Boolean))];
+
+    const result = await addResult({
+      config: { ...testConfig, topicLabels, areaIds },
+      attempts: answers.map(a => ({
+        questionId:     a.questionId,
+        topicId:        a.topicId,
+        areaId:         a.areaId,
+        difficulty:     a.difficulty,
+        type:           a.type,
+        selectedOption: a.selectedOption,
+        correctOption:  a.correctOption,
+        isCorrect:      a.isCorrect,
+        timedOut:       a.timedOut,
+        timeTakenSec:   a.timeTakenSec,
+      })),
+      totalQuestions: answers.length,
+      correctCount,
+      wrongCount,
+      timedOutCount,
+      score,
+      totalTimeSec,
+    });
+    setSavedResult(result);
+    setView('test_result');
+    window.scrollTo(0, 0);
+  };
+
+  const goHome = () => {
+    setView('home');
+    setActiveTopic(null);
+    setTestConfig(null);
+    window.scrollTo(0, 0);
+  };
+
+  /* ── render ── */
   return (
-    <div className="space-y-6" ref={animRef}>
-      <div>
-        <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Interview Prep</h1>
-        <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">AI-powered mock interviews with real-time feedback</p>
+    <div className="space-y-6">
+
+      {/* Top bar */}
+      <div className="flex items-start justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-3">
+          {view !== 'home' && (
+            <button onClick={goHome}
+              className="p-2 rounded-xl hover:bg-[#F0F2FF] dark:hover:bg-[#1a1a2e] transition-colors">
+              <svg className="w-5 h-5 text-[#3d4468] dark:text-[#8890A8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+          )}
+          <div>
+            <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
+              {view === 'home'         ? 'Interview Prep' :
+               view === 'learn'        ? activeTopic?.label :
+               view === 'test_config'  ? 'Configure Test' :
+               view === 'test_session' ? 'Test in Progress' :
+               'Test Result'}
+            </h1>
+            <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-0.5">
+              {view === 'home'         ? 'GD · Technical · Managerial · HR — round-by-round preparation' :
+               view === 'learn'        ? `${activeTopic?.areaLabel} · Concepts, tips & examples` :
+               view === 'test_config'  ? 'Pick topics, difficulty & length' :
+               view === 'test_session' ? 'Answer each question before time runs out' :
+               'Check your answers and explanations'}
+            </p>
+          </div>
+        </div>
+
+        {view === 'home' && (
+          <button
+            onClick={() => openTestConfig([])}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
+                       bg-gradient-to-r from-indigo-500 to-purple-600 text-white
+                       hover:opacity-90 transition-opacity shadow-lg shadow-indigo-500/25"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+            </svg>
+            Take a Test
+          </button>
+        )}
       </div>
 
-      {mode === 'select' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {CATEGORIES.map((cat, idx) => (
-            <Card key={cat.id} i={idx} hover className="p-6 cursor-pointer" onClick={() => { setCategory(cat); setMode('session'); }}>
-              <div className="flex items-start gap-4">
-                <div className="text-4xl">{cat.icon}</div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-1">{cat.label}</h3>
-                  <p className="text-sm text-[#3d4468] dark:text-[#8890A8] mb-3">{cat.desc}</p>
-                  <Badge variant="default">{cat.count} questions</Badge>
-                </div>
+      {/* HOME */}
+      {view === 'home' && (
+        <HomeView
+          areas={INTERVIEW_AREAS}
+          filteredAreas={filteredAreas}
+          activeAreaId={activeAreaId}
+          setActiveAreaId={setActiveAreaId}
+          onLearn={openLearn}
+          onTest={openTestConfig}
+          results={results}
+        />
+      )}
+
+      {/* LEARN */}
+      {view === 'learn' && activeTopic && (
+        <InterviewLearnPanel
+          topicId={activeTopic.id}
+          onStartTest={() => openTestConfig([activeTopic.id])}
+        />
+      )}
+
+      {/* TEST CONFIG */}
+      {view === 'test_config' && (
+        <InterviewTestConfig
+          preSelectedTopics={preTestTopics}
+          onStartTest={handleStartTest}
+          onBack={goHome}
+        />
+      )}
+
+      {/* TEST SESSION */}
+      {view === 'test_session' && testConfig && (
+        <InterviewTestSession
+          config={testConfig}
+          onComplete={handleTestComplete}
+        />
+      )}
+
+      {/* TEST RESULT */}
+      {view === 'test_result' && testAnswers.length > 0 && (
+        <InterviewTestResult
+          answers={testAnswers}
+          config={testConfig}
+          savedResult={savedResult}
+          onRetake={() => handleStartTest(testConfig)}
+          onGoHome={goHome}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ── HOME VIEW ── */
+function HomeView({ areas, filteredAreas, activeAreaId, setActiveAreaId, onLearn, onTest, results }) {
+  return (
+    <div className="space-y-6">
+
+      {/* Round filter pills */}
+      <div className="flex flex-wrap gap-2">
+        <FilterPill active={activeAreaId === null} onClick={() => setActiveAreaId(null)} label="All Rounds" icon="🎯" />
+        {areas.map(area => (
+          <FilterPill
+            key={area.id}
+            active={activeAreaId === area.id}
+            onClick={() => setActiveAreaId(activeAreaId === area.id ? null : area.id)}
+            label={area.label}
+            icon={area.icon}
+          />
+        ))}
+      </div>
+
+      {/* Recent test scores */}
+      {results.length > 0 && (
+        <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38]
+                        bg-[#F8F9FF] dark:bg-[#13131f] p-4">
+          <div className="text-xs font-semibold text-[#3d4468] dark:text-[#6b7080] uppercase tracking-wide mb-3">
+            Recent Test Scores
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {results.slice(0, 6).map(r => (
+              <div key={r.id}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E2E6F0] dark:border-[#272A38]
+                           bg-white dark:bg-[#0d0d1a] text-sm">
+                <span className={`font-bold ${r.score >= 80 ? 'text-emerald-500' : r.score >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
+                  {r.score}%
+                </span>
+                <span className="text-[#3d4468] dark:text-[#8890A8] text-xs">
+                  {((r.config?.topicLabels) ?? []).slice(0, 2).join(', ')}
+                  {((r.config?.topicLabels) ?? []).length > 2 ? '…' : ''}
+                </span>
               </div>
-              <Button size="sm" className="w-full mt-4">Start Session</Button>
-            </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Round sections */}
+      {filteredAreas.map(area => (
+        <AreaSection
+          key={area.id}
+          area={area}
+          onLearn={onLearn}
+          onTest={onTest}
+          results={results}
+        />
+      ))}
+    </div>
+  );
+}
+
+function FilterPill({ active, onClick, label, icon }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
+        active
+          ? 'bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-500/25'
+          : 'border-[#E2E6F0] dark:border-[#272A38] text-[#3d4468] dark:text-[#8890A8] hover:border-indigo-400 hover:text-indigo-500'
+      }`}
+    >
+      <span>{icon}</span>
+      {label}
+    </button>
+  );
+}
+
+function AreaSection({ area, onLearn, onTest, results }) {
+  const [open, setOpen] = useState(true);
+
+  const bestForArea = useMemo(() => {
+    const areaTopicIds = area.topics.map(t => t.id);
+    return results.reduce((acc, r) => {
+      (r.config?.topicIds ?? []).forEach(tid => {
+        if (areaTopicIds.includes(tid)) {
+          if (!acc[tid] || r.score > acc[tid]) acc[tid] = r.score;
+        }
+      });
+      return acc;
+    }, {});
+  }, [results, area.topics]);
+
+  return (
+    <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] overflow-hidden">
+
+      <div
+        onClick={() => setOpen(o => !o)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={e => e.key === 'Enter' && setOpen(o => !o)}
+        className={`w-full flex items-center justify-between p-5 cursor-pointer
+                    bg-gradient-to-r ${area.color} hover:opacity-95 transition-opacity`}
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">{area.icon}</span>
+          <div className="text-left">
+            <div className="text-white font-bold text-base">{area.label}</div>
+            <div className="text-white/70 text-xs">{area.description}</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-white/80 text-xs font-medium">{area.topics.length} topics</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={e => { e.stopPropagation(); onTest(area.topics.map(t => t.id)); }}
+              className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition-colors"
+            >
+              Test All
+            </button>
+            <svg
+              className={`w-5 h-5 text-white transition-transform ${open ? 'rotate-90' : ''}`}
+              fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      {open && (
+        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3
+                        bg-white dark:bg-[#0d0d1a]">
+          {area.topics.map(topic => (
+            <TopicGlassCard
+              key={topic.id}
+              topic={topic}
+              area={area}
+              bestScore={bestForArea[topic.id]}
+              onLearn={() => onLearn(topic.id)}
+              onTest={() => onTest([topic.id])}
+            />
           ))}
         </div>
       )}
+    </div>
+  );
+}
 
-      {mode === 'session' && (
-        <div className="max-w-2xl mx-auto space-y-4">
-          <div className="flex items-center justify-between">
-            <Badge variant="accent">{category?.label}</Badge>
-            <div className="flex items-center gap-3 text-sm text-[#3d4468] dark:text-[#8890A8]">
-              <span>⏱ 4:32</span>
-              <Badge variant="info">Q2/8</Badge>
-              <Button size="sm" variant="secondary" onClick={() => setMode('select')}>End Session</Button>
-            </div>
+function TopicGlassCard({ topic, area, bestScore, onLearn, onTest }) {
+  const content = INTERVIEW_CONTENT[topic.id];
+  const qCount  = getInterviewQuestionsByTopic(topic.id).length;
+  const fCount  = content?.formulas?.length ?? 0;
+  const ftCount = content?.freqTypes?.length ?? 0;
+
+  return (
+    <div className="relative rounded-xl overflow-hidden group
+                    border border-white/10 dark:border-white/5
+                    backdrop-blur-md
+                    bg-white/60 dark:bg-[#13131f]/80
+                    shadow-sm hover:shadow-md
+                    transition-all duration-200 hover:-translate-y-0.5">
+
+      {/* Gradient top accent */}
+      <div className={`h-0.5 bg-gradient-to-r ${area.color}`} />
+
+      <div className="p-4 space-y-3">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">{topic.icon}</span>
+            <span className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF] leading-tight">
+              {topic.label}
+            </span>
           </div>
-
-          {/* Chat */}
-          <Card className="p-5 space-y-4 max-h-96 overflow-y-auto">
-            {MOCK_EXCHANGE.map((msg, i) => (
-              <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${msg.role === 'ai' ? 'bg-indigo-500 text-white' : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white'}`}>
-                  {msg.role === 'ai' ? '🤖' : 'Y'}
-                </div>
-                <div className={`max-w-sm px-4 py-3 rounded-2xl text-sm leading-relaxed ${msg.role === 'ai' ? 'bg-white/30 dark:bg-white/08 text-[#07090f] dark:text-[#F0F2FF]' : 'bg-indigo-500 text-white'}`}>
-                  {msg.text}
-                </div>
-              </div>
-            ))}
-          </Card>
-
-          {/* Feedback scores */}
-          <Card className="p-4">
-            <div className="text-xs font-semibold text-[#1e2340] dark:text-[#9096B0] uppercase tracking-wider mb-3">Last response scores</div>
-            <div className="grid grid-cols-4 gap-3">
-              {[['Content', 7], ['Structure', 6], ['Specificity', 5], ['Confidence', 8]].map(([label, score]) => (
-                <div key={label} className="text-center">
-                  <div className="text-xl font-bold text-indigo-500">{score}<span className="text-xs text-[#3d4468] dark:text-[#8890A8]">/10</span></div>
-                  <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">{label}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Input */}
-          <div className="flex gap-3">
-            <textarea
-              value={answer}
-              onChange={e => setAnswer(e.target.value)}
-              placeholder="Type your answer… (or use voice)"
-              className="flex-1 px-4 py-3 rounded-xl border border-[#E2E6F0] dark:border-[#272A38] bg-white/40 dark:bg-white/06 text-sm text-[#07090f] dark:text-[#F0F2FF] placeholder-[#8890A8] outline-none focus:border-indigo-500 resize-none h-20"
-            />
-            <div className="flex flex-col gap-2">
-              <Button size="sm" variant="secondary" className="h-9 w-9 p-0"><Mic size={16}/></Button>
-              <Button size="sm" className="h-9 w-9 p-0"><Send size={16}/></Button>
-            </div>
-          </div>
+          {bestScore != null && (
+            <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+              bestScore >= 80 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400' :
+              bestScore >= 50 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400' :
+                                'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
+            }`}>
+              {bestScore}%
+            </span>
+          )}
         </div>
-      )}
+
+        {/* Meta */}
+        <div className="flex items-center gap-2 text-xs text-[#3d4468] dark:text-[#8890A8] flex-wrap">
+          <span>{qCount} questions</span>
+          {fCount > 0  && <span>· {fCount} tips</span>}
+          {ftCount > 0 && <span>· {ftCount} examples</span>}
+          {content
+            ? <span className="text-emerald-500">· Content ready</span>
+            : <span className="text-amber-500">· Coming soon</span>}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 pt-1">
+          <button
+            onClick={onLearn}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              content
+                ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-800/50'
+                : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] dark:text-[#6b7080] border border-[#E2E6F0] dark:border-[#272A38]'
+            }`}
+          >
+            {content ? 'Learn' : 'Coming Soon'}
+          </button>
+          <button
+            onClick={onTest}
+            disabled={qCount === 0}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              qCount > 0
+                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800/50'
+                : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] dark:text-[#6b7080] cursor-not-allowed border border-[#E2E6F0] dark:border-[#272A38]'
+            }`}
+          >
+            Test
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

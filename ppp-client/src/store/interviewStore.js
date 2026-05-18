@@ -1,0 +1,84 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { saveTestResult, fetchTestResults } from '../services/testResultService';
+import { useAuthStore } from './authStore';
+
+export const useInterviewStore = create(
+  persist(
+    (set, get) => ({
+      results: [],
+
+      addResult: async (payload) => {
+        const result = {
+          id:     Date.now().toString(),
+          takenAt: new Date().toISOString(),
+          config: {
+            topicIds:           payload.config.selectedTopics,
+            topicLabels:        payload.config.topicLabels ?? [],
+            areaIds:            payload.config.areaIds ?? [],
+            difficulty:         payload.config.difficulty,
+            numQuestions:       payload.config.numQuestions,
+            timePerQuestionSec: payload.config.timePerQ,
+          },
+          attempts:       payload.attempts,
+          totalQuestions: payload.totalQuestions,
+          correctCount:   payload.correctCount,
+          wrongCount:     payload.wrongCount,
+          timedOutCount:  payload.timedOutCount,
+          score:          payload.score,
+          totalTimeSec:   payload.totalTimeSec,
+        };
+
+        set(state => ({ results: [result, ...state.results] }));
+
+        if (useAuthStore.getState().token) {
+          try {
+            const res = await saveTestResult('interview', { ...result, config: result.config });
+            const dbId = res.data.result._id;
+            set(state => ({
+              results: state.results.map(r => r.id === result.id ? { ...r, id: dbId } : r),
+            }));
+            return { ...result, id: dbId };
+          } catch (err) {
+            console.warn('interview: failed to save to DB, keeping local copy', err.message);
+          }
+        }
+
+        return result;
+      },
+
+      syncFromDB: async () => {
+        if (!useAuthStore.getState().token) return;
+        try {
+          const res = await fetchTestResults('interview');
+          const dbResults = res.data.results.map(r => ({
+            id:             r._id,
+            takenAt:        r.takenAt,
+            config:         r.config,
+            attempts:       r.attempts ?? [],
+            totalQuestions: r.totalQuestions,
+            correctCount:   r.correctCount,
+            wrongCount:     r.wrongCount,
+            timedOutCount:  r.timedOutCount,
+            score:          r.score,
+            totalTimeSec:   r.totalTimeSec,
+          }));
+          set({ results: dbResults });
+        } catch (err) {
+          console.warn('interview: DB sync failed, using local cache', err.message);
+        }
+      },
+
+      getResults: () => get().results,
+
+      getBestScoreByTopic: (topicId) => {
+        const matching = get().results.filter(r => r.config?.topicIds?.includes(topicId));
+        if (!matching.length) return null;
+        return Math.max(...matching.map(r => r.score));
+      },
+
+      clearResults: () => set({ results: [] }),
+    }),
+    { name: 'ppp-interview-results' }
+  )
+);

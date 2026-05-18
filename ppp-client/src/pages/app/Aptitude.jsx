@@ -49,7 +49,7 @@ export default function Aptitude() {
     window.scrollTo(0, 0);
   };
 
-  const handleTestComplete = (answers) => {
+  const handleTestComplete = async (answers) => {
     setTestAnswers(answers);
     const correctCount  = answers.filter(a => a.isCorrect).length;
     const wrongCount    = answers.filter(a => !a.isCorrect && !a.timedOut).length;
@@ -59,7 +59,7 @@ export default function Aptitude() {
     const topicLabels   = testConfig.selectedTopics.map(id => getTopicById(id)?.label ?? id);
     const areaIds       = [...new Set(testConfig.selectedTopics.map(id => getTopicById(id)?.areaId).filter(Boolean))];
 
-    const result = addResult({
+    const result = await addResult({
       config: { ...testConfig, topicLabels, areaIds },
       attempts: answers.map(a => ({
         questionId:     a.questionId,

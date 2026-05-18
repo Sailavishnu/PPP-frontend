@@ -3,19 +3,20 @@ import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import {
   LayoutDashboard, Map, BookOpen, Calculator, FileText,
-  Mic, Building2, Users, Library, X
+  Mic, Bot, Building2, Users, Library, X
 } from 'lucide-react';
 
 const NAV = [
-  { to: '/app/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/app/roadmap', icon: Map, label: 'Roadmap' },
-  { to: '/app/subjects', icon: BookOpen, label: 'Subjects' },
-  { to: '/app/aptitude', icon: Calculator, label: 'Aptitude' },
-  { to: '/app/resume', icon: FileText, label: 'Resume' },
-  { to: '/app/interview', icon: Mic, label: 'Interview Prep' },
-  { to: '/app/companies', icon: Building2, label: 'Companies' },
-  { to: '/app/friends', icon: Users, label: 'Friend Circle' },
-  { to: '/app/resources', icon: Library, label: 'Resources' },
+  { to: '/app/dashboard',    icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/app/roadmap',      icon: Map,             label: 'Roadmap' },
+  { to: '/app/subjects',     icon: BookOpen,        label: 'Subjects' },
+  { to: '/app/aptitude',     icon: Calculator,      label: 'Aptitude' },
+  { to: '/app/resume',       icon: FileText,        label: 'Resume' },
+  { to: '/app/interview',    icon: Mic,             label: 'Interview Prep' },
+  { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview',  badge: 'Soon' },
+  { to: '/app/companies',    icon: Building2,       label: 'Companies' },
+  { to: '/app/friends',      icon: Users,           label: 'Friend Circle' },
+  { to: '/app/resources',    icon: Library,         label: 'Resources' },
 ];
 
 export default function Sidebar() {
@@ -68,7 +69,7 @@ export default function Sidebar() {
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-3 px-3">
-          {NAV.map(({ to, icon: Icon, label }) => (
+          {NAV.map(({ to, icon: Icon, label, badge }) => (
             <NavLink
               key={to}
               to={to}
@@ -82,7 +83,14 @@ export default function Sidebar() {
               }
             >
               <Icon size={17} />
-              {label}
+              <span className="flex-1">{label}</span>
+              {badge && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold
+                                 bg-indigo-100 dark:bg-indigo-900/40
+                                 text-indigo-500 dark:text-indigo-400">
+                  {badge}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

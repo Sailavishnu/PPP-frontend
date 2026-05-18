@@ -3,6 +3,7 @@ import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import { Upload, CheckCircle, AlertCircle, Info } from 'lucide-react';
+import ResumeGuide from '../../components/resume/ResumeGuide';
 
 const ATS_CHECKS = [
   { label: 'No multi-column layout', pass: true },
@@ -25,7 +26,7 @@ const AI_SUGGESTIONS = [
 ];
 
 export default function Resume() {
-  const [tab, setTab] = useState('upload');
+  const [tab, setTab] = useState('guide');
   const [uploaded, setUploaded] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [done, setDone] = useState(false);
@@ -46,14 +47,16 @@ export default function Resume() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-[#E2E6F0] dark:border-[#272A38]">
-        {[['upload', '📤 Upload'], ['ats', '🎯 ATS Check'], ['ai', '✨ AI Rewrites'], ['jd', '🔗 JD Match']].map(([id, label]) => (
+      <div className="flex gap-2 border-b border-[#E2E6F0] dark:border-[#272A38] overflow-x-auto">
+        {[['guide', '📖 Guide'], ['upload', '📤 Upload'], ['ats', '🎯 ATS Check'], ['ai', '✨ AI Rewrites'], ['jd', '🔗 JD Match']].map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-all -mb-px ${tab === id ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-[#3d4468] dark:text-[#8890A8] hover:text-[#4B5168]'}`}>
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-all -mb-px whitespace-nowrap ${tab === id ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-[#3d4468] dark:text-[#8890A8] hover:text-[#4B5168]'}`}>
             {label}
           </button>
         ))}
       </div>
+
+      {tab === 'guide' && <ResumeGuide />}
 
       {tab === 'upload' && (
         <div className="max-w-lg mx-auto">
