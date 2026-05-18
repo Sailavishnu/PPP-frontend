@@ -4,7 +4,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import { useAuthStore } from '../store/authStore';
-import { MOCK_USER, COLLEGES } from '../data/mockData';
+import { signup } from '../services/authService';
+import { COLLEGES } from '../data/mockData';
 
 function strengthLabel(pw) {
   if (!pw) return { label: '', color: 'bg-[#E2E6F0]', width: 0 };
@@ -22,16 +23,31 @@ export default function Signup() {
   const [showPw, setShowPw] = useState(false);
   const [collegeQuery, setCollegeQuery] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const strength = strengthLabel(form.password);
   const filtered = COLLEGES.filter(c => c.toLowerCase().includes(collegeQuery.toLowerCase()) && collegeQuery);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setAuth({ ...MOCK_USER, name: form.name, email: form.email, onboardingComplete: false }, 'mock-token');
+    setError('');
+    try {
+      const res = await signup({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        college: form.college,
+        branch: form.branch,
+        currentYear: form.year,
+        targetGradYear: form.gradYear,
+      });
+      setAuth(res.data.user, res.data.token);
       navigate('/onboarding/1');
-    }, 800);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Signup failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -43,6 +59,7 @@ export default function Signup() {
           <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mb-6">Start your placement journey today. Free forever.</p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {error && <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">{error}</div>}
             <Input label="Full Name" placeholder="Your name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
             <Input label="Email Address" type="email" placeholder="you@example.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required />
 

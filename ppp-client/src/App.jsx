@@ -5,6 +5,7 @@ import { useAuthStore } from './store/authStore';
 import Landing from './pages/Landing';
 import AuthPage from './pages/AuthPage';
 import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import OnboardingLayout from './pages/onboarding/OnboardingLayout';
 
 import AppLayout from './components/layout/AppLayout';
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/login"  element={<AuthPage />} />
         <Route path="/signup" element={<AuthPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
 
         <Route path="/onboarding/:step" element={
           <ProtectedRoute><OnboardingLayout /></ProtectedRoute>

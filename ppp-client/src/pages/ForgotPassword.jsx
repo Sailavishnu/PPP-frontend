@@ -2,16 +2,26 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
+import { forgotPassword } from '../services/authService';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => { setSent(true); setLoading(false); }, 800);
+    setError('');
+    try {
+      await forgotPassword(email);
+      setSent(true);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -30,6 +40,7 @@ export default function ForgotPassword() {
             <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-2">Forgot password?</h1>
             <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mb-8">Enter your email and we'll send you a reset link.</p>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              {error && <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">{error}</div>}
               <Input label="Email Address" type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
               <Button type="submit" className="w-full" disabled={loading}>{loading ? 'Sending…' : 'Send Reset Link'}</Button>
             </form>

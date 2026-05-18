@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import { useAuthStore } from '../store/authStore';
-import { MOCK_USER } from '../data/mockData';
+import { login } from '../services/authService';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -14,15 +14,19 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setTimeout(() => {
-      setAuth(MOCK_USER, 'mock-token-123');
-      navigate('/app/dashboard');
+    try {
+      const res = await login({ email: form.email, password: form.password });
+      setAuth(res.data.user, res.data.token);
+      navigate(res.data.user.onboardingComplete ? '/app/dashboard' : '/onboarding/1');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Login failed. Please try again.');
+    } finally {
       setLoading(false);
-    }, 800);
+    }
   };
 
   return (
