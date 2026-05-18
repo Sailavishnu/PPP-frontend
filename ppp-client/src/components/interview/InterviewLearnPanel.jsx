@@ -148,23 +148,50 @@ function FreqTypeCard({ ft, index, open, onToggle }) {
             <div className="text-xs font-semibold uppercase tracking-wide text-indigo-500 mb-2">How to Approach</div>
             <p className="text-sm text-[#1e2340] dark:text-[#c8cce0] leading-relaxed">{ft.approach}</p>
           </div>
-          <div className="rounded-xl bg-indigo-50 dark:bg-[#0d1520] border border-indigo-200 dark:border-indigo-500/20 p-4 space-y-3">
-            <div className="text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Solved Example</div>
-            <p className="text-sm text-[#1e2340] dark:text-[#e0e4f0] font-medium">Q: {ft.example.q}</p>
-            <div className="space-y-1">
-              <div className="text-xs text-[#3d4468] dark:text-[#6b7080] font-semibold uppercase tracking-wide">Step-by-Step</div>
-              {ft.example.steps.map((step, si) => (
-                <div key={si} className="flex items-start gap-2">
-                  <span className="text-indigo-500 dark:text-indigo-400 font-mono text-xs mt-0.5 flex-shrink-0">→</span>
-                  <span className="text-sm text-[#1e2340] dark:text-[#c8cce0]">{step}</span>
+
+          {/* Interview-style: multiple sample answers */}
+          {ft.answers && ft.answers.length > 0 && (
+            <div className="space-y-3">
+              <div className="text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                Sample Answers {ft.topic && <span className="normal-case font-normal text-[#3d4468] dark:text-[#8890A8]">— Topic: {ft.topic}</span>}
+              </div>
+              {ft.answers.map((ans, ai) => (
+                <div key={ai} className="rounded-xl bg-indigo-50 dark:bg-[#0d1520] border border-indigo-200 dark:border-indigo-500/20 p-4 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{ans.label}</span>
+                    {ans.persona && <span className="text-xs text-[#3d4468] dark:text-[#8890A8]">· {ans.persona}</span>}
+                  </div>
+                  <p className="text-sm text-[#1e2340] dark:text-[#c8cce0] leading-relaxed italic">{ans.text}</p>
+                  {ans.note && (
+                    <p className="text-xs text-emerald-600 dark:text-emerald-400 border-t border-indigo-200 dark:border-indigo-500/20 pt-2">{ans.note}</p>
+                  )}
                 </div>
               ))}
             </div>
-            <div className="flex items-center gap-2 pt-1 border-t border-indigo-200 dark:border-indigo-500/20">
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">Answer:</span>
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{ft.example.answer}</span>
+          )}
+
+          {/* Aptitude-style: single worked example */}
+          {ft.example && (
+            <div className="rounded-xl bg-indigo-50 dark:bg-[#0d1520] border border-indigo-200 dark:border-indigo-500/20 p-4 space-y-3">
+              <div className="text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Solved Example</div>
+              <p className="text-sm text-[#1e2340] dark:text-[#e0e4f0] font-medium">Q: {ft.example.q}</p>
+              {ft.example.steps && (
+                <div className="space-y-1">
+                  <div className="text-xs text-[#3d4468] dark:text-[#6b7080] font-semibold uppercase tracking-wide">Step-by-Step</div>
+                  {ft.example.steps.map((step, si) => (
+                    <div key={si} className="flex items-start gap-2">
+                      <span className="text-indigo-500 dark:text-indigo-400 font-mono text-xs mt-0.5 flex-shrink-0">→</span>
+                      <span className="text-sm text-[#1e2340] dark:text-[#c8cce0]">{step}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-2 pt-1 border-t border-indigo-200 dark:border-indigo-500/20">
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">Answer:</span>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{ft.example.answer}</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

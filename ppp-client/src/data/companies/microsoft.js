@@ -1,0 +1,358 @@
+export const MICROSOFT = {
+  id: 'microsoft',
+  name: 'Microsoft',
+  logo: 'M',
+  color: '#00A4EF',
+  tagline: 'FAANG-adjacent, friendliest interview culture — DSA + design + behavioral, no tricks',
+  role: 'Software Development Engineer (SDE-1)',
+  ctc: '₹27–45 LPA (Base ₹12–15L + RSUs $30K/4yr + 20% bonus + joining bonus)',
+  bond: 'None',
+  difficulty: 'Hard',
+  eligibility: {
+    cgpa: '70% aggregate or 6.0 CGPA minimum; 60%+ in 10th and 12th; no active backlogs',
+    branches: ['CSE', 'IT', 'ECE', 'EEE', 'MCA', 'M.Tech — CSE/IT preferred on-campus; any via off-campus'],
+    gaps: 'Max 2 years gap across academics',
+    attempts: 'Reapply after 6 months if rejected',
+  },
+
+  rounds: [
+    {
+      name: 'Online Assessment (Codility / Mettl / HackerRank)',
+      type: 'online',
+      duration: '90–105 min',
+      platform: 'Codility (off-campus) / Mettl (some campus drives)',
+      sections: [
+        {
+          name: 'DSA Coding',
+          questions: 2,
+          time: '90 min',
+          topics: [
+            'Arrays & Strings (medium difficulty)',
+            'Trees & Graphs (medium-hard)',
+            'Dynamic Programming',
+            'Linked Lists',
+            'Stack / Queue based problems',
+          ],
+        },
+        {
+          name: 'Debugging (some drives)',
+          questions: 1,
+          time: '15 min',
+          topics: ['Fix broken BFS/DFS code — add 1-2 lines to make it pass'],
+        },
+      ],
+      tips: [
+        'Codility has hidden test cases — your visible tests passing does NOT mean AC. Always think of edge cases before submitting.',
+        'You need ~80% of total test cases passing across both problems to advance.',
+        'Off-campus OA: 2 DSA problems in 70–90 min; one usually medium, one medium-hard.',
+        'On-campus Group Fly round (some IITs/NITs): pen-and-paper coding + explain approach to a mentor in 30–40 min. You write full code, then defend it verbally.',
+        'In Group Fly, the mentor wants to see your problem-solving process — explain while writing, not after.',
+        'Common OA topics: Trees (questions on BST correction, LCA, max path sum), Graphs (islands, BFS shortest path), Arrays, DP.',
+      ],
+    },
+    {
+      name: 'Technical Interview Round 1 (DSA)',
+      type: 'interview',
+      duration: '45–60 min',
+      platform: 'Microsoft Teams + Codility or shared screen',
+      sections: [],
+      tips: [
+        'Starts with a brief intro (2–3 min), then directly into DSA — no long warm-up.',
+        'One or two medium-to-hard problems. Interviewer expects you to verbalize your approach before coding.',
+        'Microsoft interviewers are known to be supportive — they give hints if you are stuck. Acknowledge hints gracefully and build on them.',
+        'They ask for brute force first, then optimize. Never jump to optimal silently.',
+        'CS fundamentals (OS, DBMS, CN) are a bonus topic: asked at the end if time permits. Correct answers are a strong positive signal.',
+        'Write code on Codility or shared screen — they test for correct syntax and compilation, not just pseudocode.',
+        'Common R1 topics seen in 2023–2024: Tree path problems, spiral matrix, spiral print, loops in linked lists, sliding window, BST operations.',
+      ],
+    },
+    {
+      name: 'Technical Interview Round 2 (DSA + Project Deep Dive)',
+      type: 'interview',
+      duration: '45–60 min',
+      platform: 'Microsoft Teams + Codility',
+      sections: [],
+      tips: [
+        'This round usually starts with 5–10 min of project discussion — know every technology in your resume cold.',
+        'Then 1–2 DSA problems, often slightly harder than R1 — trees, graphs, multi-threading questions appear here.',
+        'Interviewers sometimes ask "are you comfortable with multi-threading?" — it is fine to say no; they will switch topics.',
+        'Be ready to discuss time and space complexity after every solution, even if not asked.',
+        'Common R2 topics: Celebrity problem (hashmap then elimination), LRU cache, trie-based problems, number of islands.',
+      ],
+    },
+    {
+      name: 'Technical Interview Round 3 / Design Round',
+      type: 'interview',
+      duration: '45–60 min',
+      platform: 'Microsoft Teams',
+      sections: [],
+      tips: [
+        'For SDE-1 (new grad): this may be another DSA round OR a light system design round — not always LLD/HLD.',
+        'System design at SDE-1 level is usually high-level: "Design a URL shortener" or "Design a caching system" — focus on requirements, components, trade-offs.',
+        'Common SDE-1 design question: Design TinyURL. Expected: hashing strategy, collision handling, read vs write optimization.',
+        'For SDE-2+ (experienced): dedicated LLD + HLD rounds with multi-threading, distributed systems focus.',
+        'LLD example asked in India 2024: Design a transaction filtering system with multiple criteria (customer_id, date range, amount range). Implement using interfaces and classes; add thread-safety with mutex/locks.',
+      ],
+    },
+    {
+      name: '"As Appropriate" (AA) Final Round',
+      type: 'interview',
+      duration: '45–60 min',
+      platform: 'Microsoft Teams',
+      sections: [],
+      tips: [
+        'AA = "As Appropriate" — a senior engineer or hiring manager decides if you meet the bar.',
+        'Mix of: 1 coding question (medium), time/space complexity definitions, behavioral questions, "why Microsoft?".',
+        'Behavioral angle: Microsoft values "Growth Mindset" (Satya Nadella\'s core philosophy) — show you embrace learning from failure.',
+        'Common AA coding question (confirmed 2024): Gas Station problem — circular route, find starting index where you can complete the circuit.',
+        'AA interviewer may ask: "Where do you see yourself in 5 years?" and "What excites you about working at Microsoft?"',
+        'This round is the final gate — confidence + honesty matter as much as technical ability here.',
+      ],
+    },
+  ],
+
+  syllabus: {
+    technical: [
+      {
+        area: 'Trees & Binary Trees',
+        topics: [
+          'BST operations (insert, delete, search)',
+          'BST validation and correction (find two swapped nodes)',
+          'LCA (Lowest Common Ancestor)',
+          'Max path sum between two leaf nodes',
+          'Spiral/level-order traversal',
+          'Serialize and deserialize binary tree',
+          'Tree with left, right, and previous pointers — populate prev pointers',
+        ],
+      },
+      {
+        area: 'Graphs',
+        topics: [
+          'BFS/DFS (iterative and recursive)',
+          'Number of Islands (DFS/BFS)',
+          'Shortest path (BFS for unweighted)',
+          'Topological sort',
+          'Cycle detection (directed & undirected)',
+          'Longest path in tree with alternating characters (interview-reported 2024)',
+        ],
+      },
+      {
+        area: 'Arrays & Strings',
+        topics: [
+          'Maximum sum subarray (Kadane\'s)',
+          'Sliding window — longest substring with K unique chars',
+          'Two-pointer — trapping rain water, container with most water',
+          'Spiral matrix traversal',
+          'Find max people in office at a given time (entry/exit arrays — confirmed real question)',
+          'Subarray sum equals K',
+        ],
+      },
+      {
+        area: 'Linked Lists',
+        topics: [
+          'Detect loop (Floyd\'s cycle detection)',
+          'Reverse a linked list (iterative + recursive)',
+          'Merge two sorted linked lists',
+          'Palindrome check in linked list in O(1) space (confirmed 2024)',
+          'Reverse a queue without extra space O(n) time O(1) space (confirmed real question)',
+        ],
+      },
+      {
+        area: 'Dynamic Programming',
+        topics: [
+          'Coin change / minimum coins',
+          'Longest common subsequence',
+          'Matrix chain multiplication',
+          'Valid IP addresses from a string (generate all combinations — confirmed 2024)',
+          'Print all combinations of N numbers summing to S — recursion approach (confirmed 2024)',
+        ],
+      },
+      {
+        area: 'System Design (SDE-1 level)',
+        topics: [
+          'URL Shortener (TinyURL) — hashing, collision, read/write optimization',
+          'LRU Cache — hashmap + doubly linked list',
+          'Cache system — multi-threading considerations',
+          'Transaction filter system — interface design, class hierarchy',
+        ],
+      },
+      {
+        area: 'CS Fundamentals (bonus topics)',
+        topics: [
+          'OS: Process vs Thread, deadlock, scheduling',
+          'DBMS: Normalization, indexing, joins',
+          'CN: OSI model, TCP/IP, HTTP vs HTTPS',
+          'OOP: Inheritance, polymorphism, abstract classes',
+          'C++ specifics: Pointers, references, STL containers',
+        ],
+      },
+    ],
+    coding: [
+      'Trees: path problems, BST correction, traversals, ancestor queries',
+      'Graphs: BFS/DFS, islands, cycle detection, topological sort',
+      'DP: combinatorics, string problems, matrix DP',
+      'Arrays: sliding window, two pointers, subarray problems',
+      'Linked lists: reversal, cycle detection, palindrome check',
+      'Design: LRU cache, URL shortener, transaction filter',
+    ],
+    aptitude: [
+      'No standalone aptitude/reasoning section in Microsoft\'s process.',
+      'Logical thinking appears implicitly in coding: approach clarity, edge case identification, complexity analysis.',
+      'Puzzle questions are rare but occasionally appear in AA round — e.g., "How many physical devices in a data center?" (estimation/Fermi-style).',
+    ],
+  },
+
+  pyqs: [
+    {
+      year: '2024',
+      round: 'Online Assessment — Off-Campus India',
+      question: 'Given a tree of N nodes, each containing only \'a\' or \'b\'. Find the number of vertices on the longest path in the tree such that no two adjacent vertices on the path have the same letter.',
+      answer: 'Tree DP. For each node, compute the longest alternating path going through it (combining paths from left and right children). Use DFS — at each node, check if child\'s last character differs from current, and extend the path.',
+      explanation: 'This was a Codility OA problem reported by candidates from the 2024 off-campus drive. The key insight: track the character at the end of each downward path, so you can check compatibility when merging two subtree paths at a parent node.',
+    },
+    {
+      year: '2024',
+      round: 'Online Assessment — Off-Campus India',
+      question: 'There are N points on a plane. The k-th point is at (X[k], Y[k]) with tag S[k]. Draw a circle centered at (0,0). The circle must not contain two points with the same tag. Find the maximum number of points inside the circle.',
+      answer: 'Sort points by distance from origin (sqrt(x²+y²)). Use a sliding window / two-pointer: as you expand the circle radius, check if adding the next point would cause a tag duplicate inside the current window. Track tag frequency.',
+      explanation: 'Reported as Q2 in the same OA as the tree problem above. The constraint "no two same-tag points inside circle" combined with increasing-radius sweep makes this a sorted + hashmap problem.',
+    },
+    {
+      year: '2024',
+      round: 'Technical Interview Round 1 — On-Campus NIT',
+      question: 'You are given a BST. Two nodes have been swapped by mistake. Find and restore the original BST.',
+      answer: 'Inorder traversal of a BST gives sorted output. Do inorder traversal; find two positions where order is violated — those are the swapped nodes. Swap their values back.',
+      explanation: 'Interviewer asked for brute force first (store inorder, find violations — O(n) space), then optimize to O(1) space using Morris traversal or tracking prev pointer during inorder. Confirmed question from GeeksforGeeks experiences 2024.',
+    },
+    {
+      year: '2024',
+      round: 'Technical Interview Round 2 — Off-Campus',
+      question: 'Check if a linked list is a palindrome without converting it to a string, in O(n) time and O(1) extra space.',
+      answer: 'Find the middle of the list using slow/fast pointers. Reverse the second half in-place. Compare first half and reversed second half node by node. Optionally restore the list after comparison.',
+      explanation: 'This was asked in R2 by a confirmed 2024 Microsoft India off-campus candidate. Reverting the list after comparison is considered good practice and was explicitly praised by the interviewer.',
+    },
+    {
+      year: '2024',
+      round: 'Technical Interview Round 1 — India',
+      question: 'You are given entry and exit times of all people entering an office. Find the time instant at which the maximum number of people are inside the office. If multiple such instants exist, return the first.',
+      answer: 'Sort both arrays (entry and exit). Use a two-pointer approach: iterate through entries; if entry[i] <= exit[j], a person entered — increment count. Else, someone exited — decrement. Track max count and the corresponding entry time.',
+      explanation: 'Confirmed real Microsoft India SDE-1 interview question. The two-pointer sweep of two sorted arrays is the standard optimal O(n log n) solution. Interviewer then asked a follow-up: reverse a queue without extra space.',
+    },
+    {
+      year: '2023',
+      round: 'Technical Interview Round 3 (System Design) — India',
+      question: 'Design a URL shortening service (TinyURL). Handle: generating short URLs, redirecting to original, collision handling, and high read traffic.',
+      answer: 'Components: Hash function (MD5 or base62 encoding of auto-increment ID), KV store (Redis for cache, DB for persistence), Load balancer. For collision: check-before-insert or use random generation + retry. Read >> Write: cache short→long mappings in Redis with TTL.',
+      explanation: 'Standard SDE-1 system design question in Microsoft India interviews. Interviewer helps guide if you are stuck — they want to see you ask the right clarifying questions first: "How many URLs per day?", "Should short URLs expire?", "Do we need analytics?"',
+    },
+    {
+      year: '2023',
+      round: 'AA Round — Off-Campus India',
+      question: 'There are n gas stations along a circular route. gas[i] = gas at station i. cost[i] = cost to travel to next station. Return the starting station index if you can complete the circuit, else -1.',
+      answer: 'Greedy. If total gas >= total cost, a solution exists. Track cumulative surplus; if it goes negative at index i, reset and try starting from i+1. The last valid reset point is the answer.',
+      explanation: 'LeetCode #134 — Gas Station. Confirmed as a real Microsoft AA round question (2023 off-campus). The O(n) greedy insight (not O(n²) brute force) is what impresses interviewers here.',
+    },
+    {
+      year: '2022',
+      round: 'Technical Interview Round 2 — India',
+      question: 'Given a 2D matrix, print it in spiral order.',
+      answer: 'Maintain four boundaries: top, bottom, left, right. Print left→right (top row), then top→bottom (right col), then right→left (bottom row), then bottom→top (left col). Shrink boundaries after each direction. Continue while top <= bottom and left <= right.',
+      explanation: 'Classic Microsoft India interview question — has appeared across multiple years (2022, 2023). The clean implementation with boundary variables is expected over an overly complex recursive solution.',
+    },
+    {
+      year: '2022',
+      round: 'Technical Interview Round 1 — India',
+      question: 'Find the maximum path sum between any two leaf nodes in a binary tree.',
+      answer: 'DFS. At each node, get max root-to-leaf paths from left and right subtrees. The path through current node = left_max + right_max + node.val. Update global max. Return node.val + max(left_max, right_max) upward.',
+      explanation: 'GFG problem: Max path sum between two leaves. Confirmed Microsoft India R1 question multiple years. Follow-up: also print the actual path, not just the sum.',
+    },
+    {
+      year: '2022',
+      round: 'Technical Interview Round 2 — India',
+      question: 'Find the number of islands in a 2D binary grid (1 = land, 0 = water).',
+      answer: 'DFS/BFS. Traverse each cell. When you find a 1 that is unvisited, increment island count and run DFS to mark all connected 1s as visited (set to 0 or use a visited array). Count = total DFS calls from unvisited 1s.',
+      explanation: 'LeetCode #200 — confirmed Microsoft India R2 question. Interviewer may ask follow-up: "What if the grid is too large to fit in memory?" → discuss chunk-based processing or distributed approach.',
+    },
+  ],
+
+  tips: [
+    {
+      category: 'Profile & Application',
+      icon: '📋',
+      points: [
+        'Microsoft recruits on-campus at IITs, NITs, IIITs, and some private colleges (VIT, SRM, BITS). Off-campus is always open via careers.microsoft.com.',
+        'Referrals from Microsoft employees significantly boost your visibility — LinkedIn cold-message is effective.',
+        'For campus drives, the OA is sent to students who apply/register via the college placement portal.',
+        'Microsoft does "University Talent Acquisition" programs specifically for freshers — look for "New Grad" roles.',
+        'Microsoft Engage Mentorship Program is an entry point for pre-final year students — converts to internship/PPO.',
+      ],
+    },
+    {
+      category: 'OA Strategy',
+      icon: '🖥️',
+      points: [
+        'Codility scores are % of test cases passed — always submit something, even partial. A partial submission beats 0.',
+        'Test your code against ALL edge cases before submission: empty array, single element, negative numbers, very large input.',
+        'For the debugging question (if present): understand what the code is supposed to do first, then find the bug. Do NOT rewrite the whole function.',
+        'Pace: spend max 35–40 min on Q1, use remaining 50–55 min on Q2.',
+        'You cannot see all test cases — code for correctness, not just the visible examples.',
+      ],
+    },
+    {
+      category: 'Technical Interview Mindset',
+      icon: '💻',
+      points: [
+        'Microsoft interviewers are deliberately collaborative — they WILL give hints. Acknowledge them explicitly: "That\'s a good point, let me think about X...".',
+        'Always verbalize your approach before writing a single line of code. Interviewers grade thought process, not just output.',
+        'After coding: proactively trace through your code with the given example. Find your own bugs before the interviewer does.',
+        'State time and space complexity for every solution, then ask: "Is this within acceptable bounds for this problem?"',
+        'If asked about your project: know the tech stack deeply — what DB you used, why, any schema design decisions, any performance issues.',
+        'Microsoft values code quality — write readable code with meaningful variable names, not competitive-programming-style compact code.',
+      ],
+    },
+    {
+      category: 'Design Round Prep',
+      icon: '🏗️',
+      points: [
+        'SDE-1 design: focus on high-level design. Know the core components of URL shortener, LRU cache, and a simple social feed.',
+        'Start every design with clarifying questions: scale (how many users?), consistency vs availability requirements, read/write ratio.',
+        'Draw diagrams if sharing screen — even a rough component diagram shows structured thinking.',
+        'For LRU Cache: know the HashMap + DoublyLinkedList implementation cold — it\'s the most commonly asked LLD question.',
+        'Thread safety: if you say "use a cache", be ready to explain what happens under concurrent writes. Mentioning mutex/locks is enough at SDE-1 level.',
+      ],
+    },
+    {
+      category: 'AA Round & Behavioral',
+      icon: '🤝',
+      points: [
+        'Microsoft\'s core value is "Growth Mindset" — Satya Nadella\'s philosophy. Prepare a story about learning from failure.',
+        '"Why Microsoft?" — mention specific products/projects: Azure, GitHub (acquired 2018), Teams, Copilot integration. Generic answers fail here.',
+        'Prepare 3–4 behavioral stories covering: learning under pressure, disagreeing with a decision, proactively solving a problem.',
+        'The AA interviewer\'s job is to confirm you meet the bar across ALL Microsoft values — they see all previous round feedback.',
+        'You CAN ask "how am I doing compared to what you\'re looking for?" — shows self-awareness and confidence.',
+      ],
+    },
+  ],
+
+  resources: [
+    { label: 'Microsoft Careers (New Grad)',       url: 'https://careers.microsoft.com/students/us/en/usuniversityrolepage', type: 'official' },
+    { label: 'GFG — Microsoft Interview Sheet',    url: 'https://www.geeksforgeeks.org/microsoft-sde-sheet-interview-questions/', type: 'practice' },
+    { label: 'LeetCode — Microsoft tagged',        url: 'https://leetcode.com/company/microsoft/', type: 'practice' },
+    { label: 'GFG — Microsoft SDE-1 Experiences',  url: 'https://www.geeksforgeeks.org/microsoft-interview-experience-sde-i/', type: 'experience' },
+    { label: 'Microsoft Engage Program',            url: 'https://careers.microsoft.com/students/us/en/engagementtopicdetail?topic=computescience', type: 'official' },
+    { label: 'Levels.fyi — Microsoft India Salary', url: 'https://www.levels.fyi/companies/microsoft/salaries/software-engineer/levels/sde/locations/india', type: 'official' },
+    { label: 'Codility Practice Platform',          url: 'https://app.codility.com/programmers/', type: 'practice' },
+  ],
+
+  timeline: [
+    { month: 'Month 1–2', task: 'Arrays, Strings, Linked Lists — 60 LeetCode Easy/Medium. Master sliding window + two-pointer patterns.' },
+    { month: 'Month 3', task: 'Trees deep dive — all traversals, BST problems, path problems. 40 Tree problems on LeetCode/GFG.' },
+    { month: 'Month 4', task: 'Graphs (BFS/DFS/topological sort) + DP fundamentals. 50 Medium problems.' },
+    { month: 'Month 5', task: 'System design basics (LRU, URL shortener). CS fundamentals revision (OS/DBMS/CN). Mock interviews.' },
+    { month: 'Week before', task: 'Revise top 50 Microsoft-tagged LeetCode. Practice on Codility (use their demo). Prepare 3 behavioral STAR stories.' },
+  ],
+};
+
+// Add to the registry in Companies.jsx:
+// import { MICROSOFT } from '../../data/companies/microsoft';
+// const COMPANY_DATA = { tcs: TCS, google: GOOGLE, microsoft: MICROSOFT };

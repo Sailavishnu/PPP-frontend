@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { MOCK_COMPANIES } from '../../data/mockData';
-import { TCS } from '../../data/companies/tcs';
+import { COMPANY_DATA } from '../../data/companies/index.js';
 import CompanyDetail from '../../components/companies/CompanyDetail';
-
-// Registry: map company id → full data object (add more as you build them)
-const COMPANY_DATA = {
-  tcs: TCS,
-};
 
 const diffColor = {
   Easy:   'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',

@@ -28,9 +28,11 @@ arr[3] → base + 3×4 = 100 + 12 = 112  ✓`,
         name: 'Traversal',
         body: `Visit every element exactly once. O(n) time, O(1) space.
 Used as a base for search, sum, print, copy, and transform operations.`,
-        code: `def traverse(arr):
-    for i in range(len(arr)):
-        print(arr[i])          # or process arr[i]`,
+        code: `void traverse(int[] arr) {
+    for (int i = 0; i < arr.length; i++) {
+        System.out.println(arr[i]);    // or process arr[i]
+    }
+}`,
       },
 
       {
@@ -40,8 +42,8 @@ Amortized: dynamic arrays occasionally resize (copy all → O(n)), but so rarely
 
 Edge Case:
   If the underlying array is full and language doesn't auto-resize (C fixed array), insertion at end fails or causes overflow. Always check capacity.`,
-        code: `arr = [10, 20, 30]
-arr.append(40)    # → [10, 20, 30, 40]  O(1)`,
+        code: `ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(10, 20, 30));
+arr.add(40);    // → [10, 20, 30, 40]  O(1)`,
       },
 
       {
@@ -55,8 +57,9 @@ Edge Case:
 Before: [10][20][30][40][50]
 Shift:      [10][20][30][40][50]   ← everyone moves right
 After:  [99][10][20][30][40][50]`,
-        code: `def insert_at_start(arr, val):
-    arr.insert(0, val)    # Python handles shift internally, O(n)`,
+        code: `void insertAtStart(ArrayList<Integer> arr, int val) {
+    arr.add(0, val);    // Java shifts internally, O(n)
+}`,
       },
 
       {
@@ -71,18 +74,19 @@ Edge Case:
 Before: [10][20][30][40][50]
 Step1:  [10][20][  ][30][40][50]   ← shift right from idx 2
 Step2:  [10][20][99][30][40][50]   ← place value`,
-        code: `def insert_at(arr, idx, val):
-    arr.append(None)                      # expand
-    for i in range(len(arr)-1, idx, -1):
-        arr[i] = arr[i-1]                 # shift right
-    arr[idx] = val`,
+        code: `void insertAt(int[] arr, int size, int idx, int val) {
+    for (int i = size; i > idx; i--) {
+        arr[i] = arr[i - 1];    // shift right
+    }
+    arr[idx] = val;
+}`,
       },
 
       {
         name: 'Delete at End',
         body: `Simply decrement size or call pop(). O(1). No shifting required.`,
-        code: `arr = [10, 20, 30, 40]
-arr.pop()    # → [10, 20, 30]  O(1)`,
+        code: `ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(10, 20, 30, 40));
+arr.remove(arr.size() - 1);    // → [10, 20, 30]  O(1)`,
       },
 
       {
@@ -95,8 +99,8 @@ Edge Case:
 Before: [10][20][30][40][50]
 Shift:  [20][30][40][50][  ]   ← everyone shifts left
 After:  [20][30][40][50]`,
-        code: `arr = [10, 20, 30, 40]
-arr.pop(0)    # O(n) — Python shifts all elements left`,
+        code: `ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(10, 20, 30, 40));
+arr.remove(0);    // O(n) — Java shifts all elements left`,
       },
 
       {
@@ -110,10 +114,12 @@ Edge Case:
 Before: [10][20][30][40][50]
 Shift:  [10][20][40][50][  ]   ← shift left from idx 3
 After:  [10][20][40][50]`,
-        code: `def delete_at(arr, idx):
-    for i in range(idx, len(arr)-1):
-        arr[i] = arr[i+1]      # shift left
-    arr.pop()                  # remove last slot`,
+        code: `void deleteAt(int[] arr, int size, int idx) {
+    for (int i = idx; i < size - 1; i++) {
+        arr[i] = arr[i + 1];    // shift left
+    }
+    // last slot now stale; decrement size in caller
+}`,
       },
 
       {
@@ -124,11 +130,12 @@ Used when array is unsorted.
 Edge Case:
   Target not present → scan entire array and return -1.
   Duplicate values → linear search returns the FIRST occurrence by default.`,
-        code: `def linear_search(arr, target):
-    for i in range(len(arr)):
-        if arr[i] == target:
-            return i       # first occurrence
-    return -1              # not found`,
+        code: `int linearSearch(int[] arr, int target) {
+    for (int i = 0; i < arr.length; i++) {
+        if (arr[i] == target) return i;    // first occurrence
+    }
+    return -1;    // not found
+}`,
       },
 
       {
@@ -150,25 +157,29 @@ Step1: lo=0, hi=6, mid=3 → arr[3]=7 > 6 → hi=2
 Step2: lo=0, hi=2, mid=1 → arr[1]=3 < 6 → lo=2
 Step3: lo=2, hi=2, mid=2 → arr[2]=5 < 6 → lo=3
 lo > hi → Not found`,
-        code: `def binary_search(arr, target):
-    lo, hi = 0, len(arr) - 1
-    while lo <= hi:
-        mid = lo + (hi - lo) // 2      # safe mid
-        if arr[mid] == target:   return mid
-        elif arr[mid] < target:  lo = mid + 1
-        else:                    hi = mid - 1
-    return -1`,
+        code: `int binarySearch(int[] arr, int target) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;    // safe mid
+        if (arr[mid] == target)      return mid;
+        else if (arr[mid] < target)  lo = mid + 1;
+        else                         hi = mid - 1;
+    }
+    return -1;
+}`,
       },
 
       {
         name: 'Replace (Update)',
         body: `Direct index access. O(1). No shifting.
 Validation: ensure index is within bounds before updating.`,
-        code: `def replace(arr, idx, val):
-    if 0 <= idx < len(arr):
-        arr[idx] = val
-    else:
-        raise IndexError("Index out of bounds")`,
+        code: `void replace(int[] arr, int idx, int val) {
+    if (idx >= 0 && idx < arr.length) {
+        arr[idx] = val;
+    } else {
+        throw new ArrayIndexOutOfBoundsException("Index out of bounds");
+    }
+}`,
       },
     ],
 
@@ -193,15 +204,17 @@ Validation: ensure index is within bounds before updating.`,
             'Sum=11 < 14 → L++. L=1(4).',
             'Sum=14 == 14 → Found (4, 10).',
           ],
-          code: `def pair_sum(arr, target):
-    arr.sort()
-    l, r = 0, len(arr) - 1
-    while l < r:
-        s = arr[l] + arr[r]
-        if s == target: return (arr[l], arr[r])
-        elif s < target: l += 1
-        else: r -= 1
-    return None`,
+          code: `int[] pairSum(int[] arr, int target) {
+    Arrays.sort(arr);
+    int l = 0, r = arr.length - 1;
+    while (l < r) {
+        int s = arr[l] + arr[r];
+        if (s == target)      return new int[]{arr[l], arr[r]};
+        else if (s < target)  l++;
+        else                  r--;
+    }
+    return new int[]{};
+}`,
           answer: '(4, 10)',
         },
       },
@@ -257,13 +270,15 @@ len("HELLO") = 5`,
       {
         name: 'Traversal',
         body: `Visit each character one by one. O(n).`,
-        code: `s = "hello"
-for i in range(len(s)):
-    print(s[i])
+        code: `String s = "hello";
+for (int i = 0; i < s.length(); i++) {
+    System.out.println(s.charAt(i));
+}
 
-# or directly
-for ch in s:
-    print(ch)`,
+// or via toCharArray
+for (char ch : s.toCharArray()) {
+    System.out.println(ch);
+}`,
       },
 
       {
@@ -273,10 +288,10 @@ for ch in s:
 Edge Case:
   Negative indexing in Python: s[-1] gives last character. s[-2] gives second last.
   This is Python-specific — not available in Java/C++.`,
-        code: `s = "interview"
-print(s[0])    # 'i'
-print(s[-1])   # 'w'  (Python only)
-print(s[4])    # 'r'`,
+        code: `String s = "interview";
+System.out.println(s.charAt(0));               // 'i'
+System.out.println(s.charAt(s.length() - 1));  // 'w'
+System.out.println(s.charAt(4));               // 'r'`,
       },
 
       {
@@ -288,15 +303,16 @@ Edge Case:
   Replace ALL occurrences vs FIRST occurrence — use different methods.
   s.replace('a', 'b') replaces ALL in Python.
   For first-only: find index, slice, reconstruct.`,
-        code: `# Python — replace character at index i
-def replace_char(s, i, ch):
-    lst = list(s)
-    lst[i] = ch
-    return ''.join(lst)
+        code: `// Replace character at index i
+String replaceChar(String s, int i, char ch) {
+    StringBuilder sb = new StringBuilder(s);
+    sb.setCharAt(i, ch);
+    return sb.toString();
+}
 
-# Replace all occurrences
-s = "banana"
-print(s.replace('a', 'o'))   # "bonono"`,
+// Replace all occurrences
+String s = "banana";
+System.out.println(s.replace('a', 'o'));    // "bonono"`,
       },
 
       {
@@ -307,11 +323,12 @@ Build: new_string = s[:i] + new_char + s[i:]
 Edge Case:
   Inserting at index 0 → prepend: new_char + s
   Inserting at index len(s) → append: s + new_char`,
-        code: `def insert_char(s, i, ch):
-    return s[:i] + ch + s[i:]
+        code: `String insertChar(String s, int i, char ch) {
+    return s.substring(0, i) + ch + s.substring(i);
+}
 
-s = "hllo"
-print(insert_char(s, 1, 'e'))   # "hello"`,
+String s = "hllo";
+System.out.println(insertChar(s, 1, 'e'));    // "hello"`,
       },
 
       {
@@ -321,11 +338,12 @@ print(insert_char(s, 1, 'e'))   # "hello"`,
 Edge Case:
   Deleting the only character → returns empty string "".
   Always handle empty string and single-character cases explicitly.`,
-        code: `def delete_char(s, i):
-    return s[:i] + s[i+1:]
+        code: `String deleteChar(String s, int i) {
+    return s.substring(0, i) + s.substring(i + 1);
+}
 
-s = "hellxo"
-print(delete_char(s, 4))   # "hello"`,
+String s = "hellxo";
+System.out.println(deleteChar(s, 4));    // "hello"`,
       },
 
       {
@@ -339,16 +357,17 @@ KMP algorithm: O(n+m) — covered in DAA.
 Edge Case:
   Searching empty string in any string → always returns 0 (Python behavior).
   Case sensitivity: "Hello".find("hello") returns -1. Use .lower() first.`,
-        code: `s = "interview prep"
-print(s.find("prep"))     # 10
-print(s.find("xyz"))      # -1
+        code: `String s = "interview prep";
+System.out.println(s.indexOf("prep"));    // 10
+System.out.println(s.indexOf("xyz"));     // -1
 
-# Manual character search
-def find_char(s, ch):
-    for i in range(len(s)):
-        if s[i] == ch:
-            return i
-    return -1`,
+// Manual character search
+int findChar(String s, char ch) {
+    for (int i = 0; i < s.length(); i++) {
+        if (s.charAt(i) == ch) return i;
+    }
+    return -1;
+}`,
       },
 
       {
@@ -359,19 +378,20 @@ def find_char(s, ch):
 
 Edge Case:
   Empty string and single character — reversing them returns the same string. Handle or just let it pass through.`,
-        code: `# Method 1: Python slicing
-s = "hello"
-print(s[::-1])    # "olleh"
+        code: `// Method 1: StringBuilder reverse
+String s = "hello";
+System.out.println(new StringBuilder(s).reverse());    // "olleh"
 
-# Method 2: Two pointer (in-place on list)
-def reverse_string(s):
-    lst = list(s)
-    l, r = 0, len(lst) - 1
-    while l < r:
-        lst[l], lst[r] = lst[r], lst[l]
-        l += 1
-        r -= 1
-    return ''.join(lst)`,
+// Method 2: Two pointer
+String reverseString(String s) {
+    char[] arr = s.toCharArray();
+    int l = 0, r = arr.length - 1;
+    while (l < r) {
+        char tmp = arr[l]; arr[l] = arr[r]; arr[r] = tmp;
+        l++; r--;
+    }
+    return new String(arr);
+}`,
       },
 
       {
@@ -384,17 +404,17 @@ Edge Case:
   Single character → always palindrome.
   Case matters: "Racecar" is NOT a palindrome unless lowercased first.
   Spaces matter: "race car" is NOT a palindrome unless spaces removed.`,
-        code: `def is_palindrome(s):
-    l, r = 0, len(s) - 1
-    while l < r:
-        if s[l] != s[r]:
-            return False
-        l += 1
-        r -= 1
-    return True
+        code: `boolean isPalindrome(String s) {
+    int l = 0, r = s.length() - 1;
+    while (l < r) {
+        if (s.charAt(l) != s.charAt(r)) return false;
+        l++; r--;
+    }
+    return true;
+}
 
-print(is_palindrome("racecar"))   # True
-print(is_palindrome("hello"))     # False`,
+System.out.println(isPalindrome("racecar"));    // true
+System.out.println(isPalindrome("hello"));      // false`,
       },
 
       {
@@ -406,23 +426,24 @@ Method 2: Frequency map comparison → O(n), preferred.
 Edge Case:
   Different lengths → immediately not an anagram, skip map building.
   Case sensitivity and spaces: "Listen" and "silent" are anagrams only after lowercasing.`,
-        code: `from collections import Counter
+        code: `// Using sort
+boolean isAnagram(String s1, String s2) {
+    if (s1.length() != s2.length()) return false;
+    char[] a = s1.toCharArray(); char[] b = s2.toCharArray();
+    Arrays.sort(a); Arrays.sort(b);
+    return Arrays.equals(a, b);
+}
 
-def is_anagram(s1, s2):
-    if len(s1) != len(s2): return False
-    return Counter(s1) == Counter(s2)
-
-# Manual frequency map (no imports)
-def is_anagram_manual(s1, s2):
-    if len(s1) != len(s2): return False
-    freq = {}
-    for ch in s1:
-        freq[ch] = freq.get(ch, 0) + 1
-    for ch in s2:
-        if ch not in freq or freq[ch] == 0:
-            return False
-        freq[ch] -= 1
-    return True`,
+// Manual frequency map
+boolean isAnagramManual(String s1, String s2) {
+    if (s1.length() != s2.length()) return false;
+    int[] freq = new int[26];
+    for (char ch : s1.toCharArray()) freq[ch - 'a']++;
+    for (char ch : s2.toCharArray()) {
+        if (--freq[ch - 'a'] < 0) return false;
+    }
+    return true;
+}`,
       },
 
       {
@@ -433,18 +454,21 @@ O(n) time, O(1) space (since at most 26 letters).
 Edge Case:
   If string contains digits/symbols, use a full hash map instead of size-26 array.
   Unicode strings: use hash map — the 26-array trick only works for ASCII lowercase.`,
-        code: `def freq_count(s):
-    freq = {}
-    for ch in s:
-        freq[ch] = freq.get(ch, 0) + 1
-    return freq
+        code: `// Using HashMap
+Map<Character, Integer> freqCount(String s) {
+    Map<Character, Integer> freq = new HashMap<>();
+    for (char ch : s.toCharArray()) {
+        freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+    }
+    return freq;
+}
 
-# Using array (lowercase ASCII only)
-def freq_array(s):
-    count = [0] * 26
-    for ch in s:
-        count[ord(ch) - ord('a')] += 1
-    return count`,
+// Using array (lowercase ASCII only)
+int[] freqArray(String s) {
+    int[] count = new int[26];
+    for (char ch : s.toCharArray()) count[ch - 'a']++;
+    return count;
+}`,
       },
     ],
 
@@ -471,16 +495,18 @@ def freq_array(s):
             'Remove a, add new a → window "bca", len=3.',
             'Continue... max=3.',
           ],
-          code: `def length_of_longest_substring(s):
-    seen = set()
-    l = max_len = 0
-    for r in range(len(s)):
-        while s[r] in seen:
-            seen.remove(s[l])
-            l += 1
-        seen.add(s[r])
-        max_len = max(max_len, r - l + 1)
-    return max_len`,
+          code: `int lengthOfLongestSubstring(String s) {
+    Set<Character> seen = new HashSet<>();
+    int l = 0, maxLen = 0;
+    for (int r = 0; r < s.length(); r++) {
+        while (seen.contains(s.charAt(r))) {
+            seen.remove(s.charAt(l++));
+        }
+        seen.add(s.charAt(r));
+        maxLen = Math.max(maxLen, r - l + 1);
+    }
+    return maxLen;
+}`,
           answer: '3 ("abc")',
         },
       },
@@ -533,16 +559,17 @@ HEAD → [10|•] → [20|•] → [30|•] → [40|NULL]
 
 Doubly Linked List:
 HEAD → [NULL|10|•] ↔ [•|20|•] ↔ [•|30|•] ↔ [•|40|NULL]`,
-        code: `class Node:
-    def __init__(self, data):
-        self.data = data
-        self.next = None     # for singly
+        code: `class Node {
+    int data;
+    Node next;
+    Node(int data) { this.data = data; this.next = null; }
+}
 
-class DoublyNode:
-    def __init__(self, data):
-        self.data = data
-        self.next = None
-        self.prev = None`,
+class DoublyNode {
+    int data;
+    DoublyNode next, prev;
+    DoublyNode(int data) { this.data = data; }
+}`,
       },
 
       {
@@ -551,11 +578,13 @@ class DoublyNode:
 
 Edge Case:
   Empty list (head is None) → nothing to traverse. Always check before dereferencing.`,
-        code: `def traverse(head):
-    current = head
-    while current is not None:
-        print(current.data)
-        current = current.next`,
+        code: `void traverse(Node head) {
+    Node current = head;
+    while (current != null) {
+        System.out.println(current.data);
+        current = current.next;
+    }
+}`,
       },
 
       {
@@ -569,10 +598,11 @@ Edge Case:
 Before: HEAD → [10] → [20] → [30] → NULL
 Step1:  new_node(5), new_node.next = HEAD (10)
 After:  HEAD → [5] → [10] → [20] → [30] → NULL`,
-        code: `def insert_at_start(head, val):
-    new_node = Node(val)
-    new_node.next = head
-    return new_node          # new head`,
+        code: `Node insertAtStart(Node head, int val) {
+    Node newNode = new Node(val);
+    newNode.next = head;
+    return newNode;    // new head
+}`,
       },
 
       {
@@ -586,15 +616,14 @@ Edge Case:
 Before: HEAD → [10] → [20] → [30] → NULL
 Traverse to [30] (last node)
 After:  HEAD → [10] → [20] → [30] → [50] → NULL`,
-        code: `def insert_at_end(head, val):
-    new_node = Node(val)
-    if head is None:
-        return new_node              # list was empty
-    current = head
-    while current.next is not None:
-        current = current.next       # walk to last
-    current.next = new_node
-    return head`,
+        code: `Node insertAtEnd(Node head, int val) {
+    Node newNode = new Node(val);
+    if (head == null) return newNode;    // list was empty
+    Node current = head;
+    while (current.next != null) current = current.next;
+    current.next = newNode;
+    return head;
+}`,
       },
 
       {
@@ -610,15 +639,16 @@ Step1: traverse to node[1] = 20
 Step2: new_node(99).next = node[1].next  (which is 30)
 Step3: node[1].next = new_node(99)
 Result: [10] → [20] → [99] → [30] → NULL`,
-        code: `def insert_after(head, k, val):
-    current = head
-    for _ in range(k):
-        if current is None:
-            raise IndexError("k out of range")
-        current = current.next
-    new_node = Node(val)
-    new_node.next = current.next   # FIRST
-    current.next = new_node        # SECOND`,
+        code: `void insertAfter(Node head, int k, int val) {
+    Node current = head;
+    for (int i = 0; i < k; i++) {
+        if (current == null) throw new IndexOutOfBoundsException("k out of range");
+        current = current.next;
+    }
+    Node newNode = new Node(val);
+    newNode.next = current.next;    // FIRST
+    current.next = newNode;         // SECOND
+}`,
       },
 
       {
@@ -632,10 +662,10 @@ Edge Case:
 Delete head: HEAD moves to [20]
 After:  HEAD → [20] → [30] → NULL
 [10] is now garbage collected`,
-        code: `def delete_at_start(head):
-    if head is None:
-        return None
-    return head.next     # new head`,
+        code: `Node deleteAtStart(Node head) {
+    if (head == null) return null;
+    return head.next;    // new head
+}`,
       },
 
       {
@@ -649,14 +679,13 @@ Edge Case:
 Traverse to [20] (second-last, because 20.next.next is None)
 Set [20].next = NULL
 After:  HEAD → [10] → [20] → NULL`,
-        code: `def delete_at_end(head):
-    if head is None or head.next is None:
-        return None                        # empty or single node
-    current = head
-    while current.next.next is not None:
-        current = current.next
-    current.next = None
-    return head`,
+        code: `Node deleteAtEnd(Node head) {
+    if (head == null || head.next == null) return null;
+    Node current = head;
+    while (current.next.next != null) current = current.next;
+    current.next = null;
+    return head;
+}`,
       },
 
       {
@@ -671,17 +700,16 @@ Edge Case:
 Traverse to index 1 (node 20)
 node[1].next = node[1].next.next  (skip over 30)
 Result: [10] → [20] → [40] → NULL`,
-        code: `def delete_at(head, k):
-    if k == 0:
-        return head.next
-    current = head
-    for _ in range(k - 1):
-        if current.next is None:
-            raise IndexError("k out of range")
-        current = current.next
-    if current.next:
-        current.next = current.next.next
-    return head`,
+        code: `Node deleteAt(Node head, int k) {
+    if (k == 0) return head.next;
+    Node current = head;
+    for (int i = 0; i < k - 1; i++) {
+        if (current.next == null) throw new IndexOutOfBoundsException("k out of range");
+        current = current.next;
+    }
+    if (current.next != null) current.next = current.next.next;
+    return head;
+}`,
       },
 
       {
@@ -692,29 +720,30 @@ No binary search possible — no random access, no index jumping.
 Edge Case:
   Empty list → return -1 immediately.
   Duplicates → returns index of FIRST occurrence.`,
-        code: `def search(head, target):
-    current = head
-    index = 0
-    while current:
-        if current.data == target:
-            return index
-        current = current.next
-        index += 1
-    return -1     # not found`,
+        code: `int search(Node head, int target) {
+    Node current = head;
+    int index = 0;
+    while (current != null) {
+        if (current.data == target) return index;
+        current = current.next;
+        index++;
+    }
+    return -1;    // not found
+}`,
       },
 
       {
         name: 'Replace (Update) by Position',
         body: `Traverse to position k, update data. O(k).
 There is no direct index access — must walk the list.`,
-        code: `def replace_at(head, k, val):
-    current = head
-    for _ in range(k):
-        if current is None:
-            raise IndexError("k out of range")
-        current = current.next
-    if current:
-        current.data = val`,
+        code: `void replaceAt(Node head, int k, int val) {
+    Node current = head;
+    for (int i = 0; i < k; i++) {
+        if (current == null) throw new IndexOutOfBoundsException("k out of range");
+        current = current.next;
+    }
+    if (current != null) current.data = val;
+}`,
       },
 
       {
@@ -734,15 +763,16 @@ prev=NULL, curr=[1]
   iteration3: next=[4], [3].next=[2],  prev=[3], curr=[4]
   iteration4: next=NULL,[4].next=[3],  prev=[4], curr=NULL
   Done. prev=[4] is new HEAD`,
-        code: `def reverse(head):
-    prev = None
-    current = head
-    while current:
-        next_node = current.next    # save next
-        current.next = prev         # reverse link
-        prev = current              # move prev
-        current = next_node         # move current
-    return prev                     # new head`,
+        code: `Node reverse(Node head) {
+    Node prev = null, current = head;
+    while (current != null) {
+        Node nextNode = current.next;    // save next
+        current.next = prev;             // reverse link
+        prev = current;                  // move prev
+        current = nextNode;              // move current
+    }
+    return prev;    // new head
+}`,
       },
 
       {
@@ -763,14 +793,15 @@ Edge Case:
 slow: 1,2,3,4,5,3,4...
 fast: 1,3,5,4,3,5,4...
 They meet at node 4 → cycle detected`,
-        code: `def has_cycle(head):
-    slow = fast = head
-    while fast and fast.next:
-        slow = slow.next
-        fast = fast.next.next
-        if slow == fast:
-            return True
-    return False`,
+        code: `boolean hasCycle(Node head) {
+    Node slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) return true;
+    }
+    return false;
+}`,
       },
     ],
 
@@ -797,12 +828,14 @@ They meet at node 4 → cycle detected`,
             'slow=3, fast=5.',
             'fast.next is None → stop. Middle = 3.',
           ],
-          code: `def find_middle(head):
-    slow = fast = head
-    while fast and fast.next:
-        slow = slow.next
-        fast = fast.next.next
-    return slow`,
+          code: `Node findMiddle(Node head) {
+    Node slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow;
+}`,
           answer: 'Node with value 3',
         },
       },
@@ -861,12 +894,12 @@ Linked list implementation: insert at head.
 Edge Case:
   Stack overflow: pushing to a fixed-size full stack. Always check if stack is full before pushing.
   Python lists auto-resize so overflow is not a concern there.`,
-        code: `# Using Python list as stack
-stack = []
-stack.append(10)   # push 10
-stack.append(20)   # push 20
-stack.append(30)   # push 30
-# stack = [10, 20, 30]  ← 30 is top`,
+        code: `// Using Deque as stack (preferred over Stack class)
+Deque<Integer> stack = new ArrayDeque<>();
+stack.push(10);    // push 10
+stack.push(20);    // push 20
+stack.push(30);    // push 30
+// top = 30`,
       },
 
       {
@@ -876,10 +909,11 @@ stack.append(30)   # push 30
 Edge Case:
   Stack underflow: popping from empty stack → raises IndexError (Python) or needs manual check.
   Always check: if not stack before calling pop.`,
-        code: `if stack:
-    val = stack.pop()   # removes and returns top → 30
-else:
-    raise Exception("Stack underflow")`,
+        code: `if (!stack.isEmpty()) {
+    int val = stack.pop();    // removes and returns top → 30
+} else {
+    throw new RuntimeException("Stack underflow");
+}`,
       },
 
       {
@@ -888,10 +922,10 @@ else:
 
 Edge Case:
   Peeking at empty stack → handle with None return or exception.`,
-        code: `def peek(stack):
-    if not stack:
-        return None
-    return stack[-1]    # last element = top`,
+        code: `int peek(Deque<Integer> stack) {
+    if (stack.isEmpty()) return -1;
+    return stack.peek();    // top element
+}`,
       },
 
       {
@@ -899,19 +933,18 @@ Edge Case:
         body: `Stack does NOT support direct search. To search, pop elements one by one, compare, then push back. O(n).
 This destroys and recreates the stack — only use when necessary.
 Better approach: use an additional stack to temporarily hold popped elements.`,
-        code: `def search_stack(stack, target):
-    temp = []
-    found = -1
-    pos = 0
-    while stack:
-        val = stack.pop()
-        if val == target:
-            found = pos
-        temp.append(val)
-        pos += 1
-    while temp:              # restore
-        stack.append(temp.pop())
-    return found`,
+        code: `int searchStack(Deque<Integer> stack, int target) {
+    Deque<Integer> temp = new ArrayDeque<>();
+    int found = -1, pos = 0;
+    while (!stack.isEmpty()) {
+        int val = stack.pop();
+        if (val == target) found = pos;
+        temp.push(val);
+        pos++;
+    }
+    while (!temp.isEmpty()) stack.push(temp.pop());    // restore
+    return found;
+}`,
       },
 
       {
@@ -921,17 +954,21 @@ Better approach: use an additional stack to temporarily hold popped elements.`,
 Edge Case:
   String starting with closing bracket → stack is empty at first pop → invalid.
   All open brackets with no closing → stack non-empty at end → invalid.`,
-        code: `def is_balanced(s):
-    stack = []
-    match = {')': '(', ']': '[', '}': '{'}
-    for ch in s:
-        if ch in '([{':
-            stack.append(ch)
-        elif ch in ')]}':
-            if not stack or stack[-1] != match[ch]:
-                return False
-            stack.pop()
-    return len(stack) == 0`,
+        code: `boolean isBalanced(String s) {
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char ch : s.toCharArray()) {
+        if (ch == '(' || ch == '[' || ch == '{') {
+            stack.push(ch);
+        } else if (ch == ')' || ch == ']' || ch == '}') {
+            if (stack.isEmpty()) return false;
+            char top = stack.pop();
+            if ((ch == ')' && top != '(') ||
+                (ch == ']' && top != '[') ||
+                (ch == '}' && top != '{')) return false;
+        }
+    }
+    return stack.isEmpty();
+}`,
       },
 
       {
@@ -941,27 +978,30 @@ When operator arrives: pop stack operators of >= precedence to output first.
 
 Edge Case:
   Parentheses: push '(' on stack. When ')' encountered, pop until '(' — don't output the brackets themselves.`,
-        code: `def infix_to_postfix(expr):
-    precedence = {'+':1, '-':1, '*':2, '/':2, '^':3}
-    stack, output = [], []
-    for ch in expr:
-        if ch.isalnum():
-            output.append(ch)
-        elif ch == '(':
-            stack.append(ch)
-        elif ch == ')':
-            while stack and stack[-1] != '(':
-                output.append(stack.pop())
-            stack.pop()     # remove '('
-        else:
-            while stack and stack[-1] != '(' and precedence.get(stack[-1],0) >= precedence.get(ch,0):
-                output.append(stack.pop())
-            stack.append(ch)
-    while stack:
-        output.append(stack.pop())
-    return ''.join(output)
-
-# infix_to_postfix("a+b*c") → "abc*+"`,
+        code: `String infixToPostfix(String expr) {
+    Map<Character, Integer> prec = Map.of('+',1, '-',1, '*',2, '/',2, '^',3);
+    Deque<Character> stack = new ArrayDeque<>();
+    StringBuilder output = new StringBuilder();
+    for (char ch : expr.toCharArray()) {
+        if (Character.isLetterOrDigit(ch)) {
+            output.append(ch);
+        } else if (ch == '(') {
+            stack.push(ch);
+        } else if (ch == ')') {
+            while (!stack.isEmpty() && stack.peek() != '(')
+                output.append(stack.pop());
+            stack.pop();    // remove '('
+        } else {
+            while (!stack.isEmpty() && stack.peek() != '(' &&
+                   prec.getOrDefault(stack.peek(),0) >= prec.getOrDefault(ch,0))
+                output.append(stack.pop());
+            stack.push(ch);
+        }
+    }
+    while (!stack.isEmpty()) output.append(stack.pop());
+    return output.toString();
+}
+// infixToPostfix("a+b*c") → "abc*+"`,
       },
     ],
 
@@ -1027,12 +1067,10 @@ FRONT                  REAR   FRONT                 REAR
 Edge Case:
   Fixed-size array queue: if rear reaches end but front is not at 0, a naive implementation wastes space.
   Circular queue solves this — rear wraps around using modulo.`,
-        code: `from collections import deque
-queue = deque()
-queue.append(10)    # enqueue → rear
-queue.append(20)
-queue.append(30)
-# queue: deque([10, 20, 30])`,
+        code: `Queue<Integer> queue = new LinkedList<>();
+queue.offer(10);    // enqueue → rear
+queue.offer(20);
+queue.offer(30);`,
       },
 
       {
@@ -1042,36 +1080,37 @@ Array-based naive: shifting all elements left → O(n). Use circular buffer inst
 
 Edge Case:
   Empty queue → raises IndexError. Always check before dequeue.`,
-        code: `if queue:
-    val = queue.popleft()    # dequeue → front → 10
-else:
-    raise Exception("Queue is empty")`,
+        code: `if (!queue.isEmpty()) {
+    int val = queue.poll();    // dequeue → front → 10
+} else {
+    throw new RuntimeException("Queue is empty");
+}`,
       },
 
       {
         name: 'Peek (Front)',
         body: `View front element without removing it. O(1).`,
-        code: `def peek(queue):
-    if not queue:
-        return None
-    return queue[0]     # front element`,
+        code: `int peekQueue(Queue<Integer> queue) {
+    if (queue.isEmpty()) return -1;
+    return queue.peek();    // front element
+}`,
       },
 
       {
         name: 'Search in Queue',
         body: `No direct access. Dequeue each element, compare, enqueue to temporary queue, then restore. O(n).
 Like stack search — searching a queue is expensive; use when unavoidable.`,
-        code: `def search_queue(queue, target):
-    temp = deque()
-    found = False
-    while queue:
-        val = queue.popleft()
-        if val == target:
-            found = True
-        temp.append(val)
-    while temp:             # restore
-        queue.append(temp.popleft())
-    return found`,
+        code: `boolean searchQueue(Queue<Integer> queue, int target) {
+    Queue<Integer> temp = new LinkedList<>();
+    boolean found = false;
+    while (!queue.isEmpty()) {
+        int val = queue.poll();
+        if (val == target) found = true;
+        temp.offer(val);
+    }
+    while (!temp.isEmpty()) queue.offer(temp.poll());    // restore
+    return found;
+}`,
       },
 
       {
@@ -1083,24 +1122,29 @@ Like stack search — searching a queue is expensive; use when unavoidable.`,
 Edge Case:
   Full: (rear + 1) % capacity == front → queue is full.
   Empty: front == rear.`,
-        code: `class CircularQueue:
-    def __init__(self, cap):
-        self.q = [None] * cap
-        self.front = self.rear = 0
-        self.cap = cap
+        code: `class CircularQueue {
+    int[] q;
+    int front, rear, cap;
 
-    def enqueue(self, val):
-        if (self.rear + 1) % self.cap == self.front:
-            raise Exception("Full")
-        self.q[self.rear] = val
-        self.rear = (self.rear + 1) % self.cap
+    CircularQueue(int cap) {
+        this.q = new int[cap];
+        this.front = this.rear = 0;
+        this.cap = cap;
+    }
 
-    def dequeue(self):
-        if self.front == self.rear:
-            raise Exception("Empty")
-        val = self.q[self.front]
-        self.front = (self.front + 1) % self.cap
-        return val`,
+    void enqueue(int val) {
+        if ((rear + 1) % cap == front) throw new RuntimeException("Full");
+        q[rear] = val;
+        rear = (rear + 1) % cap;
+    }
+
+    int dequeue() {
+        if (front == rear) throw new RuntimeException("Empty");
+        int val = q[front];
+        front = (front + 1) % cap;
+        return val;
+    }
+}`,
       },
 
       {
@@ -1112,12 +1156,11 @@ Use cases:
   - Sliding window maximum
   - Palindrome check
   - Undo/redo with limited history`,
-        code: `from collections import deque
-dq = deque()
-dq.append(10)        # add rear
-dq.appendleft(5)     # add front
-dq.pop()             # remove rear
-dq.popleft()         # remove front`,
+        code: `Deque<Integer> dq = new ArrayDeque<>();
+dq.offerLast(10);     // add rear
+dq.offerFirst(5);     // add front
+dq.pollLast();        // remove rear
+dq.pollFirst();       // remove front`,
       },
     ],
 
@@ -1192,13 +1235,13 @@ Python dict / Java HashMap / C++ unordered_map.
 Edge Case:
   Inserting duplicate key → OVERWRITES existing value. Not an error.
   If you want to count, use: freq[key] = freq.get(key, 0) + 1.`,
-        code: `# Insert
-freq = {}
-freq['apple'] = 1
-freq['banana'] = 2
+        code: `// Insert
+Map<String, Integer> freq = new HashMap<>();
+freq.put("apple", 1);
+freq.put("banana", 2);
 
-# Safe insert (don't overwrite)
-freq['apple'] = freq.get('apple', 0) + 1   # count pattern`,
+// Safe insert (count pattern)
+freq.put("apple", freq.getOrDefault("apple", 0) + 1);`,
       },
 
       {
@@ -1207,9 +1250,10 @@ freq['apple'] = freq.get('apple', 0) + 1   # count pattern`,
 
 Edge Case:
   Deleting a key that does not exist → KeyError in Python. Use pop(key, None) for safe deletion.`,
-        code: `freq = {'apple': 3, 'banana': 1}
-del freq['apple']            # KeyError if not present
-freq.pop('banana', None)     # safe — returns None if missing`,
+        code: `Map<String, Integer> freq = new HashMap<>();
+freq.put("apple", 3); freq.put("banana", 1);
+freq.remove("apple");     // no error if missing in Java
+freq.remove("banana");`,
       },
 
       {
@@ -1219,15 +1263,16 @@ freq.pop('banana', None)     # safe — returns None if missing`,
 Edge Case:
   Accessing a missing key with d[key] → KeyError.
   Use d.get(key) or the 'in' operator for safe access.`,
-        code: `freq = {'apple': 3, 'banana': 1}
+        code: `Map<String, Integer> freq = new HashMap<>();
+freq.put("apple", 3); freq.put("banana", 1);
 
-# Check existence
-print('apple' in freq)         # True
-print('cat' in freq)           # False
+// Check existence
+System.out.println(freq.containsKey("apple"));    // true
+System.out.println(freq.containsKey("cat"));      // false
 
-# Safe retrieval
-print(freq.get('apple', 0))    # 3
-print(freq.get('cat', 0))      # 0 (default)`,
+// Safe retrieval
+System.out.println(freq.getOrDefault("apple", 0));    // 3
+System.out.println(freq.getOrDefault("cat", 0));      // 0`,
       },
 
       {
@@ -1254,13 +1299,14 @@ Edge Case:
         name: 'Frequency Map Pattern',
         body: `Count occurrences of each element. Most common use of hashing in interviews.
 O(n) to build. O(1) per query.`,
-        code: `def frequency_map(arr):
-    freq = {}
-    for x in arr:
-        freq[x] = freq.get(x, 0) + 1
-    return freq
-
-# [1,2,2,3,3,3] → {1:1, 2:2, 3:3}`,
+        code: `Map<Integer, Integer> frequencyMap(int[] arr) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (int x : arr) {
+        freq.put(x, freq.getOrDefault(x, 0) + 1);
+    }
+    return freq;
+}
+// [1,2,2,3,3,3] → {1:1, 2:2, 3:3}`,
       },
 
       {
@@ -1270,14 +1316,16 @@ Used for: deduplication, seen-elements tracking, two-sum lookup.
 
 Edge Case:
   Sets are unordered — do not rely on insertion order for iteration (Python 3.7+ dicts maintain order, but sets do not).`,
-        code: `seen = set()
-arr = [1, 2, 3, 2, 4, 1]
+        code: `Set<Integer> seen = new HashSet<>();
+int[] arr = {1, 2, 3, 2, 4, 1};
 
-for x in arr:
-    if x in seen:
-        print(f"{x} is duplicate")
-    else:
-        seen.add(x)`,
+for (int x : arr) {
+    if (seen.contains(x)) {
+        System.out.println(x + " is duplicate");
+    } else {
+        seen.add(x);
+    }
+}`,
       },
     ],
 
@@ -1298,13 +1346,16 @@ for x in arr:
             'i=0, x=2. Need 7. Map is empty → store {2:0}.',
             'i=1, x=7. Need 2. 2 in map → return [map[2], 1] = [0,1].',
           ],
-          code: `def two_sum(nums, target):
-    seen = {}
-    for i, x in enumerate(nums):
-        complement = target - x
-        if complement in seen:
-            return [seen[complement], i]
-        seen[x] = i`,
+          code: `int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> seen = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        int complement = target - nums[i];
+        if (seen.containsKey(complement))
+            return new int[]{seen.get(complement), i};
+        seen.put(nums[i], i);
+    }
+    return new int[]{};
+}`,
           answer: '[0, 1]',
         },
       },
@@ -1340,11 +1391,11 @@ Key terms:
 
 Height = 2 (root to deepest leaf)
 Node [2] has degree 2 (children: 4, 5)`,
-        code: `class TreeNode:
-    def __init__(self, val):
-        self.val = val
-        self.left = None
-        self.right = None`,
+        code: `class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int val) { this.val = val; }
+}`,
       },
 
       {
@@ -1370,28 +1421,34 @@ Inorder:    4, 2, 5, 1, 3
 Preorder:   1, 2, 4, 5, 3
 Postorder:  4, 5, 2, 3, 1
 Level Order:1, 2, 3, 4, 5`,
-        code: `def inorder(root):
-    if root is None: return []
-    return inorder(root.left) + [root.val] + inorder(root.right)
+        code: `void inorder(TreeNode root, List<Integer> res) {
+    if (root == null) return;
+    inorder(root.left, res); res.add(root.val); inorder(root.right, res);
+}
 
-def preorder(root):
-    if root is None: return []
-    return [root.val] + preorder(root.left) + preorder(root.right)
+void preorder(TreeNode root, List<Integer> res) {
+    if (root == null) return;
+    res.add(root.val); preorder(root.left, res); preorder(root.right, res);
+}
 
-def postorder(root):
-    if root is None: return []
-    return postorder(root.left) + postorder(root.right) + [root.val]
+void postorder(TreeNode root, List<Integer> res) {
+    if (root == null) return;
+    postorder(root.left, res); postorder(root.right, res); res.add(root.val);
+}
 
-from collections import deque
-def level_order(root):
-    if not root: return []
-    result, queue = [], deque([root])
-    while queue:
-        node = queue.popleft()
-        result.append(node.val)
-        if node.left:  queue.append(node.left)
-        if node.right: queue.append(node.right)
-    return result`,
+List<Integer> levelOrder(TreeNode root) {
+    List<Integer> result = new ArrayList<>();
+    if (root == null) return result;
+    Queue<TreeNode> queue = new LinkedList<>();
+    queue.offer(root);
+    while (!queue.isEmpty()) {
+        TreeNode node = queue.poll();
+        result.add(node.val);
+        if (node.left != null)  queue.offer(node.left);
+        if (node.right != null) queue.offer(node.right);
+    }
+    return result;
+}`,
       },
 
       {
@@ -1401,18 +1458,20 @@ This maintains a complete binary tree structure.
 
 Edge Case:
   Empty tree: new node becomes root.`,
-        code: `def insert_bt(root, val):
-    new_node = TreeNode(val)
-    if not root: return new_node
-    queue = deque([root])
-    while queue:
-        node = queue.popleft()
-        if not node.left:
-            node.left = new_node; return root
-        else: queue.append(node.left)
-        if not node.right:
-            node.right = new_node; return root
-        else: queue.append(node.right)`,
+        code: `TreeNode insertBT(TreeNode root, int val) {
+    TreeNode newNode = new TreeNode(val);
+    if (root == null) return newNode;
+    Queue<TreeNode> queue = new LinkedList<>();
+    queue.offer(root);
+    while (!queue.isEmpty()) {
+        TreeNode node = queue.poll();
+        if (node.left == null)  { node.left  = newNode; return root; }
+        else queue.offer(node.left);
+        if (node.right == null) { node.right = newNode; return root; }
+        else queue.offer(node.right);
+    }
+    return root;
+}`,
       },
 
       {
@@ -1423,10 +1482,11 @@ Use any traversal (DFS or BFS) to search.
 Edge Case:
   Empty tree → return False immediately.
   Value exists multiple times → returns True at first match.`,
-        code: `def search_bt(root, target):
-    if root is None: return False
-    if root.val == target: return True
-    return search_bt(root.left, target) or search_bt(root.right, target)`,
+        code: `boolean searchBT(TreeNode root, int target) {
+    if (root == null) return false;
+    if (root.val == target) return true;
+    return searchBT(root.left, target) || searchBT(root.right, target);
+}`,
       },
 
       {
@@ -1436,9 +1496,10 @@ Recursive. O(n).
 
 Edge Case:
   Empty tree: height = 0 (or -1 in some definitions). Be consistent in your definition.`,
-        code: `def height(root):
-    if root is None: return 0
-    return 1 + max(height(root.left), height(root.right))`,
+        code: `int height(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(height(root.left), height(root.right));
+}`,
       },
 
       {
@@ -1477,15 +1538,13 @@ O(h): O(log n) balanced, O(n) worst.
 Edge Case:
   Inserting a duplicate: standard BST typically ignores or rejects duplicates.
   Some implementations allow duplicates in the right subtree — define your rule clearly.`,
-        code: `def bst_insert(root, val):
-    if root is None:
-        return TreeNode(val)
-    if val < root.val:
-        root.left = bst_insert(root.left, val)
-    elif val > root.val:
-        root.right = bst_insert(root.right, val)
-    # val == root.val: duplicate, ignore
-    return root`,
+        code: `TreeNode bstInsert(TreeNode root, int val) {
+    if (root == null) return new TreeNode(val);
+    if (val < root.val)      root.left  = bstInsert(root.left, val);
+    else if (val > root.val) root.right = bstInsert(root.right, val);
+    // val == root.val: duplicate, ignore
+    return root;
+}`,
       },
 
       {
@@ -1496,13 +1555,12 @@ O(h). No need to visit all nodes — prunes half the tree each step in a balance
 Edge Case:
   Empty tree → return False.
   Target equals root → return True immediately.`,
-        code: `def bst_search(root, target):
-    if root is None: return False
-    if root.val == target: return True
-    if target < root.val:
-        return bst_search(root.left, target)
-    else:
-        return bst_search(root.right, target)`,
+        code: `boolean bstSearch(TreeNode root, int target) {
+    if (root == null) return false;
+    if (root.val == target) return true;
+    if (target < root.val) return bstSearch(root.left, target);
+    return bstSearch(root.right, target);
+}`,
       },
 
       {
@@ -1521,22 +1579,21 @@ Edge Case:
     [3]   [7]    →       [3]   [7]
            /               
           [6]   ← inorder successor of 5 is 6`,
-        code: `def bst_delete(root, val):
-    if root is None: return None
-    if val < root.val:
-        root.left = bst_delete(root.left, val)
-    elif val > root.val:
-        root.right = bst_delete(root.right, val)
-    else:
-        if not root.left: return root.right   # case 1 & 2
-        if not root.right: return root.left   # case 2
-        # case 3: find inorder successor
-        successor = root.right
-        while successor.left:
-            successor = successor.left
-        root.val = successor.val              # copy successor value
-        root.right = bst_delete(root.right, successor.val)
-    return root`,
+        code: `TreeNode bstDelete(TreeNode root, int val) {
+    if (root == null) return null;
+    if (val < root.val)      root.left  = bstDelete(root.left, val);
+    else if (val > root.val) root.right = bstDelete(root.right, val);
+    else {
+        if (root.left == null)  return root.right;    // case 1 & 2
+        if (root.right == null) return root.left;     // case 2
+        // case 3: find inorder successor
+        TreeNode successor = root.right;
+        while (successor.left != null) successor = successor.left;
+        root.val = successor.val;
+        root.right = bstDelete(root.right, successor.val);
+    }
+    return root;
+}`,
       },
 
       {
@@ -1571,23 +1628,21 @@ Array:  [1, 3, 2, 7, 5, 4]
 index:   0  1  2  3  4  5
 
 Parent of index 3 (7) = (3-1)//2 = 1 → arr[1] = 3  ✓`,
-        code: `import heapq
-# Python heapq is a MIN HEAP
+        code: `// Java PriorityQueue is a MIN HEAP by default
+PriorityQueue<Integer> heap = new PriorityQueue<>();
+heap.offer(5);
+heap.offer(2);
+heap.offer(8);
+heap.offer(1);
 
-heap = []
-heapq.heappush(heap, 5)
-heapq.heappush(heap, 2)
-heapq.heappush(heap, 8)
-heapq.heappush(heap, 1)
+System.out.println(heap.peek());   // 1 — minimum
+System.out.println(heap.poll());   // 1 — remove minimum
 
-print(heap[0])              # 1 — minimum
-print(heapq.heappop(heap))  # 1 — remove minimum
-
-# Max heap: negate values
-max_heap = []
-heapq.heappush(max_heap, -5)
-heapq.heappush(max_heap, -2)
-print(-max_heap[0])          # 5 — max element`,
+// Max heap: reverse order
+PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+maxHeap.offer(5);
+maxHeap.offer(2);
+System.out.println(maxHeap.peek());    // 5 — max element`,
       },
 
       {
@@ -1613,38 +1668,41 @@ Root
         ├── t (is_end=True)  ← "cat"
         └── r (is_end=True)  ← "car"
             └── d (is_end=True) ← "card"`,
-        code: `class TrieNode:
-    def __init__(self):
-        self.children = {}
-        self.is_end = False
+        code: `class TrieNode {
+    Map<Character, TrieNode> children = new HashMap<>();
+    boolean isEnd = false;
+}
 
-class Trie:
-    def __init__(self):
-        self.root = TrieNode()
+class Trie {
+    TrieNode root = new TrieNode();
 
-    def insert(self, word):
-        node = self.root
-        for ch in word:
-            if ch not in node.children:
-                node.children[ch] = TrieNode()
-            node = node.children[ch]
-        node.is_end = True
+    void insert(String word) {
+        TrieNode node = root;
+        for (char ch : word.toCharArray()) {
+            node.children.putIfAbsent(ch, new TrieNode());
+            node = node.children.get(ch);
+        }
+        node.isEnd = true;
+    }
 
-    def search(self, word):
-        node = self.root
-        for ch in word:
-            if ch not in node.children:
-                return False
-            node = node.children[ch]
-        return node.is_end
+    boolean search(String word) {
+        TrieNode node = root;
+        for (char ch : word.toCharArray()) {
+            if (!node.children.containsKey(ch)) return false;
+            node = node.children.get(ch);
+        }
+        return node.isEnd;
+    }
 
-    def starts_with(self, prefix):
-        node = self.root
-        for ch in prefix:
-            if ch not in node.children:
-                return False
-            node = node.children[ch]
-        return True`,
+    boolean startsWith(String prefix) {
+        TrieNode node = root;
+        for (char ch : prefix.toCharArray()) {
+            if (!node.children.containsKey(ch)) return false;
+            node = node.children.get(ch);
+        }
+        return true;
+    }
+}`,
       },
     ],
 
@@ -1668,12 +1726,13 @@ class Trie:
             '2 < 6 and 8 > 6 → they are on different sides.',
             'Root 6 is the LCA.',
           ],
-          code: `def lca_bst(root, p, q):
-    if p.val < root.val and q.val < root.val:
-        return lca_bst(root.left, p, q)
-    if p.val > root.val and q.val > root.val:
-        return lca_bst(root.right, p, q)
-    return root`,
+          code: `TreeNode lcaBST(TreeNode root, TreeNode p, TreeNode q) {
+    if (p.val < root.val && q.val < root.val)
+        return lcaBST(root.left, p, q);
+    if (p.val > root.val && q.val > root.val)
+        return lcaBST(root.right, p, q);
+    return root;
+}`,
           answer: 'Node 6',
         },
       },
@@ -1686,16 +1745,19 @@ class Trie:
             'Difference = |3-1| = 2 > 1.',
             'Not balanced.',
           ],
-          code: `def is_balanced(root):
-    def check(node):
-        if not node: return 0
-        left = check(node.left)
-        if left == -1: return -1
-        right = check(node.right)
-        if right == -1: return -1
-        if abs(left - right) > 1: return -1
-        return 1 + max(left, right)
-    return check(root) != -1`,
+          code: `boolean isBalanced(TreeNode root) {
+    return check(root) != -1;
+}
+
+int check(TreeNode node) {
+    if (node == null) return 0;
+    int left = check(node.left);
+    if (left == -1) return -1;
+    int right = check(node.right);
+    if (right == -1) return -1;
+    if (Math.abs(left - right) > 1) return -1;
+    return 1 + Math.max(left, right);
+}`,
           answer: 'False',
         },
       },
@@ -1757,15 +1819,17 @@ Edge Case:
   1 [1][0][1][0]
   2 [1][1][0][1]
   3 [0][0][1][0]`,
-        code: `V = 4
-matrix = [[0]*V for _ in range(V)]
+        code: `int V = 4;
+int[][] matrix = new int[V][V];
 
-def add_edge(u, v):               # undirected
-    matrix[u][v] = 1
-    matrix[v][u] = 1
+void addEdge(int u, int v) {    // undirected
+    matrix[u][v] = 1;
+    matrix[v][u] = 1;
+}
 
-def has_edge(u, v):
-    return matrix[u][v] == 1      # O(1)`,
+boolean hasEdge(int u, int v) {
+    return matrix[u][v] == 1;    // O(1)
+}`,
       },
 
       {
@@ -1791,22 +1855,23 @@ adj[0]: [1, 2]
 adj[1]: [0, 2]
 adj[2]: [0, 1, 3]
 adj[3]: [2]`,
-        code: `from collections import defaultdict
+        code: `Map<Integer, List<Integer>> adj = new HashMap<>();
 
-adj = defaultdict(list)
+void addEdge(int u, int v) {    // undirected
+    adj.computeIfAbsent(u, k -> new ArrayList<>()).add(v);
+    adj.computeIfAbsent(v, k -> new ArrayList<>()).add(u);
+}
 
-def add_edge(u, v):              # undirected
-    adj[u].append(v)
-    adj[v].append(u)
+void addDirectedEdge(int u, int v) {
+    adj.computeIfAbsent(u, k -> new ArrayList<>()).add(v);
+}
 
-def add_directed_edge(u, v):     # directed
-    adj[u].append(v)
-
-# Weighted graph
-adj_w = defaultdict(list)
-def add_weighted_edge(u, v, w):
-    adj_w[u].append((v, w))
-    adj_w[v].append((u, w))`,
+// Weighted graph — store int[] {neighbor, weight}
+Map<Integer, List<int[]>> adjW = new HashMap<>();
+void addWeightedEdge(int u, int v, int w) {
+    adjW.computeIfAbsent(u, k -> new ArrayList<>()).add(new int[]{v, w});
+    adjW.computeIfAbsent(v, k -> new ArrayList<>()).add(new int[]{u, w});
+}`,
       },
 
       {
@@ -1837,16 +1902,16 @@ Space: O(E).
 
 Used specifically by Kruskal's MST algorithm (which sorts all edges by weight).
 Not useful for BFS/DFS (can't efficiently find neighbors of a specific node).`,
-        code: `# Edge list for weighted graph
-edges = [
-    (0, 1, 4),    # u=0, v=1, weight=4
-    (0, 2, 1),
-    (1, 3, 2),
-    (2, 3, 5),
-]
+        code: `// Edge list for weighted graph — store as int[][]{u, v, weight}
+int[][] edges = {
+    {0, 1, 4},    // u=0, v=1, weight=4
+    {0, 2, 1},
+    {1, 3, 2},
+    {2, 3, 5},
+};
 
-# Sort by weight (for Kruskal)
-edges.sort(key=lambda x: x[2])`,
+// Sort by weight (for Kruskal)
+Arrays.sort(edges, (a, b) -> a[2] - b[2]);`,
       },
     ],
 
@@ -1865,33 +1930,23 @@ edges.sort(key=lambda x: x[2])`,
         approach: 'Read edges, build adjacency list. Standard for most graph interview problems.',
         example: {
           q: 'Build a graph with 4 nodes and edges: (0,1), (0,2), (1,3), (2,3).',
-          code: `from collections import defaultdict
+          code: `Map<Integer, List<Integer>> buildGraph(int n, int[][] edgeList) {
+    Map<Integer, List<Integer>> adj = new HashMap<>();
+    for (int[] e : edgeList) {
+        adj.computeIfAbsent(e[0], k -> new ArrayList<>()).add(e[1]);
+        adj.computeIfAbsent(e[1], k -> new ArrayList<>()).add(e[0]);    // omit for directed
+    }
+    return adj;
+}
 
-def build_graph(n, edge_list):
-    adj = defaultdict(list)
-    for u, v in edge_list:
-        adj[u].append(v)
-        adj[v].append(u)    # omit for directed
-    return adj
-
-edges = [(0,1),(0,2),(1,3),(2,3)]
-graph = build_graph(4, edges)
-# graph[0] = [1, 2]
-# graph[1] = [0, 3]
-# graph[2] = [0, 3]
-# graph[3] = [1, 2]`,
+int[][] edges = {{0,1},{0,2},{1,3},{2,3}};
+Map<Integer, List<Integer>> graph = buildGraph(4, edges);
+// graph.get(0) = [1, 2]
+// graph.get(1) = [0, 3]`,
           answer: 'Adjacency list built in O(V + E)',
         },
       },
     ],
   },
-
-
-  // ============================================================
-  // DBMS TOPICS
-  // ============================================================
-
-  // ============================================================
-  // 1. DBMS vs RDBMS
-  // ============================================================
+  
 };

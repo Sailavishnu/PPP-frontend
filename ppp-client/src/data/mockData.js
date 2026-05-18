@@ -126,11 +126,17 @@ export const MOCK_APTITUDE_TOPICS = [
 
 // ── Companies ─────────────────────────────────────────────────────────
 export const MOCK_COMPANIES = [
-  { id: 'tcs', name: 'TCS', logo: 'T', color: '#1a73e8', role: 'Systems Engineer', ctc: '3.36 LPA', rounds: ['TCS NQT', 'TR', 'HR'], difficulty: 'Medium' },
-  { id: 'infosys', name: 'Infosys', logo: 'I', color: '#007cc2', role: 'Systems Engineer', ctc: '3.6 LPA', rounds: ['Aptitude', 'Pseudocode', 'TR', 'HR'], difficulty: 'Medium' },
-  { id: 'wipro', name: 'Wipro', logo: 'W', color: '#341d6c', role: 'Project Engineer', ctc: '3.5 LPA', rounds: ['NLET', 'TR', 'HR'], difficulty: 'Easy' },
-  { id: 'amazon', name: 'Amazon', logo: 'A', color: '#ff9900', role: 'SDE-1', ctc: '26 LPA', rounds: ['OA', 'Tech x2', 'Bar Raiser'], difficulty: 'Hard' },
-  { id: 'microsoft', name: 'Microsoft', logo: 'M', color: '#00a4ef', role: 'SWE', ctc: '40 LPA', rounds: ['OA', 'Tech x4'], difficulty: 'Hard' },
+  { id: 'tcs',        name: 'TCS',              logo: 'T',   color: '#1a73e8', role: 'Systems Engineer',          ctc: '3.36 LPA',      rounds: ['TCS NQT', 'TR', 'HR'],             difficulty: 'Medium' },
+  { id: 'infosys',    name: 'Infosys',          logo: 'I',   color: '#007CC3', role: 'Systems Engineer',          ctc: '3.6 LPA',       rounds: ['Aptitude', 'Pseudocode', 'TR', 'HR'], difficulty: 'Easy' },
+  { id: 'wipro',      name: 'Wipro',            logo: 'W',   color: '#341F6B', role: 'Project Engineer',          ctc: '3.5 LPA',       rounds: ['NLET', 'TR', 'HR'],                difficulty: 'Easy' },
+  { id: 'accenture',  name: 'Accenture',        logo: 'Ac',  color: '#A100FF', role: 'Associate Software Eng.',   ctc: '3.5–4.5 LPA',   rounds: ['Cognitive', 'Coding', 'TR', 'HR'],  difficulty: 'Easy' },
+  { id: 'capgemini',  name: 'Capgemini',        logo: 'Cap', color: '#0070AD', role: 'Analyst',                   ctc: '4 LPA',         rounds: ['Aptitude', 'Pseudocode', 'TR', 'HR'], difficulty: 'Easy' },
+  { id: 'cognizant',  name: 'Cognizant',        logo: 'CTS', color: '#0033A0', role: 'GenC / GenC Next',          ctc: '4–6.75 LPA',    rounds: ['CCAT', 'Coding', 'TR', 'HR'],      difficulty: 'Medium' },
+  { id: 'zoho',       name: 'Zoho',             logo: 'Z',   color: '#E42527', role: 'Software Developer',        ctc: '4.6–9 LPA',     rounds: ['Aptitude', 'Coding x2', 'TR', 'HR'], difficulty: 'Medium' },
+  { id: 'embedur',    name: 'embedUR Systems',  logo: 'eR',  color: '#0057A8', role: 'Software Engineer',         ctc: '6–8 LPA',       rounds: ['Aptitude', 'Coding', 'TR', 'HR'],  difficulty: 'Medium' },
+  { id: 'amazon',     name: 'Amazon',           logo: 'A',   color: '#FF9900', role: 'SDE-1',                     ctc: '28–45 LPA',     rounds: ['OA', 'Tech x2', 'Bar Raiser'],     difficulty: 'Hard' },
+  { id: 'microsoft',  name: 'Microsoft',        logo: 'M',   color: '#00A4EF', role: 'SDE-1',                     ctc: '27–45 LPA',     rounds: ['OA', 'Tech x4'],                   difficulty: 'Hard' },
+  { id: 'google',     name: 'Google',           logo: 'G',   color: '#4285F4', role: 'Software Engineer (L3)',    ctc: '30–50L+ LPA',   rounds: ['OA', 'Phone Screen', 'Onsite x4'], difficulty: 'Hard' },
 ];
 
 // ── Friends (with XP) ─────────────────────────────────────────────────
