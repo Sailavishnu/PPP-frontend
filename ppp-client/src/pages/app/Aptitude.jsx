@@ -224,7 +224,7 @@ function HomeView({ areas, filteredAreas, activeAreaId, setActiveAreaId, onLearn
                 <span className={`font-bold ${r.score >= 80 ? 'text-emerald-500' : r.score >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
                   {r.score}%
                 </span>
-                <span className="text-[#3d4468] dark:text-[#8890A8] text-xs">{r.topicLabels.slice(0, 2).join(', ')}{r.topicLabels.length > 2 ? '…' : ''}</span>
+                <span className="text-[#3d4468] dark:text-[#8890A8] text-xs">{((r.topicLabels ?? r.config?.topicLabels) ?? []).slice(0, 2).join(', ')}{(((r.topicLabels ?? r.config?.topicLabels) ?? []).length > 2) ? '…' : ''}</span>
               </div>
             ))}
           </div>
@@ -266,7 +266,7 @@ function AreaSection({ area, onLearn, onTest, results }) {
   const bestForArea = useMemo(() => {
     const areaTopicIds = area.topics.map(t => t.id);
     return results.reduce((acc, r) => {
-      r.topicIds.forEach(tid => {
+      (r.topicIds ?? r.config?.topicIds ?? []).forEach(tid => {
         if (areaTopicIds.includes(tid)) {
           if (!acc[tid] || r.score > acc[tid]) acc[tid] = r.score;
         }
