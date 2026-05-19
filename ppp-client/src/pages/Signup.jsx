@@ -19,7 +19,8 @@ function strengthLabel(pw) {
 export default function Signup() {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
-  const [form, setForm] = useState({ name: '', email: '', password: '', college: '', branch: '', gradYear: '', year: '3rd Year' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', college: '', branch: '', gradYear: '', year: '3rd Year' });
+  const [phoneError, setPhoneError] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [collegeQuery, setCollegeQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,24 +28,40 @@ export default function Signup() {
   const strength = strengthLabel(form.password);
   const filtered = COLLEGES.filter(c => c.toLowerCase().includes(collegeQuery.toLowerCase()) && collegeQuery);
 
+  // Phone is optional. If provided it must be a 10-digit Indian mobile.
+  function validatePhone(p) {
+    if (!p) return '';
+    const digits = p.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(digits)) return 'Enter a valid 10-digit Indian mobile';
+    return '';
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const pErr = validatePhone(form.phone);
+    if (pErr) { setPhoneError(pErr); return; }
     setLoading(true);
     setError('');
     try {
-      const res = await signup({
+      // Map UI "3rd Year" → server "3rd"
+      const yearMap = { '1st Year': '1st', '2nd Year': '2nd', '3rd Year': '3rd', 'Final Year': 'Final' };
+      const payload = {
         name: form.name,
         email: form.email,
         password: form.password,
         college: form.college,
         branch: form.branch,
-        currentYear: form.year,
-        targetGradYear: form.gradYear,
-      });
+        currentYear: yearMap[form.year] || '3rd',
+        targetGradYear: form.gradYear ? Number(form.gradYear) : undefined,
+      };
+      if (form.phone) payload.phone = form.phone.replace(/\D/g, '').slice(-10);
+
+      const res = await signup(payload);
       setAuth(res.data.user, res.data.token);
       navigate('/onboarding/1');
     } catch (err) {
-      setError(err.response?.data?.message || 'Signup failed. Please try again.');
+      const details = err.response?.data?.details;
+      setError(details?.map(d => d.message).join(' · ') || err.response?.data?.message || 'Signup failed.');
     } finally {
       setLoading(false);
     }
@@ -62,6 +79,15 @@ export default function Signup() {
             {error && <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">{error}</div>}
             <Input label="Full Name" placeholder="Your name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
             <Input label="Email Address" type="email" placeholder="you@example.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required />
+
+            <div>
+              <Input label="Mobile Number (optional)" type="tel" inputMode="numeric" placeholder="9876543210"
+                value={form.phone}
+                onChange={e => { setForm(f => ({ ...f, phone: e.target.value })); setPhoneError(''); }}
+                onBlur={e => setPhoneError(validatePhone(e.target.value))} />
+              {phoneError && <p className="text-xs text-red-500 mt-1">{phoneError}</p>}
+              <p className="text-[11px] text-[#8890A8] mt-1">Used for placement drive alerts. India only.</p>
+            </div>
 
             <div>
               <div className="relative">

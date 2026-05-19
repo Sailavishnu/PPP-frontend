@@ -8,3 +8,4 @@ export const markConversationRead = (convoId)           => api.post(`/chat/conve
 export const deleteMessage       = (convoId, msgId, scope = 'me') =>
   api.delete(`/chat/conversations/${convoId}/messages/${msgId}`, { params: { scope } });
 export const hideConversation    = (convoId)            => api.delete(`/chat/conversations/${convoId}`);
+export const clearAllChats       = ()                   => api.post('/chat/clear-all');

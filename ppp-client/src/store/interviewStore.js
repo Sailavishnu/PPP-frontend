@@ -38,6 +38,11 @@ export const useInterviewStore = create(
             set(state => ({
               results: state.results.map(r => r.id === result.id ? { ...r, id: dbId } : r),
             }));
+            const xpEarned = res.data.xpEarned || 0;
+            if (xpEarned) {
+              const me = useAuthStore.getState().user;
+              if (me) useAuthStore.getState().updateUser({ xp: (me.xp || 0) + xpEarned });
+            }
             return { ...result, id: dbId };
           } catch (err) {
             console.warn('interview: failed to save to DB, keeping local copy', err.message);

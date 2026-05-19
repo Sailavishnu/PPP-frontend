@@ -1,19 +1,67 @@
+import { useState } from 'react';
 import Card from '../../components/common/Card';
 import { useCardAnimate } from '../../hooks/useCardAnimate';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
-import RankBadge from '../../components/common/RankBadge';
 import { useAuthStore } from '../../store/authStore';
 import { MOCK_USER, getRank, getNextRank, xpProgress } from '../../data/mockData';
-import { Flame, BookOpen, Target, Star } from 'lucide-react';
+import { updateProfile } from '../../services/authService';
+import { Flame, BookOpen, Target, Star, Save, X } from 'lucide-react';
 
 export default function Profile() {
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const skills = user?.skillVector ?? { dsa: 0.55, aptitude: 0.60, coreCS: 0.45, oops: 0.50, communication: 0.65 };
   const xp = user?.xp ?? MOCK_USER.xp;
   const rank = getRank(xp);
   const next = getNextRank(xp);
   const pct = xpProgress(xp);
+
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving]   = useState(false);
+  const [err, setErr]         = useState('');
+  const [form, setForm] = useState({
+    name:    user?.name    || '',
+    bio:     user?.bio     || '',
+    college: user?.college || '',
+    branch:  user?.branch  || '',
+    phone:   user?.phone   || '',
+    company: user?.company || '',
+    jobRole: user?.jobRole || '',
+    gradYear: user?.gradYear || '',
+  });
+
+  const phoneOk = !form.phone || /^[6-9]\d{9}$/.test(form.phone.replace(/\D/g, '').slice(-10));
+
+  async function handleSave() {
+    if (!phoneOk) { setErr('Phone must be a 10-digit Indian mobile.'); return; }
+    setSaving(true); setErr('');
+    try {
+      const payload = { ...form };
+      if (form.phone) payload.phone = form.phone.replace(/\D/g, '').slice(-10);
+      if (form.gradYear) payload.gradYear = Number(form.gradYear);
+      else delete payload.gradYear;
+      const res = await updateProfile(payload);
+      updateUser(res.data.user);
+      setEditing(false);
+    } catch (e) {
+      const details = e.response?.data?.details;
+      setErr(details?.map(d => d.message).join(' · ') || e.response?.data?.message || 'Save failed.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function cancel() {
+    setForm({
+      name: user?.name || '', bio: user?.bio || '',
+      college: user?.college || '', branch: user?.branch || '',
+      phone: user?.phone || '',
+      company: user?.company || '', jobRole: user?.jobRole || '',
+      gradYear: user?.gradYear || '',
+    });
+    setErr('');
+    setEditing(false);
+  }
 
   const animRef = useCardAnimate();
   return (
@@ -28,21 +76,78 @@ export default function Profile() {
             </div>
             <div className="absolute -bottom-1 -right-1 text-2xl">{rank.icon}</div>
           </div>
-          <div className="flex-1">
-            <h2 className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{user?.name ?? 'Student'}</h2>
-            <div className="text-sm text-[#3d4468] dark:text-[#8890A8] mt-0.5">{user?.email}</div>
-            <div className="text-sm text-indigo-500 mt-0.5">{user?.college} · {user?.branch}</div>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF] truncate">{user?.name ?? 'Student'}</h2>
+            <div className="text-sm text-[#3d4468] dark:text-[#8890A8] mt-0.5 truncate">{user?.email}</div>
+            {user?.phone && <div className="text-sm text-[#3d4468] dark:text-[#8890A8] mt-0.5">+91 {user.phone}</div>}
+            <div className="text-sm text-indigo-500 mt-0.5 truncate">{[user?.college, user?.branch].filter(Boolean).join(' · ')}</div>
             <div className="flex gap-3 mt-3 flex-wrap">
-              <div className="flex items-center gap-1.5 text-amber-600 text-sm font-semibold"><Flame size={15}/>{user?.streak ?? 14} day streak</div>
-              <div className="flex items-center gap-1.5 text-emerald-600 text-sm font-semibold"><BookOpen size={15}/>42 solved</div>
-              <div className="flex items-center gap-1.5 text-indigo-600 text-sm font-semibold"><Target size={15}/>Stage {user?.currentStage ?? 2}</div>
+              <div className="flex items-center gap-1.5 text-amber-600 text-sm font-semibold"><Flame size={15}/>{user?.streak ?? 0} day streak</div>
+              <div className="flex items-center gap-1.5 text-indigo-600 text-sm font-semibold"><Target size={15}/>Stage {user?.currentStage ?? 1}</div>
             </div>
           </div>
-          <Button variant="secondary" size="sm">Edit Profile</Button>
+          {!editing && <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>Edit Profile</Button>}
         </div>
       </Card>
 
-      {/* XP / Rank card */}
+      {/* Bio + edit panel */}
+      <Card i={0} className="p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">About you</h2>
+          {!editing && !user?.bio && (
+            <button onClick={() => setEditing(true)} className="text-sm text-indigo-500 hover:text-indigo-600">+ Add bio</button>
+          )}
+        </div>
+
+        {editing ? (
+          <div className="space-y-3">
+            {err && <div className="px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs">{err}</div>}
+            <div>
+              <label className="block text-xs font-medium text-[#3d4468] dark:text-[#8890A8] mb-1">Bio (280 chars)</label>
+              <textarea
+                value={form.bio}
+                onChange={e => setForm(f => ({ ...f, bio: e.target.value }))}
+                maxLength={280} rows={3}
+                placeholder="A line about you — what you're preparing for, what you can help with."
+                className="w-full px-3 py-2 rounded-xl border border-[#E2E6F0] dark:border-[#272A38] bg-white dark:bg-[#0a0a14] text-sm text-[#07090f] dark:text-[#F0F2FF] outline-none focus:border-indigo-500"
+              />
+              <div className="text-[11px] text-[#8890A8] text-right mt-0.5">{form.bio.length}/280</div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Full name" value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} />
+              <Field label="Mobile (+91)" value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="9876543210" />
+              <Field label="College" value={form.college} onChange={v => setForm(f => ({ ...f, college: v }))} />
+              <Field label="Branch" value={form.branch} onChange={v => setForm(f => ({ ...f, branch: v }))} />
+            </div>
+
+            {user?.isSenior && (
+              <div className="pt-3 border-t border-[#E2E6F0] dark:border-[#272A38]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#8890A8] mb-2">Senior info</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Company" value={form.company} onChange={v => setForm(f => ({ ...f, company: v }))} />
+                  <Field label="Role" value={form.jobRole} onChange={v => setForm(f => ({ ...f, jobRole: v }))} />
+                  <Field label="Grad year" type="number" value={form.gradYear} onChange={v => setForm(f => ({ ...f, gradYear: v }))} />
+                </div>
+              </div>
+            )}
+
+            <div className="flex gap-2 pt-2">
+              <Button onClick={handleSave} disabled={saving} className="flex-1">
+                <Save size={14} className="inline mr-1" /> {saving ? 'Saving…' : 'Save changes'}
+              </Button>
+              <Button variant="secondary" onClick={cancel} disabled={saving}>
+                <X size={14} className="inline mr-1" /> Cancel
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-[#1e2340] dark:text-[#c8cce0] leading-relaxed">
+            {user?.bio || <span className="italic text-[#8890A8]">No bio yet. Click "Edit Profile" to add one — it shows up on your member card.</span>}
+          </p>
+        )}
+      </Card>
+
       <Card i={0} className="p-5 overflow-hidden relative">
         <div className="absolute inset-0 opacity-5" style={{ background: `radial-gradient(ellipse at 80% 50%, ${rank.color}, transparent 70%)` }}/>
         <div className="relative">
@@ -91,11 +196,22 @@ export default function Profile() {
       <Card i={0} className="p-6">
         <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Target Companies</h2>
         <div className="flex flex-wrap gap-2">
-          {(user?.targetCompanies ?? ['TCS', 'Infosys', 'Amazon']).map(c => (
+          {(user?.targetCompanies?.length ? user.targetCompanies : ['TCS', 'Infosys', 'Amazon']).map(c => (
             <Badge key={c} variant="accent">{c}</Badge>
           ))}
         </div>
       </Card>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, type = 'text', placeholder }) {
+  return (
+    <div>
+      <label className="block text-xs font-medium text-[#3d4468] dark:text-[#8890A8] mb-1">{label}</label>
+      <input type={type} value={value} placeholder={placeholder}
+        onChange={e => onChange(e.target.value)}
+        className="w-full px-3 py-2 rounded-xl border border-[#E2E6F0] dark:border-[#272A38] bg-white dark:bg-[#0a0a14] text-sm text-[#07090f] dark:text-[#F0F2FF] outline-none focus:border-indigo-500" />
     </div>
   );
 }

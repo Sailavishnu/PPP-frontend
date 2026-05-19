@@ -1,11 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  EXPERIENCE_POSTS,
-  TIPS_POSTS,
-  POST_REPLIES,
-} from '../data/mockData';
-import {
   fetchPosts,
   createPost,
   togglePostLike,
@@ -20,6 +15,7 @@ import {
   markConversationRead,
   deleteMessage as apiDeleteMessage,
   hideConversation as apiHideConversation,
+  clearAllChats as apiClearAllChats,
 } from '../services/chatService';
 import { useAuthStore } from './authStore';
 import { useUsersStore } from './usersStore';
@@ -87,9 +83,11 @@ export const useCommunityStore = create(
     (set, get) => ({
 
       // ── Posts ───────────────────────────────────────────────────────────────
-      experiencePosts: EXPERIENCE_POSTS,
-      tipsPosts:       TIPS_POSTS,
-      replies:         POST_REPLIES,
+      // Always sourced from server via syncPosts. Empty initial state so a fresh
+      // DB doesn't surface mock content.
+      experiencePosts: [],
+      tipsPosts:       [],
+      replies:         {},
       likedPosts:      [],
 
       syncPosts: async () => {
@@ -283,6 +281,17 @@ export const useCommunityStore = create(
         }
       },
 
+      clearAllChats: async () => {
+        const ids = get().conversations.map(c => c.id);
+        set({ conversations: [], activeChatId: null, messages: {} });
+        if (!useAuthStore.getState().token) return;
+        try { await apiClearAllChats(); }
+        catch (err) {
+          console.warn('community: clearAllChats failed', err.message);
+          await get().syncConversations();
+        }
+      },
+
       hideConversation: async (chatId) => {
         // Optimistic: drop from sidebar locally
         set(state => ({
@@ -326,9 +335,9 @@ export const useCommunityStore = create(
       totalUnread: () => get().conversations.reduce((sum, c) => sum + (c.unread || 0), 0),
 
       reset: () => set({
-        experiencePosts: EXPERIENCE_POSTS,
-        tipsPosts:       TIPS_POSTS,
-        replies:         POST_REPLIES,
+        experiencePosts: [],
+        tipsPosts:       [],
+        replies:         {},
         likedPosts:      [],
         conversations:   [],
         messages:        {},

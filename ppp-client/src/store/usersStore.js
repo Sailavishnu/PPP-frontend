@@ -4,6 +4,7 @@ import {
   fetchBlocked,
   blockUser as apiBlock,
   unblockUser as apiUnblock,
+  unblockMany as apiUnblockMany,
 } from '../services/usersService';
 import { useAuthStore } from './authStore';
 
@@ -81,6 +82,19 @@ export const useUsersStore = create((set, get) => ({
       await get().sync();
     } catch (err) {
       console.warn('users: block failed', err.message);
+      await get().sync();
+    }
+  },
+
+  unblockMany: async (userIds) => {
+    if (!userIds.length) return;
+    const set_ = new Set(userIds);
+    set(state => ({ blocked: state.blocked.filter(u => !set_.has(u.id)) }));
+    try {
+      await apiUnblockMany(userIds);
+      await get().sync();
+    } catch (err) {
+      console.warn('users: unblockMany failed', err.message);
       await get().sync();
     }
   },

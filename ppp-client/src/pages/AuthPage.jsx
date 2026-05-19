@@ -560,10 +560,12 @@ const SIDEBAR_PTS = [
 
 function SignupForm({ onSwitchToLogin }) {
   const [form, setForm] = useState({
-    name:'', email:'', password:'', confirm:'',
-    college:'', branch:'', gradYear:'2027', currentYear:'3rd',
+    firstName:'', lastName:'', email:'', phone:'',
+    password:'', confirm:'',
+    college:'', branch:'', currentYear:'3rd',
     terms:false,
   });
+  const [phoneError, setPhoneError] = useState('');
   const [showPw,  setShowPw]  = useState(false);
   const [showCfm, setShowCfm] = useState(false);
   const [cQ, setCQ]           = useState('');
@@ -577,8 +579,10 @@ function SignupForm({ onSwitchToLogin }) {
   const filtered = COLLEGES.filter(c=>c.toLowerCase().includes(cQ.toLowerCase())&&cQ.length>0);
   const pwMatch    = form.confirm && form.password===form.confirm;
   const pwMismatch = form.confirm && form.password!==form.confirm;
-  const canSubmit  = form.name&&form.email&&form.password.length>=8
-    &&pwMatch&&form.college&&form.branch&&form.terms&&!loading;
+  // Phone is sanitized to digits-only on input; just check the 10-digit Indian rule.
+  const phoneValid = !form.phone || /^[6-9]\d{9}$/.test(form.phone);
+  const canSubmit  = form.firstName&&form.email&&form.password.length>=8
+    &&pwMatch&&phoneValid&&form.college&&form.branch&&form.terms&&!loading;
 
   useEffect(()=>{
     const h=e=>{ if(dropRef.current&&!dropRef.current.contains(e.target)) setDrop(false); };
@@ -592,15 +596,17 @@ function SignupForm({ onSwitchToLogin }) {
     setError('');
     setLoading(true);
     try {
-      const res = await apiSignup({
-        name:        form.name,
+      const fullName = [form.firstName.trim(), form.lastName.trim()].filter(Boolean).join(' ');
+      const payload = {
+        name:        fullName,
         email:       form.email,
         password:    form.password,
         college:     form.college,
         branch:      form.branch,
-        targetGradYear: form.gradYear,
         currentYear: form.currentYear,
-      });
+      };
+      if (form.phone) payload.phone = form.phone;
+      const res = await apiSignup(payload);
       setAuth(res.data.user, res.data.token);
       navigate('/onboarding/1');
     } catch (err) {
@@ -666,10 +672,41 @@ function SignupForm({ onSwitchToLogin }) {
 
           <SecHead>Personal Information</SecHead>
 
-          {/* Name + Email */}
+          {/* First + Last name */}
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
-            <div><FL>Full Name</FL><GF sm type="text" placeholder="Vishnu Kumar" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} required autoFocus/></div>
+            <div><FL>First Name</FL><GF sm type="text" placeholder="Vishnu" value={form.firstName} onChange={e=>setForm(f=>({...f,firstName:e.target.value}))} required autoFocus/></div>
+            <div><FL>Last Name <span style={{opacity:0.6, fontWeight:400}}>(optional)</span></FL><GF sm type="text" placeholder="Kumar" value={form.lastName} onChange={e=>setForm(f=>({...f,lastName:e.target.value}))}/></div>
+          </div>
+
+          {/* Email + Phone */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
             <div><FL>Email Address</FL><GF sm type="email" placeholder="you@college.edu" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} required/></div>
+            <div>
+              <FL>Mobile <span style={{opacity:0.6, fontWeight:400}}>(optional)</span></FL>
+              <GF sm type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10}
+                placeholder="9876543210"
+                value={form.phone}
+                onKeyDown={e=>{
+                  // Allow control keys; block anything that isn't a digit.
+                  if (e.key.length === 1 && !/\d/.test(e.key)) e.preventDefault();
+                }}
+                onChange={e=>{
+                  const digits = e.target.value.replace(/\D/g,'').slice(0,10);
+                  setForm(f=>({...f,phone:digits}));
+                  // Live-clear stale error as soon as it becomes valid (or empty).
+                  if (!digits || /^[6-9]\d{9}$/.test(digits)) setPhoneError('');
+                }}
+                onBlur={()=>setPhoneError(form.phone && !/^[6-9]\d{9}$/.test(form.phone) ? 'Enter a valid 10-digit Indian mobile' : '')}
+                onPaste={e=>{
+                  // Sanitize pasted formatted numbers like "+91 98765-43210".
+                  e.preventDefault();
+                  const digits = (e.clipboardData.getData('text') || '').replace(/\D/g,'').slice(-10);
+                  setForm(f=>({...f,phone:digits}));
+                  if (!digits || /^[6-9]\d{9}$/.test(digits)) setPhoneError('');
+                }}
+                style={{ borderColor: phoneError ? DANGER : GBDR }}/>
+              {phoneError && <p style={{ fontSize:11, color:DANGER, margin:'3px 0 0', fontFamily:JK, fontWeight:600 }}>{phoneError}</p>}
+            </div>
           </div>
 
           {/* Password + Confirm */}
@@ -726,8 +763,8 @@ function SignupForm({ onSwitchToLogin }) {
             )}
           </div>
 
-          {/* Branch + Grad Year side by side */}
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
+          {/* Branch + Current Year side by side */}
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:12 }}>
             <div>
               <FL>Branch</FL>
               <GS sm value={form.branch} onChange={e=>setForm(f=>({...f,branch:e.target.value}))} required>
@@ -736,34 +773,13 @@ function SignupForm({ onSwitchToLogin }) {
               </GS>
             </div>
             <div>
-              <FL>Graduation Year</FL>
-              <GS sm value={form.gradYear} onChange={e=>setForm(f=>({...f,gradYear:e.target.value}))}>
-                {GRAD_YEARS.map(y=><option key={y} value={y} style={{background:'#fff',color:T}}>{y}</option>)}
+              <FL>Current Year</FL>
+              <GS sm value={form.currentYear} onChange={e=>setForm(f=>({...f,currentYear:e.target.value}))} required>
+                <option value="1st"   style={{background:'#fff',color:T}}>1st year</option>
+                <option value="2nd"   style={{background:'#fff',color:T}}>2nd year</option>
+                <option value="3rd"   style={{background:'#fff',color:T}}>3rd year</option>
+                <option value="Final" style={{background:'#fff',color:T}}>4th year (Final)</option>
               </GS>
-            </div>
-          </div>
-
-          {/* Current Year — 4 buttons in one row */}
-          <div style={{ marginBottom:12 }}>
-            <FL>Current Year</FL>
-            <div style={{ display:'flex', gap:8 }}>
-              {YEAR_BTNS.map(y=>{
-                const active = form.currentYear===y;
-                return (
-                  <button key={y} type="button" onClick={()=>setForm(f=>({...f,currentYear:y}))}
-                    style={{
-                      flex:1, padding:'10px 6px', borderRadius:9, cursor:'pointer',
-                      fontSize:12.5, fontWeight:700, fontFamily:JK,
-                      background: active ? GRAD : 'rgba(255,255,255,0.30)',
-                      border: active ? '1px solid transparent' : '1px solid rgba(99,102,241,0.25)',
-                      color: active ? '#fff' : T2,
-                      transition:'all 0.15s',
-                      boxShadow: active ? '0 2px 8px rgba(99,102,241,0.35)' : 'none',
-                    }}>
-                    {y}
-                  </button>
-                );
-              })}
             </div>
           </div>
 
