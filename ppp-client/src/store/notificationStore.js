@@ -3,6 +3,7 @@ import {
   fetchNotifications,
   markNotifRead,
   markAllNotifsRead,
+  markNotifsByTarget,
 } from '../services/notificationsService';
 import { useAuthStore } from './authStore';
 
@@ -52,6 +53,21 @@ export const useNotificationStore = create((set, get) => ({
       unread: Math.max(0, state.unread - (state.items.find(n => n.id === id && !n.read) ? 1 : 0)),
     }));
     try { await markNotifRead(id); } catch (err) { console.warn('notif markRead failed', err.message); }
+  },
+
+  // Mark every unread notification whose targetUrl matches as read.
+  // Used when the user opens the chat the notification points to.
+  markByTarget: async (targetUrl) => {
+    set(state => {
+      const matched = state.items.filter(n => n.targetUrl === targetUrl && !n.read);
+      if (!matched.length) return state;
+      return {
+        items:  state.items.map(n => n.targetUrl === targetUrl ? { ...n, read: true } : n),
+        unread: Math.max(0, state.unread - matched.length),
+      };
+    });
+    try { await markNotifsByTarget(targetUrl); }
+    catch (err) { console.warn('notif markByTarget failed', err.message); }
   },
 
   markAllRead: async () => {

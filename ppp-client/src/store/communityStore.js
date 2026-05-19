@@ -4,8 +4,6 @@ import {
   EXPERIENCE_POSTS,
   TIPS_POSTS,
   POST_REPLIES,
-  INITIAL_CONVERSATIONS,
-  INITIAL_MESSAGES,
 } from '../data/mockData';
 import {
   fetchPosts,
@@ -20,14 +18,14 @@ import {
   fetchMessages,
   sendMessage as apiSendMessage,
   markConversationRead,
+  deleteMessage as apiDeleteMessage,
+  hideConversation as apiHideConversation,
 } from '../services/chatService';
 import { useAuthStore } from './authStore';
+import { useUsersStore } from './usersStore';
 
-// Mongo ObjectIds are 24-char hex. Mock ids (e1, g_amazon, etc.) aren't —
-// skip API calls for them so we don't 404 on local-only data.
 const isDbId = (id) => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
 
-// Normalize a server post → the shape the UI components already expect.
 const normalizePost = (p) => ({
   id:            p._id ?? p.id,
   authorId:      p.authorId,
@@ -52,21 +50,37 @@ const normalizeReply = (r) => ({
 
 const normalizeMessage = (m) => ({
   id:        m._id ?? m.id,
-  authorId:  m.authorId,
+  authorId:  typeof m.authorId === 'object' ? (m.authorId?._id ?? m.authorId?.id) : m.authorId,
   body:      m.body,
   createdAt: m.createdAt,
+  deleted:   !!m.deleted || !!m.deletedForEveryone,
 });
 
-const normalizeConvo = (c) => ({
-  id:      c._id ?? c.id,
-  type:    c.type,
-  name:    c.name,
-  company: c.company,
-  peerId:  c.type === 'dm'
-    ? (c.peerId ?? null)  // server doesn't fill this — Messages.jsx derives via participants if needed
-    : undefined,
-  unread:  c.unread ?? 0,
-});
+// Server populates `participants` with full user objects. We extract ids for the
+// store and ingest the user records into usersStore so name/avatar always resolves.
+function normalizeConvo(c, myId) {
+  const populated = (c.participants || []).filter(p => p && typeof p === 'object' && (p._id || p.id));
+  if (populated.length) useUsersStore.getState().ingest(populated);
+
+  const participantIds = (c.participants || []).map(p =>
+    typeof p === 'object' ? (p._id?.toString?.() ?? p._id ?? p.id) : p
+  );
+
+  let peerId = c.peerId;
+  if (!peerId && c.type === 'dm' && myId) {
+    peerId = participantIds.find(id => String(id) !== String(myId)) || null;
+  }
+
+  return {
+    id:           c._id?.toString?.() ?? c._id ?? c.id,
+    type:         c.type,
+    name:         c.name,
+    company:      c.company,
+    participants: participantIds,
+    peerId,
+    unread:       c.unread ?? 0,
+  };
+}
 
 export const useCommunityStore = create(
   persist(
@@ -78,7 +92,6 @@ export const useCommunityStore = create(
       replies:         POST_REPLIES,
       likedPosts:      [],
 
-      // Pull posts from server. Falls back silently on error (keeps local cache).
       syncPosts: async () => {
         if (!useAuthStore.getState().token) return;
         try {
@@ -88,28 +101,20 @@ export const useCommunityStore = create(
           ]);
           const expPosts = exp.data.posts.map(normalizePost);
           const tipPosts = tip.data.posts.map(normalizePost);
-
           const liked = [
             ...exp.data.posts.filter(p => p.likedByMe).map(p => p._id),
             ...tip.data.posts.filter(p => p.likedByMe).map(p => p._id),
           ];
-
-          set({
-            experiencePosts: expPosts,
-            tipsPosts:       tipPosts,
-            likedPosts:      liked,
-          });
+          set({ experiencePosts: expPosts, tipsPosts: tipPosts, likedPosts: liked });
         } catch (err) {
           console.warn('community: failed to sync posts', err.message);
         }
       },
 
       togglePostLike: async (postId, kind) => {
-        // Optimistic update
         const wasLiked = get().likedPosts.includes(postId);
         const delta = wasLiked ? -1 : 1;
         const updater = list => list.map(p => p.id === postId ? { ...p, likes: p.likes + delta } : p);
-
         set(state => ({
           likedPosts: wasLiked
             ? state.likedPosts.filter(id => id !== postId)
@@ -122,10 +127,8 @@ export const useCommunityStore = create(
         try {
           await togglePostLike(postId);
         } catch (err) {
-          // Roll back on failure
           console.warn('community: like toggle failed, rolling back', err.message);
-          const rollbackDelta = -delta;
-          const rollback = list => list.map(p => p.id === postId ? { ...p, likes: p.likes + rollbackDelta } : p);
+          const rollback = list => list.map(p => p.id === postId ? { ...p, likes: p.likes - delta } : p);
           set(state => ({
             likedPosts: wasLiked
               ? [...state.likedPosts, postId]
@@ -148,14 +151,8 @@ export const useCommunityStore = create(
       },
 
       addReply: async (postId, body, kind) => {
-        // Optimistic placeholder
-        const tempId  = 'r_' + Date.now();
-        const tempReply = {
-          id: tempId,
-          authorId: 'me',
-          body,
-          createdAt: new Date().toISOString(),
-        };
+        const tempId = 'r_' + Date.now();
+        const tempReply = { id: tempId, authorId: 'me', body, createdAt: new Date().toISOString() };
         const bump = list => list.map(p => p.id === postId ? { ...p, repliesCount: p.repliesCount + 1 } : p);
         set(state => ({
           replies: { ...state.replies, [postId]: [...(state.replies[postId] || []), tempReply] },
@@ -181,12 +178,8 @@ export const useCommunityStore = create(
       addPost: async (kind, payload) => {
         const tempId = (kind === 'experience' ? 'e_' : 't_') + Date.now();
         const tempPost = {
-          id: tempId,
-          authorId: 'me',
-          kind,
-          likes: 0,
-          repliesCount: 0,
-          createdAt: new Date().toISOString(),
+          id: tempId, authorId: 'me', kind,
+          likes: 0, repliesCount: 0, createdAt: new Date().toISOString(),
           ...payload,
         };
         set(state => kind === 'experience'
@@ -207,16 +200,19 @@ export const useCommunityStore = create(
         }
       },
 
-      // ── Chat ────────────────────────────────────────────────────────────────
-      conversations: INITIAL_CONVERSATIONS,
-      messages:      INITIAL_MESSAGES,
+      // ── Chat ───────────────────────────────────────────────────────────────
+      // Note: starts empty. We only display server-backed conversations now;
+      // legacy mock seeds were the source of "Unknown" rows.
+      conversations: [],
+      messages:      {},
       activeChatId:  null,
 
       syncConversations: async () => {
         if (!useAuthStore.getState().token) return;
         try {
           const res = await fetchConversations();
-          set({ conversations: res.data.conversations.map(normalizeConvo) });
+          const myId = useAuthStore.getState().user?.id;
+          set({ conversations: res.data.conversations.map(c => normalizeConvo(c, myId)) });
         } catch (err) {
           console.warn('community: failed to sync conversations', err.message);
         }
@@ -241,22 +237,15 @@ export const useCommunityStore = create(
           ),
         }));
         if (id && useAuthStore.getState().token && isDbId(id)) {
-          try {
-            await markConversationRead(id);
-          } catch (err) {
-            console.warn('community: markRead failed', err.message);
-          }
+          try { await markConversationRead(id); }
+          catch (err) { console.warn('community: markRead failed', err.message); }
         }
       },
 
       sendMessage: async (chatId, body) => {
         const tempId = 'm_' + Date.now();
-        const tempMsg = {
-          id: tempId,
-          authorId: 'me',
-          body,
-          createdAt: new Date().toISOString(),
-        };
+        const myId = useAuthStore.getState().user?.id;
+        const tempMsg = { id: tempId, authorId: myId || 'me', body, createdAt: new Date().toISOString() };
         set(state => ({
           messages: { ...state.messages, [chatId]: [...(state.messages[chatId] || []), tempMsg] },
         }));
@@ -276,32 +265,62 @@ export const useCommunityStore = create(
         }
       },
 
+      deleteMessage: async (chatId, msgId, scope = 'me') => {
+        // Optimistic: remove (for 'me') or mark deleted (for 'everyone')
+        set(state => {
+          const list = state.messages[chatId] || [];
+          const next = scope === 'me'
+            ? list.filter(m => m.id !== msgId)
+            : list.map(m => m.id === msgId ? { ...m, deleted: true, body: '' } : m);
+          return { messages: { ...state.messages, [chatId]: next } };
+        });
+        if (!useAuthStore.getState().token || !isDbId(chatId) || !isDbId(msgId)) return;
+        try {
+          await apiDeleteMessage(chatId, msgId, scope);
+        } catch (err) {
+          console.warn('community: deleteMessage failed', err.message);
+          await get().loadMessages(chatId); // resync on failure
+        }
+      },
+
+      hideConversation: async (chatId) => {
+        // Optimistic: drop from sidebar locally
+        set(state => ({
+          conversations: state.conversations.filter(c => c.id !== chatId),
+          activeChatId:  state.activeChatId === chatId ? null : state.activeChatId,
+          messages:      { ...state.messages, [chatId]: undefined },
+        }));
+        if (!useAuthStore.getState().token || !isDbId(chatId)) return;
+        try {
+          await apiHideConversation(chatId);
+        } catch (err) {
+          console.warn('community: hideConversation failed', err.message);
+          await get().syncConversations();
+        }
+      },
+
       startDM: async (peerId) => {
-        const existing = get().conversations.find(c => c.type === 'dm' && c.peerId === peerId);
+        const myId = useAuthStore.getState().user?.id;
+        const existing = get().conversations.find(c =>
+          c.type === 'dm' && (c.peerId === peerId || (c.participants || []).includes(peerId))
+        );
         if (existing) return existing.id;
 
-        if (useAuthStore.getState().token) {
+        if (useAuthStore.getState().token && isDbId(peerId)) {
           try {
             const res = await apiStartDM(peerId);
-            const convo = normalizeConvo({ ...res.data.conversation, peerId });
+            const convo = normalizeConvo(res.data.conversation, myId);
             set(state => ({
-              conversations: [convo, ...state.conversations],
-              messages:      { ...state.messages, [convo.id]: [] },
+              conversations: [convo, ...state.conversations.filter(c => c.id !== convo.id)],
+              messages:      { ...state.messages, [convo.id]: state.messages[convo.id] || [] },
             }));
             return convo.id;
           } catch (err) {
-            console.warn('community: startDM failed, using local-only convo', err.message);
+            console.warn('community: startDM failed', err.message);
+            return null;
           }
         }
-
-        // Fallback: local-only DM
-        const id = 'd_' + peerId;
-        const newConv = { id, type: 'dm', peerId, unread: 0 };
-        set(state => ({
-          conversations: [newConv, ...state.conversations],
-          messages:      { ...state.messages, [id]: [] },
-        }));
-        return id;
+        return null;
       },
 
       totalUnread: () => get().conversations.reduce((sum, c) => sum + (c.unread || 0), 0),
@@ -311,11 +330,21 @@ export const useCommunityStore = create(
         tipsPosts:       TIPS_POSTS,
         replies:         POST_REPLIES,
         likedPosts:      [],
-        conversations:   INITIAL_CONVERSATIONS,
-        messages:        INITIAL_MESSAGES,
+        conversations:   [],
+        messages:        {},
         activeChatId:    null,
       }),
     }),
-    { name: 'ppp-community' }
+    {
+      name: 'ppp-community',
+      // Don't persist chat — always re-fetch from server. This kills "Unknown" rows
+      // left over from old localStorage shape.
+      partialize: (s) => ({
+        experiencePosts: s.experiencePosts,
+        tipsPosts:       s.tipsPosts,
+        replies:         s.replies,
+        likedPosts:      s.likedPosts,
+      }),
+    }
   )
 );

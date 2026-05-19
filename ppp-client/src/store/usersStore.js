@@ -7,8 +7,9 @@ import {
 } from '../services/usersService';
 import { useAuthStore } from './authStore';
 
+// Accepts either a server user object (with _id) or a card shape.
 const normalize = (u) => ({
-  id:         u.id ?? u._id,
+  id:         u.id ?? u._id?.toString?.() ?? u._id,
   name:       u.name,
   college:    u.college,
   branch:     u.branch,
@@ -25,6 +26,10 @@ export const useUsersStore = create((set, get) => ({
   seniors: [],
   peers:   [],
   blocked: [],
+  // byId is the single source of truth for any user we've seen — fed by sync()
+  // and also by ingest() when a conversation/message participant comes back from
+  // the server. This is what fixes "Unknown" peers.
+  byId:    {},
   loaded:  false,
 
   sync: async () => {
@@ -35,19 +40,38 @@ export const useUsersStore = create((set, get) => ({
         fetchUsers('peer'),
         fetchBlocked(),
       ]);
-      set({
-        seniors: sen.data.users.map(normalize),
-        peers:   peer.data.users.map(normalize),
-        blocked: blk.data.blocked.map(normalize),
-        loaded:  true,
-      });
+      const seniors = sen.data.users.map(normalize);
+      const peers   = peer.data.users.map(normalize);
+      const blocked = blk.data.blocked.map(normalize);
+
+      // Build byId index from everyone we know about, plus the current user.
+      const byId = { ...get().byId };
+      [...seniors, ...peers, ...blocked].forEach(u => { byId[u.id] = u; });
+      const me = useAuthStore.getState().user;
+      if (me?.id) byId[me.id] = normalize(me);
+
+      set({ seniors, peers, blocked, byId, loaded: true });
     } catch (err) {
       console.warn('users: sync failed', err.message);
     }
   },
 
+  // Drop a populated user (or list) into the cache. Safe to call repeatedly.
+  ingest: (users) => {
+    const list = Array.isArray(users) ? users : [users];
+    if (!list.length) return;
+    set(state => {
+      const byId = { ...state.byId };
+      list.forEach(u => {
+        if (!u) return;
+        const n = normalize(u);
+        if (n.id) byId[n.id] = n;
+      });
+      return { byId };
+    });
+  },
+
   block: async (userId) => {
-    // optimistic remove from lists
     set(state => ({
       seniors: state.seniors.filter(u => u.id !== userId),
       peers:   state.peers.filter(u => u.id !== userId),
@@ -72,13 +96,8 @@ export const useUsersStore = create((set, get) => ({
     }
   },
 
-  // Lookup helper for the chat / community avatars
   getById: (id) => {
-    const lists = [get().seniors, get().peers, get().blocked];
-    for (const l of lists) {
-      const m = l.find(u => u.id === id);
-      if (m) return m;
-    }
-    return null;
+    if (!id) return null;
+    return get().byId[id] || null;
   },
 }));
