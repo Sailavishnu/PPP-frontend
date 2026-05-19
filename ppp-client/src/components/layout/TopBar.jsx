@@ -1,27 +1,48 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, NavLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Menu, Bell, Sun, Moon, Settings, LogOut, User, Search } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
-import { MOCK_NOTIFICATIONS, MOCK_USER, getRank } from '../../data/mockData';
+import { useNotificationStore } from '../../store/notificationStore';
+import { MOCK_USER, getRank } from '../../data/mockData';
+
+function timeAgo(iso) {
+  const d = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (d < 60)        return 'now';
+  if (d < 3600)      return `${Math.floor(d / 60)}m`;
+  if (d < 86400)     return `${Math.floor(d / 3600)}h`;
+  return `${Math.floor(d / 86400)}d`;
+}
 
 export default function TopBar() {
   const { openSidebar, theme, toggleTheme } = useUIStore();
   const { user, logout } = useAuthStore();
+  const items       = useNotificationStore(s => s.items);
+  const unread      = useNotificationStore(s => s.unread);
+  const markRead    = useNotificationStore(s => s.markRead);
+  const markAllRead = useNotificationStore(s => s.markAllRead);
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notifOpen,   setNotifOpen]   = useState(false);
   const profileRef = useRef(null);
-  const unread = MOCK_NOTIFICATIONS.filter(n => !n.read).length;
+  const notifRef   = useRef(null);
   const xp = user?.xp ?? MOCK_USER.xp;
   const rank = getRank(xp);
 
   useEffect(() => {
     function handler(e) {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
+      if (notifRef.current   && !notifRef.current.contains(e.target))   setNotifOpen(false);
     }
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  function handleNotifClick(n) {
+    markRead(n.id);
+    setNotifOpen(false);
+    if (n.targetUrl) navigate(n.targetUrl);
+  }
 
   const handleLogout = () => {
     logout();
@@ -65,14 +86,49 @@ export default function TopBar() {
       </div>
 
       {/* Notifications */}
-      <NavLink to="/app/notifications" className="relative p-2 rounded-xl hover:bg-white/40 dark:hover:bg-white/12 text-[#1e2340] dark:text-[#9096B0] transition-colors">
-        <Bell size={18} />
-        {unread > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-            {unread}
-          </span>
+      <div className="relative" ref={notifRef}>
+        <button
+          onClick={() => setNotifOpen(o => !o)}
+          className="relative p-2 rounded-xl hover:bg-white/40 dark:hover:bg-white/12 text-[#1e2340] dark:text-[#9096B0] transition-colors"
+        >
+          <Bell size={18} />
+          {unread > 0 && (
+            <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
+        </button>
+
+        {notifOpen && (
+          <div className="absolute right-0 top-12 w-80 max-h-96 overflow-y-auto glass rounded-2xl shadow-xl z-50">
+            <div className="px-4 py-2.5 flex items-center justify-between border-b border-[#E2E6F0] dark:border-[#272A38]">
+              <span className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">Notifications</span>
+              {unread > 0 && (
+                <button onClick={markAllRead} className="text-xs text-indigo-500 hover:underline">Mark all read</button>
+              )}
+            </div>
+            {items.length === 0 ? (
+              <div className="px-4 py-8 text-center text-sm text-[#8890A8]">You're all caught up.</div>
+            ) : (
+              <div className="divide-y divide-[#E2E6F0] dark:divide-[#272A38]">
+                {items.map(n => (
+                  <button key={n.id} onClick={() => handleNotifClick(n)}
+                    className={`w-full text-left px-4 py-3 hover:bg-white/40 dark:hover:bg-white/08 transition-colors ${!n.read ? 'bg-indigo-500/05' : ''}`}>
+                    <div className="flex items-start gap-2">
+                      {!n.read && <span className="mt-1.5 w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0" />}
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF] truncate">{n.title}</div>
+                        {n.body && <div className="text-xs text-[#3d4468] dark:text-[#8890A8] line-clamp-2 mt-0.5">{n.body}</div>}
+                        <div className="text-[10px] text-[#8890A8] mt-1">{timeAgo(n.createdAt)}</div>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
-      </NavLink>
+      </div>
 
       {/* Profile */}
       <div className="relative" ref={profileRef}>

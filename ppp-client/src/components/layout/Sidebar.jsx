@@ -1,9 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
+import { useCommunityStore } from '../../store/communityStore';
 import {
   LayoutDashboard, Map, BookOpen, Calculator, FileText,
-  Mic, Bot, Building2, Users, Library, X
+  Mic, Bot, Building2, Users, Library, MessageSquare, X
 } from 'lucide-react';
 
 const NAV = [
@@ -15,7 +16,8 @@ const NAV = [
   { to: '/app/interview',    icon: Mic,             label: 'Interview Prep' },
   { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview' },
   { to: '/app/companies',    icon: Building2,       label: 'Companies' },
-  { to: '/app/friends',      icon: Users,           label: 'Friend Circle' },
+  { to: '/app/community',    icon: Users,           label: 'Community' },
+  { to: '/app/messages',     icon: MessageSquare,   label: 'Messages', unreadBadge: true },
   { to: '/app/resources',    icon: Library,         label: 'Resources' },
 ];
 
@@ -69,32 +71,49 @@ export default function Sidebar() {
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-3 px-3">
-          {NAV.map(({ to, icon: Icon, label, badge }) => (
-            <NavLink
+          {NAV.map(({ to, icon: Icon, label, badge, unreadBadge }) => (
+            <SidebarLink
               key={to}
               to={to}
-              onClick={closeSidebar}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 text-sm font-medium transition-all duration-150 ${
-                  isActive
-                    ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
-                    : 'text-[#1e2340] dark:text-[#9096B0] hover:bg-white/30 dark:hover:bg-white/08 hover:text-[#0F1117] dark:hover:text-white'
-                }`
-              }
-            >
-              <Icon size={17} />
-              <span className="flex-1">{label}</span>
-              {badge && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold
-                                 bg-indigo-100 dark:bg-indigo-900/40
-                                 text-indigo-500 dark:text-indigo-400">
-                  {badge}
-                </span>
-              )}
-            </NavLink>
+              icon={Icon}
+              label={label}
+              badge={badge}
+              unreadBadge={unreadBadge}
+              onNavigate={closeSidebar}
+            />
           ))}
         </nav>
       </aside>
     </>
+  );
+}
+
+function SidebarLink({ to, icon: Icon, label, badge, unreadBadge, onNavigate }) {
+  const unread = useCommunityStore(s => unreadBadge ? s.conversations.reduce((sum, c) => sum + (c.unread || 0), 0) : 0);
+  const displayBadge = unreadBadge && unread > 0 ? unread : badge;
+  return (
+    <NavLink
+      to={to}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 text-sm font-medium transition-all duration-150 ${
+          isActive
+            ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
+            : 'text-[#1e2340] dark:text-[#9096B0] hover:bg-white/30 dark:hover:bg-white/08 hover:text-[#0F1117] dark:hover:text-white'
+        }`
+      }
+    >
+      <Icon size={17} />
+      <span className="flex-1">{label}</span>
+      {displayBadge && (
+        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+          unreadBadge && unread > 0
+            ? 'bg-indigo-500 text-white'
+            : 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-500 dark:text-indigo-400'
+        }`}>
+          {displayBadge}
+        </span>
+      )}
+    </NavLink>
   );
 }

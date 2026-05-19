@@ -17,7 +17,8 @@ import Resume from './pages/app/Resume';
 import InterviewPrep from './pages/app/InterviewPrep';
 import AIInterview   from './pages/app/AIInterview';
 import Companies from './pages/app/Companies';
-import FriendCircle from './pages/app/FriendCircle';
+import Community from './pages/app/Community';
+import Messages  from './pages/app/Messages';
 import Resources from './pages/app/Resources';
 import Notifications from './pages/app/Notifications';
 import Settings from './pages/app/Settings';
@@ -65,7 +66,9 @@ export default function App() {
           <Route path="interview" element={<InterviewPrep />} />
           <Route path="ai-interview" element={<AIInterview />} />
           <Route path="companies" element={<Companies />} />
-          <Route path="friends" element={<FriendCircle />} />
+          <Route path="community" element={<Community />} />
+          <Route path="messages"  element={<Messages />} />
+          <Route path="friends"   element={<Navigate to="/app/community" replace />} />
           <Route path="resources" element={<Resources />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />

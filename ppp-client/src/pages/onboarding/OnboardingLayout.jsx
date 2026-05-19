@@ -7,9 +7,10 @@ import Step2Date from './Step2Date';
 import Step3Language from './Step3Language';
 import Step4Comfort from './Step4Comfort';
 import Step5Time from './Step5Time';
+import Step6Senior from './Step6Senior';
 
-const STEPS = [Step1Companies, Step2Date, Step3Language, Step4Comfort, Step5Time];
-const LABELS = ['Target Companies', 'Target Date', 'Language', 'Comfort Level', 'Daily Time'];
+const STEPS = [Step1Companies, Step2Date, Step3Language, Step4Comfort, Step5Time, Step6Senior];
+const LABELS = ['Target Companies', 'Target Date', 'Language', 'Comfort Level', 'Daily Time', 'Role'];
 
 export default function OnboardingLayout() {
   const { step } = useParams();

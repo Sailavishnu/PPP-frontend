@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
-import { Sun, Moon } from 'lucide-react';
+import { useUsersStore } from '../../store/usersStore';
+import { Sun, Moon, Ban } from 'lucide-react';
 
-const TABS = ['Account', 'Preferences', 'Notifications', 'Privacy', 'Connected'];
+const TABS = ['Account', 'Preferences', 'Notifications', 'Privacy', 'Blocked', 'Connected'];
 
 export default function Settings() {
   const [tab, setTab] = useState('Account');
@@ -152,6 +153,8 @@ export default function Settings() {
         </div>
       )}
 
+      {tab === 'Blocked' && <BlockedPanel />}
+
       {tab === 'Connected' && (
         <div className="max-w-lg space-y-4">
           {[
@@ -172,6 +175,47 @@ export default function Settings() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function BlockedPanel() {
+  const blocked = useUsersStore(s => s.blocked);
+  const sync    = useUsersStore(s => s.sync);
+  const unblock = useUsersStore(s => s.unblock);
+
+  useEffect(() => { sync(); }, [sync]);
+
+  return (
+    <div className="max-w-lg">
+      <Card className="p-6">
+        <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-1 flex items-center gap-2">
+          <Ban size={16} className="text-red-500" /> Blocked users
+        </h2>
+        <p className="text-xs text-[#3d4468] dark:text-[#8890A8] mb-4">
+          These users can't message you and don't see you in the Members tab.
+        </p>
+        {blocked.length === 0 ? (
+          <div className="text-sm text-[#8890A8] py-6 text-center">You haven't blocked anyone.</div>
+        ) : (
+          <ul className="divide-y divide-[#E2E6F0] dark:divide-[#272A38]">
+            {blocked.map(u => (
+              <li key={u.id} className="py-3 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                  {u.name?.[0]?.toUpperCase() || '?'}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF] truncate">{u.name}</div>
+                  <div className="text-xs text-[#8890A8] truncate">
+                    {[u.jobRole, u.company, u.college].filter(Boolean).join(' · ')}
+                  </div>
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => unblock(u.id)}>Unblock</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </div>
   );
 }

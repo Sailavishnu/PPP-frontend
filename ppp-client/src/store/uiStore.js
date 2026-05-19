@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { fetchPrefs, updatePrefs } from '../services/prefsService';
+import { useAuthStore } from './authStore';
 
 function applyTheme(theme) {
   if (theme === 'dark') {
@@ -7,6 +9,14 @@ function applyTheme(theme) {
   } else {
     document.documentElement.classList.remove('dark');
   }
+}
+
+// Fire-and-forget save to backend; doesn't block UI.
+function persistThemeToBackend(theme) {
+  if (!useAuthStore.getState().token) return;
+  updatePrefs({ theme }).catch(err =>
+    console.warn('ui: failed to save theme to DB', err.message)
+  );
 }
 
 export const useUIStore = create(
@@ -18,21 +28,37 @@ export const useUIStore = create(
       setTheme: (theme) => {
         applyTheme(theme);
         set({ theme });
+        persistThemeToBackend(theme);
       },
 
       toggleTheme: () => {
         const next = get().theme === 'light' ? 'dark' : 'light';
         applyTheme(next);
         set({ theme: next });
+        persistThemeToBackend(next);
       },
 
-      openSidebar: () => set({ sidebarOpen: true }),
+      // Pull saved prefs from server on login/app-mount
+      syncFromDB: async () => {
+        if (!useAuthStore.getState().token) return;
+        try {
+          const res = await fetchPrefs();
+          const dbTheme = res.data.prefs?.theme;
+          if (dbTheme && dbTheme !== get().theme) {
+            applyTheme(dbTheme);
+            set({ theme: dbTheme });
+          }
+        } catch (err) {
+          console.warn('ui: prefs sync failed', err.message);
+        }
+      },
+
+      openSidebar:  () => set({ sidebarOpen: true }),
       closeSidebar: () => set({ sidebarOpen: false }),
     }),
     {
       name: 'ppp-ui',
       partialize: (s) => ({ theme: s.theme }),
-      // Called after state is rehydrated from localStorage
       onRehydrateStorage: () => (state, error) => {
         if (!error && state) {
           applyTheme(state.theme);
@@ -42,8 +68,8 @@ export const useUIStore = create(
   )
 );
 
-// Also apply on first script evaluation (before React mounts)
-// so there's no flash of wrong theme
+// Apply theme on first script evaluation (before React mounts)
+// so there's no flash of wrong theme.
 try {
   const saved = JSON.parse(localStorage.getItem('ppp-ui') || '{}');
   if (saved?.state?.theme) applyTheme(saved.state.theme);
