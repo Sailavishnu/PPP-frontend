@@ -13,7 +13,7 @@ const NAV = [
   { to: '/app/aptitude',     icon: Calculator,      label: 'Aptitude' },
   { to: '/app/resume',       icon: FileText,        label: 'Resume' },
   { to: '/app/interview',    icon: Mic,             label: 'Interview Prep' },
-  { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview',  badge: 'Soon' },
+  { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview' },
   { to: '/app/companies',    icon: Building2,       label: 'Companies' },
   { to: '/app/friends',      icon: Users,           label: 'Friend Circle' },
   { to: '/app/resources',    icon: Library,         label: 'Resources' },
