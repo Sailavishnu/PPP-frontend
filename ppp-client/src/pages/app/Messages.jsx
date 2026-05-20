@@ -339,18 +339,9 @@ function ChatWindow({ chatId, onBack, onViewProfile }) {
     if (!showSearch) endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, showSearch]);
 
-  if (!conversation) {
-    return (
-      <div className="h-full flex items-center justify-center text-center p-8">
-        <div className="space-y-2">
-          <div className="text-4xl">💬</div>
-          <p className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">Select a conversation</p>
-          <p className="text-xs text-[#8890A8]">Pick a chat from the sidebar or start a new one.</p>
-        </div>
-      </div>
-    );
-  }
-
+  // `meta` is a plain derived value (not a hook) — safe to compute here even
+  // when conversation is null. The useMemo blocks below must run on every
+  // render to keep hook order stable, so the early return happens AFTER them.
   const meta = getConversationMeta(conversation, myId, lookupUser);
 
   function handleSend() {
@@ -403,11 +394,11 @@ function ChatWindow({ chatId, onBack, onViewProfile }) {
       out.push({
         type: 'msg', key: m.id, m,
         showAvatar: !sameAuthorAsNext,
-        showAuthor: meta.isGroup && !sameAuthorAsPrev,
+        showAuthor: !!meta?.isGroup && !sameAuthorAsPrev,
       });
     });
     return out;
-  }, [messages, meta.isGroup]);
+  }, [messages, meta?.isGroup]);
 
   const searchMatches = useMemo(() => {
     if (!showSearch || !searchQ.trim()) return [];
@@ -420,6 +411,19 @@ function ChatWindow({ chatId, onBack, onViewProfile }) {
     const el = document.getElementById(`msg-${msgId}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => setHighlightId(null), 1500);
+  }
+
+  // Early return AFTER all hooks — keeps hook order stable across renders.
+  if (!conversation) {
+    return (
+      <div className="h-full flex items-center justify-center text-center p-8">
+        <div className="space-y-2">
+          <div className="text-4xl">💬</div>
+          <p className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">Select a conversation</p>
+          <p className="text-xs text-[#8890A8]">Pick a chat from the sidebar or start a new one.</p>
+        </div>
+      </div>
+    );
   }
 
   return (
