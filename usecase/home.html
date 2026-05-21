@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #15121b;
+            color: #e8dfee;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .mesh-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 10% 20%, rgba(5, 102, 217, 0.1) 0%, transparent 40%);
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(124, 58, 237, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(124, 58, 237, 0.6); }
+        }
+        .glow-effect {
+            animation: pulse-glow 4s infinite ease-in-out;
+        }
+        .flow-line {
+            stroke-dasharray: 8;
+            animation: dash 30s linear infinite;
+        }
+        @keyframes dash {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+        .journey-step {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .journey-step:hover {
+            transform: translateY(-8px) scale(1.02);
+            z-index: 30;
+        }
+        .connector-glow {
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#ffb784",
+                        "outline": "#958da1",
+                        "outline-variant": "#4a4455",
+                        "on-background": "#e8dfee",
+                        "primary-fixed": "#eaddff",
+                        "tertiary-container": "#a15100",
+                        "on-surface": "#e8dfee",
+                        "surface-container-high": "#2c2833",
+                        "background": "#15121b",
+                        "surface-container-low": "#1d1a24",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#4f2500",
+                        "on-tertiary-fixed-variant": "#713700",
+                        "on-secondary-fixed-variant": "#004395",
+                        "surface": "#15121b",
+                        "surface-variant": "#37333e",
+                        "inverse-on-surface": "#332f39",
+                        "primary": "#d2bbff",
+                        "on-primary-container": "#ede0ff",
+                        "on-primary-fixed": "#25005a",
+                        "on-tertiary-container": "#ffe0cd",
+                        "surface-container": "#221e28",
+                        "surface-dim": "#15121b",
+                        "surface-tint": "#d2bbff",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#5a00c6",
+                        "secondary": "#adc6ff",
+                        "secondary-container": "#0566d9",
+                        "on-error": "#690005",
+                        "on-secondary": "#002e6a",
+                        "surface-container-highest": "#37333e",
+                        "surface-bright": "#3c3742",
+                        "secondary-fixed": "#d8e2ff",
+                        "on-secondary-container": "#e6ecff",
+                        "primary-container": "#7c3aed",
+                        "on-surface-variant": "#ccc3d8",
+                        "on-tertiary-fixed": "#301400",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#100d16",
+                        "on-secondary-fixed": "#001a42",
+                        "tertiary-fixed-dim": "#ffb784",
+                        "error-container": "#93000a",
+                        "on-primary": "#3f008e",
+                        "tertiary-fixed": "#ffdcc6",
+                        "inverse-surface": "#e8dfee",
+                        "primary-fixed-dim": "#d2bbff",
+                        "inverse-primary": "#732ee4"
+                    },
+                    "spacing": {
+                        "stack-lg": "32px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "margin-mobile": "20px",
+                        "gutter": "24px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "label-md": ["Geist"],
+                        "label-sm": ["Geist"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background selection:bg-primary/30 min-h-screen">
+<!-- Main Canvas (Sidebar Removed, Layout Centered) -->
+<main class="min-h-screen relative overflow-hidden flex flex-col items-center">
+<!-- Background Orbs -->
+<div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/10 blur-[120px] rounded-full"></div>
+<!-- Header (Centered and Full Width) -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-xl h-16 px-6 md:px-margin-desktop flex justify-between items-center border-b border-white/10 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container font-black shadow-lg text-sm">PP</div>
+<span class="font-headline-md text-lg font-black text-primary hidden sm:block">Placement Pro</span>
+</div>
+<div class="flex-1 max-w-xl mx-4">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors" data-icon="search">search</span>
+<input class="w-full bg-surface-variant/30 border-white/10 rounded-full py-2 pl-12 pr-4 text-on-surface font-label-md focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Search topics, roadmaps, or companies..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2 sm:gap-4">
+<button class="p-2 text-on-surface-variant hover:bg-surface-variant/50 rounded-full transition-all active:scale-90">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full border-2 border-primary/20 p-0.5 overflow-hidden cursor-pointer">
+<img alt="User profile" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd1rvH219k0dKvE1OopOZon7GyHF8F3ljZMLq0J6JFpyFF1J0xqLE-YwIhZDrEAocDka0-h0jWRwMSdpLQsjhdaL4v-vmMVzG31hh3mQoltWkJgtPRtEXE52i2Ux68sxqXM9pmVOABTn62hzeFRGEMroUKEKP6nfWIj1D8YdQCB5Idm5UWgXTqK-Ki1u2kGPMedp8rc-FqfskkIVFqYZzp71hSymuZCxtaB02OBz8Uaxv4jjfx-2oi3PBYa69l3FtCfKoS8OuMxw"/>
+</div>
+</div>
+</header>
+<!-- Hero Content Section (Centered) -->
+<section class="pt-24 pb-12 px-6 flex flex-col items-center justify-center min-h-screen mesh-gradient relative w-full max-w-7xl">
+<div class="mb-8 text-center space-y-2 relative z-10">
+<h1 class="font-display-lg text-display-lg bg-gradient-to-r from-primary via-secondary to-tertiary bg-clip-text text-transparent pb-2 text-center">Your Career Journey</h1>
+<p class="font-body-md text-on-surface-variant max-w-lg mx-auto">Follow the dynamic flow to your dream placement. Step-by-step excellence starts here.</p>
+</div>
+<!-- Dynamic Flow Journey Container -->
+<div class="relative w-full max-w-[1100px] min-h-[700px] mt-4">
+<!-- SVG Connections Layer -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 1100 700">
+<defs>
+<lineargradient id="flowGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#d2bbff"></stop>
+<stop offset="50%" stop-color="#adc6ff"></stop>
+<stop offset="100%" stop-color="#ffb784"></stop>
+</lineargradient>
+</defs>
+<!-- Dotted Line Connectors Path -->
+<path class="flow-line connector-glow" d="M150,350 C250,350 250,150 400,150 S550,150 650,350 S750,550 950,550" fill="none" stroke="url(#flowGrad)" stroke-dasharray="8" stroke-width="2"></path>
+<path class="opacity-10" d="M150,350 C250,350 250,150 400,150 S550,150 650,350 S750,550 950,550" fill="none" stroke="white" stroke-width="1"></path>
+</svg>
+<!-- Branding Floating Core (Centered) -->
+<div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+<div class="w-32 h-32 md:w-44 md:h-44 rounded-full bg-surface-container-high border-2 border-primary/40 flex flex-col items-center justify-center glow-effect shadow-2xl backdrop-blur-md">
+<div class="text-primary font-black text-3xl md:text-4xl">PPP</div>
+<div class="text-on-surface font-label-md text-[10px] md:text-xs uppercase tracking-tighter opacity-80">Placement Pro</div>
+</div>
+</div>
+<!-- Journey Steps (Symmetrically Aligned) -->
+<!-- Step 1: Roadmap (Left Center) -->
+<div class="journey-step absolute left-0 top-[280px] w-64 glass-card p-6 rounded-3xl border-l-4 border-primary">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="route">route</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Stage 1</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Roadmap</h3>
+<p class="font-label-sm text-label-sm text-outline-variant leading-relaxed">Your personalized path from learning to landing your dream job.</p>
+</div>
+<!-- Step 2: Subjects (Top Center) -->
+<div class="journey-step absolute left-1/2 -translate-x-1/2 top-0 w-64 glass-card p-6 rounded-3xl border-l-4 border-secondary">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Stage 2</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Subjects</h3>
+<p class="font-label-sm text-label-sm text-outline-variant leading-relaxed">Master every topic with visual representations and adaptive tests.</p>
+</div>
+<!-- Step 3: Aptitude (Right Center - adjusted for symmetry) -->
+<div class="journey-step absolute right-0 top-[280px] w-64 glass-card p-6 rounded-3xl border-l-4 border-tertiary">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-10 h-10 bg-tertiary/20 rounded-xl flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined" data-icon="calculate">calculate</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-widest">Stage 3</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Aptitude</h3>
+<p class="font-label-sm text-label-sm text-outline-variant leading-relaxed">Sharpen your problem-solving skills with timed practice and analytics.</p>
+</div>
+<!-- Step 4: Resume (Bottom Leftish) -->
+<div class="journey-step absolute left-[15%] bottom-0 w-64 glass-card p-6 rounded-3xl border-l-4 border-error">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-10 h-10 bg-error/20 rounded-xl flex items-center justify-center text-error">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+</div>
+<span class="font-label-sm text-label-sm text-error uppercase tracking-widest">Stage 4</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Resume</h3>
+<p class="font-label-sm text-label-sm text-outline-variant leading-relaxed">Build professional resumes that stand out with AI-optimized templates.</p>
+</div>
+<!-- Step 5: AI Interview (Bottom Rightish - styled consistently now) -->
+<div class="journey-step absolute right-[15%] bottom-0 w-64 glass-card p-6 rounded-3xl border-l-4 border-primary">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Final Step</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">AI Interview</h3>
+<p class="font-label-sm text-label-sm text-outline-variant leading-relaxed">Experience real-time AI-powered interviews to build confidence.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="lg:hidden fixed bottom-0 w-full z-50 bg-surface/80 backdrop-blur-lg flex justify-around items-center px-4 py-3 pb-safe border-t border-white/10 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-primary bg-primary/10 rounded-full px-4 py-1 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-variant transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-label-sm text-label-sm">Roadmap</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-variant transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+<span class="font-label-sm text-label-sm">Interview</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-variant transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="functions">functions</span>
+<span class="font-label-sm text-label-sm">Aptitude</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant active:bg-surface-variant transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+<script>
+    // Motion for journey elements on mouse move
+    document.addEventListener('mousemove', (e) => {
+        const steps = document.querySelectorAll('.journey-step');
+        const branding = document.querySelector('.glow-effect');
+        
+        const xAxis = (window.innerWidth / 2 - e.pageX) / 100;
+        const yAxis = (window.innerHeight / 2 - e.pageY) / 100;
+        
+        steps.forEach((step, index) => {
+            const depth = (index + 1) * 1.5;
+            // Respect existing transforms (centering on Step 2)
+            if (step.classList.contains('-translate-x-1/2')) {
+                step.style.transform = `translate(calc(-50% + ${xAxis * depth}px), ${yAxis * depth}px)`;
+            } else {
+                step.style.transform = `translate(${xAxis * depth}px, ${yAxis * depth}px)`;
+            }
+        });
+        
+        if(branding) {
+            branding.style.transform = `translate(calc(-50% + ${xAxis * 0.8}px), calc(-50% + ${yAxis * 0.8}px))`;
+        }
+    });
+</script>
+</body></html>
