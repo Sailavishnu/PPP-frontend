@@ -69,7 +69,7 @@ export default function Profile() {
       <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Profile</h1>
 
       <Card i={0} className="p-6">
-        <div className="flex items-start gap-5">
+        <div className="flex flex-col sm:flex-row sm:items-start gap-5">
           <div className="relative flex-shrink-0">
             <div className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-3xl font-bold">
               {user?.name?.[0] ?? 'U'}
@@ -86,7 +86,7 @@ export default function Profile() {
               <div className="flex items-center gap-1.5 text-indigo-600 text-sm font-semibold"><Target size={15}/>Stage {user?.currentStage ?? 1}</div>
             </div>
           </div>
-          {!editing && <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>Edit Profile</Button>}
+          {!editing && <Button variant="secondary" size="sm" onClick={() => setEditing(true)} className="sm:self-start">Edit Profile</Button>}
         </div>
       </Card>
 
@@ -114,7 +114,7 @@ export default function Profile() {
               <div className="text-[11px] text-[#8890A8] text-right mt-0.5">{form.bio.length}/280</div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Full name" value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} />
               <Field label="Mobile (+91)" value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="9876543210" />
               <Field label="College" value={form.college} onChange={v => setForm(f => ({ ...f, college: v }))} />
@@ -124,7 +124,7 @@ export default function Profile() {
             {user?.isSenior && (
               <div className="pt-3 border-t border-[#E2E6F0] dark:border-[#272A38]">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#8890A8] mb-2">Senior info</p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Company" value={form.company} onChange={v => setForm(f => ({ ...f, company: v }))} />
                   <Field label="Role" value={form.jobRole} onChange={v => setForm(f => ({ ...f, jobRole: v }))} />
                   <Field label="Grad year" type="number" value={form.gradYear} onChange={v => setForm(f => ({ ...f, gradYear: v }))} />

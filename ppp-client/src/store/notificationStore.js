@@ -25,7 +25,7 @@ export const useNotificationStore = create((set, get) => ({
   unread: 0,
 
   sync: async () => {
-    if (!useAuthStore.getState().token) return;
+    if (!useAuthStore.getState().isAuthenticated) return;
     try {
       const res = await fetchNotifications();
       set({

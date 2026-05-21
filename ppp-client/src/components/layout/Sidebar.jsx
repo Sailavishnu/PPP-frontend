@@ -3,13 +3,14 @@ import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { useCommunityStore } from '../../store/communityStore';
 import {
-  LayoutDashboard, Map, BookOpen, Calculator, FileText,
+  House, LayoutDashboard, Map, BookOpen, Calculator, FileText,
   Mic, Bot, Building2, Users, Library, MessageSquare, X
 } from 'lucide-react';
 
 const NAV = [
-  { to: '/app/dashboard',    icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/app/home',         icon: House,           label: 'Home' },
   { to: '/app/roadmap',      icon: Map,             label: 'Roadmap' },
+  { to: '/app/dashboard',    icon: LayoutDashboard, label: 'Analytics' },
   { to: '/app/subjects',     icon: BookOpen,        label: 'Subjects' },
   { to: '/app/aptitude',     icon: Calculator,      label: 'Aptitude' },
   { to: '/app/resume',       icon: FileText,        label: 'Resume' },

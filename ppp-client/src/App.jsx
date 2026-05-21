@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './store/authStore';
 
@@ -9,6 +9,7 @@ import ResetPassword from './pages/ResetPassword';
 import OnboardingLayout from './pages/onboarding/OnboardingLayout';
 
 import AppLayout from './components/layout/AppLayout';
+import Home from './pages/app/Home';
 import Dashboard from './pages/app/Dashboard';
 import Roadmap from './pages/app/Roadmap';
 import Subjects from './pages/app/Subjects';
@@ -35,6 +36,15 @@ function OnboardedRoute({ children }) {
   return children;
 }
 
+function SubjectRedirect() {
+  const { areaId, topicId } = useParams();
+  const qp = new URLSearchParams();
+  if (areaId) qp.set('area', areaId);
+  if (topicId) qp.set('topic', topicId);
+  const query = qp.toString();
+  return <Navigate to={`/app/subjects${query ? `?${query}` : ''}`} replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -50,6 +60,13 @@ export default function App() {
           <ProtectedRoute><OnboardingLayout /></ProtectedRoute>
         } />
 
+        <Route path="/subject/:areaId" element={
+          <ProtectedRoute><OnboardedRoute><SubjectRedirect /></OnboardedRoute></ProtectedRoute>
+        } />
+        <Route path="/subject/:areaId/:topicId" element={
+          <ProtectedRoute><OnboardedRoute><SubjectRedirect /></OnboardedRoute></ProtectedRoute>
+        } />
+
         <Route path="/app" element={
           <ProtectedRoute>
             <OnboardedRoute>
@@ -57,7 +74,8 @@ export default function App() {
             </OnboardedRoute>
           </ProtectedRoute>
         }>
-          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route index element={<Navigate to="home" replace />} />
+          <Route path="home" element={<Home />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="roadmap" element={<Roadmap />} />
           <Route path="subjects" element={<Subjects />} />

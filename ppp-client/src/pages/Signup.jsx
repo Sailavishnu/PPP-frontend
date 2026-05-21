@@ -57,7 +57,11 @@ export default function Signup() {
       if (form.phone) payload.phone = form.phone.replace(/\D/g, '').slice(-10);
 
       const res = await signup(payload);
-      setAuth(res.data.user, res.data.token);
+      if (!res.data.user) {
+        setError(res.data.message || 'Please verify your email to continue.');
+        return;
+      }
+      setAuth(res.data.user);
       navigate('/onboarding/1');
     } catch (err) {
       const details = err.response?.data?.details;

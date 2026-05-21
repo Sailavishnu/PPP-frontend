@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { APTITUDE_AREAS, getTopicById } from '../../data/aptitude/topics';
 import { TOPIC_CONTENT } from '../../data/aptitude/content';
 import { getQuestionsByTopic } from '../../data/aptitude/questions';
@@ -12,6 +13,7 @@ import { useCardAnimate } from '../../hooks/useCardAnimate';
 // View states: 'home' | 'learn' | 'test_config' | 'test_session' | 'test_result'
 
 export default function Aptitude() {
+  const [searchParams] = useSearchParams();
   const [view, setView] = useState('home');
   const [activeAreaId, setActiveAreaId] = useState(null); // null = show all areas
   const [activeTopic, setActiveTopic] = useState(null);   // { id, label, areaId }
@@ -23,6 +25,26 @@ export default function Aptitude() {
   const addResult = useAptitudeStore(s => s.addResult);
   const results = useAptitudeStore(s => s.results);
   const animRef = useCardAnimate();
+
+  const areaParam  = searchParams.get('area');
+  const topicParam = searchParams.get('topic');
+
+  useEffect(() => {
+    if (topicParam) {
+      const t = getTopicById(topicParam);
+      if (t) {
+        setActiveAreaId(t.areaId);
+        setActiveTopic(t);
+        setView('learn');
+        return;
+      }
+    }
+
+    if (areaParam && APTITUDE_AREAS.some(a => a.id === areaParam)) {
+      setActiveAreaId(areaParam);
+      setView('home');
+    }
+  }, [areaParam, topicParam]);
 
   const filteredAreas = activeAreaId
     ? APTITUDE_AREAS.filter(a => a.id === activeAreaId)

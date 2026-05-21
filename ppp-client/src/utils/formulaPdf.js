@@ -2,15 +2,22 @@
 // No external PDF library needed — uses a hidden iframe with formatted HTML.
 
 export function downloadFormulaPdf(topicTitle, formulas, concepts) {
+  const escapeHtml = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
   const formulaRows = formulas.map(f =>
-    `<tr><td style="padding:8px 12px;border-bottom:1px solid #2a2a3a;color:#a5b4fc;font-weight:500;width:55%">${f.label}</td>
-     <td style="padding:8px 12px;border-bottom:1px solid #2a2a3a;font-family:monospace;color:#34d399;font-size:14px">${f.formula}</td></tr>`
+    `<tr><td style="padding:8px 12px;border-bottom:1px solid #2a2a3a;color:#a5b4fc;font-weight:500;width:55%">${escapeHtml(f.label)}</td>
+     <td style="padding:8px 12px;border-bottom:1px solid #2a2a3a;font-family:monospace;color:#34d399;font-size:14px">${escapeHtml(f.formula)}</td></tr>`
   ).join('');
 
   const conceptSections = (concepts || []).map(c =>
     `<div style="margin-bottom:20px">
-      <div style="font-size:15px;font-weight:600;color:#c4b5fd;margin-bottom:8px">${c.name}</div>
-      <pre style="background:#1a1a2e;padding:12px;border-radius:8px;color:#e2e8f0;font-size:13px;white-space:pre-wrap;margin:0">${c.body}</pre>
+      <div style="font-size:15px;font-weight:600;color:#c4b5fd;margin-bottom:8px">${escapeHtml(c.name)}</div>
+      <pre style="background:#1a1a2e;padding:12px;border-radius:8px;color:#e2e8f0;font-size:13px;white-space:pre-wrap;margin:0">${escapeHtml(c.body)}</pre>
      </div>`
   ).join('');
 
@@ -18,7 +25,7 @@ export function downloadFormulaPdf(topicTitle, formulas, concepts) {
 <html>
 <head>
 <meta charset="UTF-8">
-<title>${topicTitle} — Formula Sheet</title>
+<title>${escapeHtml(topicTitle)} — Formula Sheet</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:#0d0d1a; color:#e2e8f0; font-family:'Segoe UI',system-ui,sans-serif; padding:40px; }
@@ -31,7 +38,7 @@ export function downloadFormulaPdf(topicTitle, formulas, concepts) {
 </style>
 </head>
 <body>
-<h1>${topicTitle}</h1>
+<h1>${escapeHtml(topicTitle)}</h1>
 <div class="subtitle">Formula Sheet — PPP Aptitude Prep</div>
 ${concepts?.length ? `<h2>Key Concepts</h2>${conceptSections}` : ''}
 <h2>Formulas</h2>

@@ -34,7 +34,7 @@ export const useUsersStore = create((set, get) => ({
   loaded:  false,
 
   sync: async () => {
-    if (!useAuthStore.getState().token) return;
+    if (!useAuthStore.getState().isAuthenticated) return;
     try {
       const [sen, peer, blk] = await Promise.all([
         fetchUsers('senior'),

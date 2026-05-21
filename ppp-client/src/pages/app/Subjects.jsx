@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SUBJECT_AREAS, getTopicById } from '../../data/subjects/topics';
 import { SUBJECT_CONTENT } from '../../data/subjects/content';
 import { getQuestionsByTopic } from '../../data/subjects/questions';
@@ -11,6 +12,7 @@ import SubjectTestResult    from '../../components/subjects/SubjectTestResult';
 // Views: 'home' | 'learn' | 'test_config' | 'test_session' | 'test_result'
 
 export default function Subjects() {
+  const [searchParams] = useSearchParams();
   const [view,          setView]          = useState('home');
   const [activeAreaId,  setActiveAreaId]  = useState(null);
   const [activeTopic,   setActiveTopic]   = useState(null);
@@ -21,6 +23,26 @@ export default function Subjects() {
 
   const addResult = useSubjectStore(s => s.addResult);
   const results   = useSubjectStore(s => s.results);
+
+  const areaParam  = searchParams.get('area');
+  const topicParam = searchParams.get('topic');
+
+  useEffect(() => {
+    if (topicParam) {
+      const t = getTopicById(topicParam);
+      if (t) {
+        setActiveAreaId(t.areaId);
+        setActiveTopic(t);
+        setView('learn');
+        return;
+      }
+    }
+
+    if (areaParam && SUBJECT_AREAS.some(a => a.id === areaParam)) {
+      setActiveAreaId(areaParam);
+      setView('home');
+    }
+  }, [areaParam, topicParam]);
 
   const filteredAreas = activeAreaId
     ? SUBJECT_AREAS.filter(a => a.id === activeAreaId)

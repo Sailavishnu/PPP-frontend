@@ -34,7 +34,7 @@ export default function Settings() {
         <div className="max-w-lg space-y-4">
           <Card className="p-6">
             <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Profile Information</h2>
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-2xl font-bold">
                 {user?.name?.[0] ?? 'U'}
               </div>
@@ -44,7 +44,7 @@ export default function Settings() {
               <Input label="Full Name" defaultValue={user?.name} />
               <Input label="Email" type="email" defaultValue={user?.email} />
               <Input label="College" defaultValue={user?.college} />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input label="Branch" defaultValue={user?.branch} />
                 <Input label="Target Grad Year" defaultValue={user?.targetGradYear} />
               </div>

@@ -38,7 +38,7 @@ export default function OnboardingLayout() {
     try {
       const res = await saveOnboarding(updated);
       updateUser(res.data.user);
-      navigate('/app/dashboard');
+      navigate('/app/home');
     } catch (err) {
       setSaveError(err.response?.data?.message || 'Failed to save. Please try again.');
       setSaving(false);

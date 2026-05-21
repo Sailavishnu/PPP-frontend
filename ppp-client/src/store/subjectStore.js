@@ -31,7 +31,7 @@ export const useSubjectStore = create(
 
         set(state => ({ results: [result, ...state.results] }));
 
-        if (useAuthStore.getState().token) {
+        if (useAuthStore.getState().isAuthenticated) {
           try {
             const res = await saveTestResult('subject', { ...result, config: result.config });
             const dbId = res.data.result._id;
@@ -53,7 +53,7 @@ export const useSubjectStore = create(
       },
 
       syncFromDB: async () => {
-        if (!useAuthStore.getState().token) return;
+        if (!useAuthStore.getState().isAuthenticated) return;
         try {
           const res = await fetchTestResults('subject');
           const dbResults = res.data.results.map(r => ({

@@ -1,9 +1,9 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Map, BookOpen, Users, MessageSquare } from 'lucide-react';
+import { House, Map, BookOpen, Users, MessageSquare } from 'lucide-react';
 import { useCommunityStore } from '../../store/communityStore';
 
 const TABS = [
-  { to: '/app/dashboard', icon: LayoutDashboard, label: 'Home' },
+  { to: '/app/home',      icon: House,           label: 'Home' },
   { to: '/app/roadmap',   icon: Map,             label: 'Roadmap' },
   { to: '/app/subjects',  icon: BookOpen,        label: 'Subjects' },
   { to: '/app/community', icon: Users,           label: 'Community' },

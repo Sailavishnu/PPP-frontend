@@ -32,7 +32,7 @@ export const useAptitudeStore = create(
 
         set(state => ({ results: [result, ...state.results] }));
 
-        if (useAuthStore.getState().token) {
+        if (useAuthStore.getState().isAuthenticated) {
           try {
             const res = await saveTestResult('aptitude', { ...result, config: result.config });
             const dbId = res.data.result._id;
@@ -56,7 +56,7 @@ export const useAptitudeStore = create(
 
       // Sync results from DB (call on app mount / page open)
       syncFromDB: async () => {
-        if (!useAuthStore.getState().token) return;
+        if (!useAuthStore.getState().isAuthenticated) return;
         try {
           const res = await fetchTestResults('aptitude');
           const dbResults = res.data.results.map(r => ({

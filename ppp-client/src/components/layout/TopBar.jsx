@@ -5,6 +5,7 @@ import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { useNotificationStore } from '../../store/notificationStore';
 import { MOCK_USER, getRank } from '../../data/mockData';
+import { logout as apiLogout } from '../../services/authService';
 
 function timeAgo(iso) {
   const d = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -44,13 +45,19 @@ export default function TopBar() {
     if (n.targetUrl) navigate(n.targetUrl);
   }
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleLogout = async () => {
+    try {
+      await apiLogout();
+    } catch (err) {
+      console.warn('logout failed', err?.message || err);
+    } finally {
+      logout();
+      navigate('/login');
+    }
   };
 
   return (
-    <header className="h-15 fixed top-0 left-0 right-0 z-30 glass border-b border-white/70 dark:border-white/08 flex items-center px-4 gap-3">
+    <header className="h-14 sm:h-15 fixed top-0 left-0 right-0 z-30 glass border-b border-white/70 dark:border-white/08 flex items-center px-3 sm:px-4 gap-2 sm:gap-3">
       {/* Hamburger */}
       <button
         onClick={openSidebar}
@@ -60,7 +67,7 @@ export default function TopBar() {
       </button>
 
       {/* Logo */}
-      <div className="text-lg font-bold gradient-text mr-2">PPP</div>
+      <div className="text-base sm:text-lg font-bold gradient-text mr-1 sm:mr-2">PPP</div>
 
       {/* Search */}
       <div className="flex-1 max-w-sm hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-white/30 dark:bg-white/08 border border-[#E2E6F0] dark:border-[#272A38] cursor-pointer hover:border-[#C8D0E0] dark:hover:border-[#363A50] transition-colors">
@@ -81,7 +88,7 @@ export default function TopBar() {
       </div>
 
       {/* Streak */}
-      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-sm font-semibold">
+      <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-sm font-semibold">
         🔥 <span>{user?.streak ?? 14}</span>
       </div>
 
@@ -100,7 +107,7 @@ export default function TopBar() {
         </button>
 
         {notifOpen && (
-          <div className="absolute right-0 top-12 w-80 max-h-96 overflow-y-auto glass rounded-2xl shadow-xl z-50">
+          <div className="absolute right-0 top-12 w-[92vw] max-w-sm max-h-96 overflow-y-auto glass rounded-2xl shadow-xl z-50">
             <div className="px-4 py-2.5 flex items-center justify-between border-b border-[#E2E6F0] dark:border-[#272A38]">
               <span className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">Notifications</span>
               {unread > 0 && (
@@ -140,7 +147,7 @@ export default function TopBar() {
         </button>
 
         {profileOpen && (
-          <div className="absolute right-0 top-12 w-64 glass rounded-2xl shadow-xl overflow-hidden z-50">
+          <div className="absolute right-0 top-12 w-[86vw] max-w-xs glass rounded-2xl shadow-xl overflow-hidden z-50">
             {/* User info */}
             <div className="px-4 py-3 border-b border-[#E2E6F0] dark:border-[#272A38]">
               <div className="font-semibold text-[#07090f] dark:text-[#F0F2FF] text-sm">{user?.name ?? 'Student'}</div>

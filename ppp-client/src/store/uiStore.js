@@ -13,7 +13,7 @@ function applyTheme(theme) {
 
 // Fire-and-forget save to backend; doesn't block UI.
 function persistThemeToBackend(theme) {
-  if (!useAuthStore.getState().token) return;
+  if (!useAuthStore.getState().isAuthenticated) return;
   updatePrefs({ theme }).catch(err =>
     console.warn('ui: failed to save theme to DB', err.message)
   );
@@ -40,7 +40,7 @@ export const useUIStore = create(
 
       // Pull saved prefs from server on login/app-mount
       syncFromDB: async () => {
-        if (!useAuthStore.getState().token) return;
+        if (!useAuthStore.getState().isAuthenticated) return;
         try {
           const res = await fetchPrefs();
           const dbTheme = res.data.prefs?.theme;

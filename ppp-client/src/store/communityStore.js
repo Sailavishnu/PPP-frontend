@@ -91,7 +91,7 @@ export const useCommunityStore = create(
       likedPosts:      [],
 
       syncPosts: async () => {
-        if (!useAuthStore.getState().token) return;
+        if (!useAuthStore.getState().isAuthenticated) return;
         try {
           const [exp, tip] = await Promise.all([
             fetchPosts('experience'),
@@ -121,7 +121,7 @@ export const useCommunityStore = create(
           tipsPosts:       kind === 'tip'        ? updater(state.tipsPosts)       : state.tipsPosts,
         }));
 
-        if (!useAuthStore.getState().token || !isDbId(postId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(postId)) return;
         try {
           await togglePostLike(postId);
         } catch (err) {
@@ -138,7 +138,7 @@ export const useCommunityStore = create(
       },
 
       loadReplies: async (postId) => {
-        if (!useAuthStore.getState().token || !isDbId(postId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(postId)) return;
         try {
           const res = await fetchReplies(postId);
           const list = res.data.replies.map(normalizeReply);
@@ -158,7 +158,7 @@ export const useCommunityStore = create(
           tipsPosts:       kind === 'tip'        ? bump(state.tipsPosts)       : state.tipsPosts,
         }));
 
-        if (!useAuthStore.getState().token || !isDbId(postId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(postId)) return;
         try {
           const res = await apiAddReply(postId, body);
           const real = normalizeReply(res.data.reply);
@@ -184,7 +184,7 @@ export const useCommunityStore = create(
           ? { experiencePosts: [tempPost, ...state.experiencePosts] }
           : { tipsPosts:       [tempPost, ...state.tipsPosts] });
 
-        if (!useAuthStore.getState().token) return tempPost;
+        if (!useAuthStore.getState().isAuthenticated) return tempPost;
         try {
           const res = await createPost({ kind, ...payload });
           const real = normalizePost(res.data.post);
@@ -206,7 +206,7 @@ export const useCommunityStore = create(
       activeChatId:  null,
 
       syncConversations: async () => {
-        if (!useAuthStore.getState().token) return;
+        if (!useAuthStore.getState().isAuthenticated) return;
         try {
           const res = await fetchConversations();
           const myId = useAuthStore.getState().user?.id;
@@ -217,7 +217,7 @@ export const useCommunityStore = create(
       },
 
       loadMessages: async (chatId) => {
-        if (!useAuthStore.getState().token || !isDbId(chatId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(chatId)) return;
         try {
           const res = await fetchMessages(chatId);
           const list = res.data.messages.map(normalizeMessage);
@@ -234,7 +234,7 @@ export const useCommunityStore = create(
             c.id === id ? { ...c, unread: 0 } : c
           ),
         }));
-        if (id && useAuthStore.getState().token && isDbId(id)) {
+        if (id && useAuthStore.getState().isAuthenticated && isDbId(id)) {
           try { await markConversationRead(id); }
           catch (err) { console.warn('community: markRead failed', err.message); }
         }
@@ -248,7 +248,7 @@ export const useCommunityStore = create(
           messages: { ...state.messages, [chatId]: [...(state.messages[chatId] || []), tempMsg] },
         }));
 
-        if (!useAuthStore.getState().token || !isDbId(chatId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(chatId)) return;
         try {
           const res = await apiSendMessage(chatId, body);
           const real = normalizeMessage(res.data.message);
@@ -272,7 +272,7 @@ export const useCommunityStore = create(
             : list.map(m => m.id === msgId ? { ...m, deleted: true, body: '' } : m);
           return { messages: { ...state.messages, [chatId]: next } };
         });
-        if (!useAuthStore.getState().token || !isDbId(chatId) || !isDbId(msgId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(chatId) || !isDbId(msgId)) return;
         try {
           await apiDeleteMessage(chatId, msgId, scope);
         } catch (err) {
@@ -284,7 +284,7 @@ export const useCommunityStore = create(
       clearAllChats: async () => {
         const ids = get().conversations.map(c => c.id);
         set({ conversations: [], activeChatId: null, messages: {} });
-        if (!useAuthStore.getState().token) return;
+        if (!useAuthStore.getState().isAuthenticated) return;
         try { await apiClearAllChats(); }
         catch (err) {
           console.warn('community: clearAllChats failed', err.message);
@@ -299,7 +299,7 @@ export const useCommunityStore = create(
           activeChatId:  state.activeChatId === chatId ? null : state.activeChatId,
           messages:      { ...state.messages, [chatId]: undefined },
         }));
-        if (!useAuthStore.getState().token || !isDbId(chatId)) return;
+        if (!useAuthStore.getState().isAuthenticated || !isDbId(chatId)) return;
         try {
           await apiHideConversation(chatId);
         } catch (err) {
@@ -315,7 +315,7 @@ export const useCommunityStore = create(
         );
         if (existing) return existing.id;
 
-        if (useAuthStore.getState().token && isDbId(peerId)) {
+        if (useAuthStore.getState().isAuthenticated && isDbId(peerId)) {
           try {
             const res = await apiStartDM(peerId);
             const convo = normalizeConvo(res.data.conversation, myId);

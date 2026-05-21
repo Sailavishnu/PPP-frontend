@@ -118,7 +118,7 @@ function UploadTab({ onAnalyzed }) {
         onDragLeave={() => setDragging(false)}
         onDrop={e => { e.preventDefault(); setDragging(false); processFile(e.dataTransfer.files[0]); }}
         onClick={() => stage === 'idle' || stage === 'error' ? inputRef.current?.click() : null}
-        className={`rounded-2xl border-2 border-dashed p-12 text-center cursor-pointer transition-all
+        className={`rounded-2xl border-2 border-dashed p-6 sm:p-12 text-center cursor-pointer transition-all
           ${dragging
             ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
             : 'border-[#E2E6F0] dark:border-[#272A38] hover:border-indigo-400 bg-[#F8F9FF] dark:bg-[#13131f]'}`}>
@@ -172,9 +172,9 @@ function UploadTab({ onAnalyzed }) {
 
       <div className="rounded-xl bg-[#F0F2FF] dark:bg-[#0d1520] border border-indigo-200 dark:border-indigo-500/20 p-3 text-xs text-[#3d4468] dark:text-[#8890A8] space-y-1">
         <p className="font-semibold text-indigo-600 dark:text-indigo-400">How it works</p>
-        <p>1. Text is extracted locally in your browser — your file is never uploaded to any server.</p>
+        <p>1. Text is extracted locally in your browser — your file stays on-device.</p>
         <p>2. Instant ATS rule checks run on-device (word count, sections, verbs, quantification).</p>
-        <p>3. Groq AI performs deep analysis and generates bullet rewrites.</p>
+        <p>3. For AI analysis, the extracted text is sent to the server and processed by Groq.</p>
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ export default function Companies() {
           </button>
           <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{selected.name}</h1>
         </div>
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-10 text-center space-y-3">
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 sm:p-10 text-center space-y-3">
           <div className="text-4xl">🚧</div>
           <div className="text-base font-semibold text-[#07090f] dark:text-[#F0F2FF]">Prep Guide Coming Soon</div>
           <p className="text-sm text-[#3d4468] dark:text-[#8890A8] max-w-sm mx-auto">

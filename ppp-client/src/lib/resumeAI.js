@@ -1,11 +1,4 @@
-import Groq from 'groq-sdk';
-
-const groq = new Groq({
-  apiKey: import.meta.env.VITE_GROQ_API_KEY,
-  dangerouslyAllowBrowser: true,
-});
-
-const MODEL = 'llama-3.3-70b-versatile';
+import api from '../services/api';
 
 // ── Rule-based ATS scan (instant, no API) ────────────────────────────────────
 
@@ -76,123 +69,22 @@ export function runRuleChecks(text) {
 // ── Groq deep analysis ────────────────────────────────────────────────────────
 
 export async function analyzeResume(resumeText, ruleScore) {
-  const prompt = `You are a strict ATS and resume expert. Analyze this resume and respond ONLY with valid JSON — no markdown, no text outside JSON.
-
-Resume text:
-"""
-${resumeText.slice(0, 3000)}
-"""
-
-Rule-based pre-scan gave a score of ${ruleScore}/100.
-
-Respond with exactly this JSON structure:
-{
-  "aiScore": <0-100, your overall ATS score — be strict, combine formatting + content quality>,
-  "summary": "<2 sentences: overall impression and biggest weakness>",
-  "weakBullets": [
-    { "original": "<exact weak bullet from resume>", "reason": "<why it's weak>", "rewrites": ["<rewrite 1>", "<rewrite 2>", "<rewrite 3>"] }
-  ],
-  "missingKeywords": ["<keyword1>", "<keyword2>"],
-  "strengths": ["<strength 1>", "<strength 2>"],
-  "improvements": ["<specific actionable tip 1>", "<specific actionable tip 2>", "<tip 3>"]
-}
-
-Rules for scoring:
-- 80-100: Exceptional resume, strong quantified bullets, great structure
-- 60-79: Good but needs improvement in specific areas
-- 40-59: Average, several issues
-- Below 40: Needs major rework
-
-Pick up to 3 weak bullets from the actual resume text. If bullets are already strong, return fewer.`;
-
-  const res = await groq.chat.completions.create({
-    model: MODEL,
-    messages: [
-      { role: 'system', content: 'You are a strict resume and ATS expert. Reply only with valid JSON.' },
-      { role: 'user',   content: prompt },
-    ],
-    temperature: 0.3,
-    max_tokens: 1200,
-  });
-
-  const clean1 = res.choices[0].message.content
-    .replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
-  return JSON.parse(clean1);
+  const res = await api.post('/ai/resume/analyze', { resumeText, ruleScore });
+  return res.data;
 }
 
 // ── JD Match analysis ─────────────────────────────────────────────────────────
 
 export async function analyzeJDMatch(resumeText, jobDescription) {
-  const prompt = `You are an ATS system and career coach. Compare this resume against the job description and respond ONLY with valid JSON.
-
-Resume:
-"""
-${resumeText.slice(0, 2000)}
-"""
-
-Job Description:
-"""
-${jobDescription.slice(0, 1500)}
-"""
-
-Respond with exactly this JSON:
-{
-  "matchScore": <0-100, how well the resume matches this JD>,
-  "summary": "<2 sentences on fit and biggest gap>",
-  "matchedKeywords": ["<keyword found in both>"],
-  "missingKeywords": ["<important JD keyword missing from resume>"],
-  "suggestions": ["<specific change to better match this JD>", "<suggestion 2>", "<suggestion 3>"]
-}`;
-
-  const res = await groq.chat.completions.create({
-    model: MODEL,
-    messages: [
-      { role: 'system', content: 'You are an ATS and career coach. Reply only with valid JSON.' },
-      { role: 'user',   content: prompt },
-    ],
-    temperature: 0.3,
-    max_tokens: 800,
-  });
-
-  const clean2 = res.choices[0].message.content
-    .replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
-  return JSON.parse(clean2);
+  const res = await api.post('/ai/resume/jd-match', { resumeText, jobDescription });
+  return res.data;
 }
 
 // ── Full resume rewrite ───────────────────────────────────────────────────────
 
 export async function rewriteResume(resumeText, aiResult) {
-  const improvements = aiResult.improvements?.join('\n- ') || '';
-  const missingKw    = aiResult.missingKeywords?.join(', ') || '';
-
-  const prompt = `You are an expert resume writer. Rewrite the resume below applying ALL these improvements:
-- Fix all weak bullet points: start with strong action verbs and include numbers/metrics where possible
-- Remove all personal pronouns (I, me, my, we, our)
-- Add these missing keywords naturally where relevant: ${missingKw}
-- Apply these specific improvements:
-- ${improvements}
-- Every bullet must follow: Action Verb + Task + Result/Impact (with numbers if possible)
-- Keep all real information — do NOT invent fake companies, degrees, or dates
-- Preserve the original structure: same sections in same order
-
-Return the rewritten resume as plain text only. Keep section headings in ALL CAPS. Use bullet points starting with •.
-
-Original resume:
-"""
-${resumeText.slice(0, 3000)}
-"""`;
-
-  const res = await groq.chat.completions.create({
-    model: MODEL,
-    messages: [
-      { role: 'system', content: 'You are an expert resume writer. Return only the rewritten resume text, no commentary.' },
-      { role: 'user',   content: prompt },
-    ],
-    temperature: 0.4,
-    max_tokens: 2000,
-  });
-
-  return res.choices[0].message.content.trim();
+  const res = await api.post('/ai/resume/rewrite', { resumeText, aiResult });
+  return res.data.text;
 }
 
 // ── Generate PDF from rewritten text ─────────────────────────────────────────

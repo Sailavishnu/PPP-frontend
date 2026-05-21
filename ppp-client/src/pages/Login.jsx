@@ -20,8 +20,8 @@ export default function Login() {
     setError('');
     try {
       const res = await login({ email: form.email, password: form.password });
-      setAuth(res.data.user, res.data.token);
-      navigate(res.data.user.onboardingComplete ? '/app/dashboard' : '/onboarding/1');
+      setAuth(res.data.user);
+      navigate(res.data.user.onboardingComplete ? '/app/home' : '/onboarding/1');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
     } finally {

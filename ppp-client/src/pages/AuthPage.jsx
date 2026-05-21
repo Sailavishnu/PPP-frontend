@@ -190,16 +190,18 @@ function GoogleBtn({ onClick, loading }) {
 /* ── Google Profile Completion Modal — same layout as SignupForm, no password ── */
 function GoogleProfileModal({ onComplete }) {
   const [form, setForm] = useState({
-    college:'', branch:'', gradYear:'2027', currentYear:'3rd',
+    college:'', branch:'', phone:'', currentYear:'3rd',
   });
   const [cQ, setCQ]           = useState('');
   const [drop, setDrop]       = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const dropRef = useRef(null);
 
   const filtered = COLLEGES.filter(c => c.toLowerCase().includes(cQ.toLowerCase()) && cQ.length > 0);
-  const canSubmit = form.college && form.branch && !loading;
+  const phoneValid = !form.phone || /^[6-9]\d{9}$/.test(form.phone);
+  const canSubmit = form.college && form.branch && phoneValid && !loading;
 
   useEffect(() => {
     const h = e => { if (dropRef.current && !dropRef.current.contains(e.target)) setDrop(false); };
@@ -213,12 +215,14 @@ function GoogleProfileModal({ onComplete }) {
     setError('');
     setLoading(true);
     try {
-      const res = await apiSaveOnboarding({
-        college:        form.college,
-        branch:         form.branch,
-        currentYear:    form.currentYear,
-        targetGradYear: form.gradYear,
-      });
+      const payload = {
+        college:     form.college,
+        branch:      form.branch,
+        currentYear: form.currentYear,
+      };
+      if (form.phone) payload.phone = form.phone;
+
+      const res = await apiSaveOnboarding(payload);
       onComplete(res.data.user);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save profile.');
@@ -233,19 +237,15 @@ function GoogleProfileModal({ onComplete }) {
       display:'flex', alignItems:'center', justifyContent:'center', padding:16,
       overflowY:'auto',
     }}>
-      {/* Same card shape as signup — 920px wide, sidebar + right panel */}
       <div style={{
         width:920, maxWidth:'97vw',
         borderRadius:22, overflow:'hidden',
         margin:'auto',
         display:'flex',
-        background:'rgba(255,255,255,0.96)',
-        backdropFilter:'blur(60px) saturate(200%) brightness(1.05)',
-        WebkitBackdropFilter:'blur(60px) saturate(200%) brightness(1.05)',
-        border:'1px solid rgba(255,255,255,1)',
-        boxShadow:'0 0 0 1px rgba(99,102,241,0.08), 0 32px 80px rgba(0,0,0,0.14), 0 8px 24px rgba(99,102,241,0.10)',
+        background:'rgba(255,255,255,0.85)',
+        border:'1px solid rgba(255,255,255,0.35)',
+        boxShadow:'0 32px 80px rgba(0,0,0,0.35)',
       }}>
-
         {/* ── Sidebar ── */}
         <div style={{
           width:210, flexShrink:0,
@@ -322,21 +322,42 @@ function GoogleProfileModal({ onComplete }) {
               )}
             </div>
 
-            {/* Branch + Grad Year */}
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
-              <div>
-                <FL>Branch</FL>
-                <GS sm value={form.branch} onChange={e=>setForm(f=>({...f,branch:e.target.value}))} required>
-                  <option value="" disabled style={{background:'#fff',color:'#999'}}>Select branch</option>
-                  {BRANCHES.map(b=><option key={b} value={b} style={{background:'#fff',color:T}}>{b}</option>)}
-                </GS>
-              </div>
-              <div>
-                <FL>Graduation Year</FL>
-                <GS sm value={form.gradYear} onChange={e=>setForm(f=>({...f,gradYear:e.target.value}))}>
-                  {GRAD_YEARS.map(y=><option key={y} value={y} style={{background:'#fff',color:T}}>{y}</option>)}
-                </GS>
-              </div>
+            {/* Branch */}
+            <div style={{ marginBottom:10 }}>
+              <FL>Branch</FL>
+              <GS sm value={form.branch} onChange={e=>setForm(f=>({...f,branch:e.target.value}))} required>
+                <option value="" disabled style={{background:'#fff',color:'#999'}}>Select branch</option>
+                {BRANCHES.map(b=><option key={b} value={b} style={{background:'#fff',color:T}}>{b}</option>)}
+              </GS>
+            </div>
+
+            {/* Mobile */}
+            <div style={{ marginBottom:12 }}>
+              <FL>Mobile (optional)</FL>
+              <GF sm type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10}
+                placeholder="9876543210"
+                value={form.phone}
+                onKeyDown={e=>{
+                  if (e.key.length === 1 && !/\d/.test(e.key)) e.preventDefault();
+                }}
+                onChange={e=>{
+                  const digits = e.target.value.replace(/\D/g,'').slice(0,10);
+                  setForm(f=>({...f,phone:digits}));
+                  if (!digits || /^[6-9]\d{9}$/.test(digits)) setPhoneError('');
+                }}
+                onBlur={()=>setPhoneError(form.phone && !/^[6-9]\d{9}$/.test(form.phone) ? 'Enter a valid 10-digit Indian mobile' : '')}
+                onPaste={e=>{
+                  e.preventDefault();
+                  const digits = (e.clipboardData.getData('text') || '').replace(/\D/g,'').slice(-10);
+                  setForm(f=>({...f,phone:digits}));
+                  if (!digits || /^[6-9]\d{9}$/.test(digits)) setPhoneError('');
+                }}
+                style={{ borderColor: phoneError ? DANGER : GBDR }}/>
+              {phoneError && (
+                <p style={{ fontSize:11, color:DANGER, margin:'3px 0 0', fontFamily:JK, fontWeight:600 }}>
+                  {phoneError}
+                </p>
+              )}
             </div>
 
             {/* Current Year */}
@@ -442,8 +463,8 @@ function LoginForm({ onSwitchToSignup, onGoogleNeedsProfile }) {
     setLoading(true);
     try {
       const res = await apiLogin({ email: form.email, password: form.password });
-      setAuth(res.data.user, res.data.token);
-      navigate(res.data.user.onboardingComplete ? '/app/dashboard' : '/onboarding/1');
+      setAuth(res.data.user);
+      navigate(res.data.user.onboardingComplete ? '/app/home' : '/onboarding/1');
     } catch (err) {
       const code = err.response?.data?.code;
       if (code === 'UNVERIFIED') {
@@ -462,11 +483,11 @@ function LoginForm({ onSwitchToSignup, onGoogleNeedsProfile }) {
       setGLoading(true);
       try {
         const res = await apiGoogleAuth({ access_token });
-        setAuth(res.data.user, res.data.token);
+        setAuth(res.data.user);
         if (res.data.needsProfile) {
-          onGoogleNeedsProfile(res.data.token, res.data.user);
+          onGoogleNeedsProfile(res.data.user);
         } else {
-          navigate(res.data.user.onboardingComplete ? '/app/dashboard' : '/onboarding/1');
+          navigate(res.data.user.onboardingComplete ? '/app/home' : '/onboarding/1');
         }
       } catch (err) {
         if (err.response?.data?.code === 'USE_PASSWORD') {
@@ -607,7 +628,11 @@ function SignupForm({ onSwitchToLogin }) {
       };
       if (form.phone) payload.phone = form.phone;
       const res = await apiSignup(payload);
-      setAuth(res.data.user, res.data.token);
+      if (!res.data.user) {
+        setError(res.data.message || 'Please verify your email to continue.');
+        return;
+      }
+      setAuth(res.data.user);
       navigate('/onboarding/1');
     } catch (err) {
       const msg = err.response?.data?.message || 'Signup failed. Please try again.';
@@ -842,14 +867,14 @@ export default function AuthPage() {
   };
 
   // Called by both LoginForm & SignupForm when Google returns needsProfile:true
-  const handleGoogleNeedsProfile = (token, user) => {
-    setAuth(user, token);   // store token so the profile-save request is authenticated
+  const handleGoogleNeedsProfile = (user) => {
+    setAuth(user);
     setGoogleModal(true);
   };
 
   // Called when modal saves successfully
   const handleProfileComplete = updatedUser => {
-    setAuth(updatedUser, useAuthStore.getState().token);
+    setAuth(updatedUser);
     setGoogleModal(false);
     navigate('/onboarding/1');
   };
