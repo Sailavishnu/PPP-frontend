@@ -166,24 +166,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="rounded-2xl border border-[#DCE3F2] dark:border-[#2A2F47] bg-white/80 dark:bg-[#111829]/70 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-[#090E1A] dark:text-[#EEF2FF]">What is available in menu 📌</h2>
-        <p className="text-sm text-[#3D4A70] dark:text-[#95A3CB] mt-1">Short and simple notes about each section.</p>
-
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {MENU_NOTES.map((item) => (
-            <Link
-              key={item.title}
-              to={item.to}
-              className="rounded-xl border border-[#E3EAF8] dark:border-[#2E3754] bg-[#F9FBFF] dark:bg-[#121A31] px-4 py-3 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors"
-            >
-              <div className="text-sm font-semibold text-[#101833] dark:text-[#E6ECFF]">{item.title}</div>
-              <div className="text-xs text-[#41507B] dark:text-[#96A5D0] mt-1 leading-relaxed">{item.note}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
