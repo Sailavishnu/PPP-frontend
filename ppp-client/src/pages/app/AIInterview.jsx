@@ -344,20 +344,6 @@ function InterviewSession({ config, onFinish }) {
               </div>
             )}
 
-            {/* Score + feedback */}
-            {turn.scores && (
-              <div className="ml-11 rounded-xl bg-[#F0F2FF] dark:bg-[#0d1520]
-                              border border-indigo-200 dark:border-indigo-500/20 p-4 space-y-3">
-                <div className="flex items-center justify-around">
-                  <ScoreBadge label="Content"    value={turn.scores.content} />
-                  <ScoreBadge label="Clarity"    value={turn.scores.clarity} />
-                  <ScoreBadge label="Confidence" value={turn.scores.confidence} />
-                </div>
-                <p className="text-xs text-[#3d4468] dark:text-[#8890A8] leading-relaxed border-t border-indigo-200 dark:border-indigo-500/20 pt-3">
-                  {turn.feedback}
-                </p>
-              </div>
-            )}
           </div>
         ))}
 
@@ -548,7 +534,7 @@ export default function AIInterview() {
       <div>
         <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">AI Interview</h1>
         <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">
-          Practice with an AI interviewer — real-time scoring on content, clarity & confidence
+          Practice with an AI interviewer and review your scores after the session ends
         </p>
       </div>
 
