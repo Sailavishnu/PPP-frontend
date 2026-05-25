@@ -28,7 +28,7 @@ const ORBIT_ITEMS = [
 
 const MENU_NOTES = [
   { to: '/app/roadmap', title: 'Roadmap', note: 'Get a step-by-step plan based on your target and time.' },
-  { to: '/app/dashboard', title: 'Analytics', note: 'See your progress, XP, streak and daily completion.' },
+  { to: '/app/dashboard', title: 'Dashboard', note: 'See your live progress, weak areas, streak and next actions.' },
   { to: '/app/subjects', title: 'Subjects', note: 'Learn each topic clearly with diagrams, then take tests to check your skill.' },
   { to: '/app/aptitude', title: 'Aptitude', note: 'Practice quant, logical and verbal sections with topic-wise tests.' },
   { to: '/app/resume', title: 'Resume', note: 'Run ATS checks, improve bullet points and create a better resume.' },
@@ -77,7 +77,7 @@ export default function Home() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-[#DCE3F2] dark:border-[#2A2F47] bg-gradient-to-br from-[#EFF5FF] via-[#EEF1FF] to-[#F4EEFF] dark:from-[#12172A] dark:via-[#101A33] dark:to-[#1F1738] p-6 sm:p-8">
+      <section className="rounded-3xl border border-[#DCE3F2] dark:border-[#2A2F47] bg-gradient-to-br from-[#EFF5FF] via-[#EEF1FF] to-[#F4EEFF] dark:from-[#12172A] dark:via-[#101A33] dark:to-[#1F1738] p-6 sm:p-8 lg:p-10">
         <div className="flex items-center gap-2 mb-2 text-indigo-600 dark:text-indigo-300 text-xs font-semibold uppercase tracking-wider">
           <House size={14} />
           Home
@@ -92,26 +92,26 @@ export default function Home() {
           <p className="text-sm text-[#2E3D63] dark:text-[#A9B7DE] transition-all duration-300">{QUOTES[quoteIndex]}</p>
         </div>
 
-        <div className="mt-7 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-6 items-center">
+        <div className="mt-7 grid grid-cols-1 lg:grid-cols-[minmax(220px,1fr)_auto_minmax(220px,1fr)] gap-8 items-center">
           <div className="hidden lg:block space-y-3">
-            <div className="rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
+            <div className="max-w-[280px] rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
               <div className="text-xs uppercase tracking-wider text-indigo-500 dark:text-indigo-300 font-semibold">Today Utility</div>
               <div className="text-sm font-semibold text-[#142043] dark:text-[#E6ECFF] mt-1">Pick one thing and finish it ✅</div>
               <div className="text-xs text-[#42507A] dark:text-[#97A5CF] mt-1">Even 45 focused minutes gives real growth.</div>
             </div>
-            <div className="rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
+            <div className="max-w-[280px] rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
               <div className="text-sm font-semibold text-[#142043] dark:text-[#E6ECFF]">Placement Mindset 💙</div>
               <div className="text-xs text-[#42507A] dark:text-[#97A5CF] mt-1">Consistency beats intensity. Show up daily.</div>
             </div>
           </div>
 
-          <div className="mt-0">
+          <div className="mt-0 lg:justify-self-center lg:translate-x-4">
             <div className="hidden md:block">
-              <div className="relative mx-auto h-[360px] w-[360px]">
+              <div className="relative mx-auto h-[390px] w-[390px]">
               <div className="absolute inset-0 rounded-full border border-[#C9D6F8] dark:border-[#33406A]" />
               <div className="absolute inset-[18px] rounded-full border border-dashed border-[#D4DDF6] dark:border-[#3A4464]" />
 
-              <div className="absolute left-1/2 top-1/2 h-[150px] w-[150px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-500/25 flex flex-col items-center justify-center text-center p-4">
+              <div className="absolute left-1/2 top-1/2 h-[156px] w-[156px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-500/25 flex flex-col items-center justify-center text-center p-4">
                 <div className="text-xs uppercase tracking-wider opacity-90">PPP Provides</div>
                 <div className="text-sm font-semibold mt-1">Complete Placement Prep</div>
                 <Sparkles size={14} className="mt-1.5 opacity-85" />
@@ -148,8 +148,8 @@ export default function Home() {
           </div>
         </div>
 
-          <div className="hidden lg:block space-y-3">
-            <div className="rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
+          <div className="hidden lg:block space-y-3 lg:justify-self-end lg:translate-x-4">
+            <div className="max-w-[280px] rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
               <div className="text-sm font-semibold text-[#142043] dark:text-[#E6ECFF]">Quick Actions ⚡</div>
               <div className="mt-2 space-y-2">
                 {QUICK_ACTIONS.map((item) => (
@@ -160,7 +160,7 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <div className="rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
+            <div className="max-w-[280px] rounded-2xl border border-[#D9E3FA] dark:border-[#2D3658] bg-white/65 dark:bg-[#121A31]/70 p-4">
               <div className="text-xs text-[#42507A] dark:text-[#97A5CF]">Keep going. You are closer than you think. 🙌</div>
             </div>
           </div>

@@ -4,13 +4,13 @@ import { useAuthStore } from '../../store/authStore';
 import { useCommunityStore } from '../../store/communityStore';
 import {
   House, LayoutDashboard, Map, BookOpen, Calculator, FileText,
-  Mic, Bot, Building2, Users, Library, MessageSquare, X
+  Mic, Bot, Building2, Users, Library, MessageSquare, History, X
 } from 'lucide-react';
 
 const NAV = [
   { to: '/app/home',         icon: House,           label: 'Home' },
   { to: '/app/roadmap',      icon: Map,             label: 'Roadmap' },
-  { to: '/app/dashboard',    icon: LayoutDashboard, label: 'Analytics' },
+  { to: '/app/dashboard',    icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/app/subjects',     icon: BookOpen,        label: 'Subjects' },
   { to: '/app/aptitude',     icon: Calculator,      label: 'Aptitude' },
   { to: '/app/resume',       icon: FileText,        label: 'Resume' },
@@ -18,6 +18,7 @@ const NAV = [
   { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview' },
   { to: '/app/companies',    icon: Building2,       label: 'Companies' },
   { to: '/app/community',    icon: Users,           label: 'Community' },
+  { to: '/app/history',      icon: History,         label: 'History' },
   { to: '/app/messages',     icon: MessageSquare,   label: 'Messages', unreadBadge: true },
   { to: '/app/resources',    icon: Library,         label: 'Resources' },
 ];

@@ -1,191 +1,563 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Award,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Flame,
+  Layers3,
+  Sparkles,
+  Target,
+  Trophy,
+  Zap,
+} from 'lucide-react';
 import Card from '../../components/common/Card';
-import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
-import RankBadge from '../../components/common/RankBadge';
 import { useAuthStore } from '../../store/authStore';
-import { MOCK_SR_QUEUE, MOCK_DSA_PROBLEMS, MOCK_USER, XP_ACTIONS, getRank, getNextRank, xpProgress } from '../../data/mockData';
-import { CheckCircle, Clock, BookOpen, Flame, Target, TrendingUp, Star, Zap } from 'lucide-react';
 import { useCardAnimate } from '../../hooks/useCardAnimate';
+import { fetchDashboard } from '../../services/dashboardService';
 
-const TODAY_TASKS = [
-  { id: 1, type: 'learn', label: 'Read: Linked List reversal patterns', done: true, time: '20 min' },
-  { id: 2, type: 'practice', label: 'Solve: Reverse Linked List (LC #206)', done: true, time: '15 min' },
-  { id: 3, type: 'practice', label: 'Solve: LRU Cache (LC #146)', done: false, time: '25 min' },
-  { id: 4, type: 'revise', label: 'Revise: Two Sum (SR due)', done: false, time: '5 min' },
-  { id: 5, type: 'test', label: 'Mini-test: Stack & Queue (5 questions)', done: false, time: '10 min' },
-];
+const SKILL_META = {
+  dsa: { label: 'DSA', color: 'from-indigo-500 to-violet-500' },
+  aptitude: { label: 'Aptitude', color: 'from-amber-500 to-orange-500' },
+  coreCS: { label: 'Core CS', color: 'from-sky-500 to-cyan-500' },
+  oops: { label: 'OOPs', color: 'from-emerald-500 to-teal-500' },
+  communication: { label: 'Communication', color: 'from-rose-500 to-pink-500' },
+};
 
-const SKILL_BARS = [
-  { label: 'DSA', value: 55, color: 'from-indigo-500 to-violet-600' },
-  { label: 'Aptitude', value: 60, color: 'from-amber-500 to-orange-500' },
-  { label: 'Core CS', value: 45, color: 'from-blue-500 to-cyan-500' },
-  { label: 'OOPs', value: 50, color: 'from-emerald-500 to-teal-500' },
-  { label: 'Communication', value: 65, color: 'from-pink-500 to-rose-500' },
-];
+function formatDate(value) {
+  if (!value) return 'Not set';
+  return new Date(value).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
-const typeIcon = { learn: '📖', practice: '💻', revise: '🔄', test: '🧪' };
-const typeBadge = { learn: 'info', practice: 'accent', revise: 'warning', test: 'success' };
+function formatShortDate(value) {
+  if (!value) return 'Never';
+  return new Date(value).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function formatMinutes(value) {
+  if (!value) return '0m';
+  if (value >= 60) {
+    const hours = Math.floor(value / 60);
+    const mins = value % 60;
+    return mins ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+  return `${value}m`;
+}
+
+function scoreTone(score) {
+  if (score >= 75) return 'text-emerald-500';
+  if (score >= 55) return 'text-amber-500';
+  return 'text-rose-500';
+}
+
+function toneClasses(tone) {
+  if (tone === 'positive') return 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/10 dark:text-emerald-300';
+  if (tone === 'warning') return 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/10 dark:text-amber-300';
+  return 'border-[#DCE3F2] bg-[#F7F9FF] text-[#334264] dark:border-[#272A38] dark:bg-[#13131f] dark:text-[#A6B0D0]';
+}
+
+function actionToneClasses(kind) {
+  if (kind === 'success') return 'border-emerald-200 bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-900/10';
+  if (kind === 'warning') return 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/10';
+  return 'border-[#DCE3F2] bg-[#F7F9FF] dark:border-[#272A38] dark:bg-[#13131f]';
+}
+
+function WeeklyTrendChart({ points }) {
+  const width = 340;
+  const height = 180;
+  const padX = 18;
+  const top = 18;
+  const bottom = 36;
+  const barWidth = 24;
+  const maxSessions = Math.max(1, ...points.map((point) => point.sessions || 0));
+  const usableHeight = height - top - bottom;
+  const step = (width - padX * 2) / Math.max(1, points.length);
+
+  const linePath = points
+    .map((point, index) => {
+      const x = padX + step * index + (step / 2);
+      const y = top + ((100 - (point.accuracy || 0)) / 100) * usableHeight;
+      return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+    })
+    .join(' ');
+
+  return (
+    <div className="space-y-3">
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44">
+        <defs>
+          <linearGradient id="sessionsFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+
+        {[0, 25, 50, 75, 100].map((tick) => {
+          const y = top + ((100 - tick) / 100) * usableHeight;
+          return (
+            <g key={tick}>
+              <line x1={padX} x2={width - padX} y1={y} y2={y} stroke="currentColor" strokeOpacity="0.08" />
+              <text x={4} y={y + 4} fontSize="10" fill="currentColor" opacity="0.45">{tick}</text>
+            </g>
+          );
+        })}
+
+        {points.map((point, index) => {
+          const x = padX + step * index + (step - barWidth) / 2;
+          const barHeight = ((point.sessions || 0) / maxSessions) * usableHeight;
+          const y = top + usableHeight - barHeight;
+          return (
+            <g key={point.date}>
+              <rect
+                x={x}
+                y={y}
+                width={barWidth}
+                height={Math.max(barHeight, 6)}
+                rx="10"
+                fill="url(#sessionsFill)"
+              />
+              <text x={x + barWidth / 2} y={height - 12} textAnchor="middle" fontSize="10" fill="currentColor" opacity="0.55">
+                {point.label}
+              </text>
+            </g>
+          );
+        })}
+
+        <path d={linePath} fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        {points.map((point, index) => {
+          const x = padX + step * index + (step / 2);
+          const y = top + ((100 - (point.accuracy || 0)) / 100) * usableHeight;
+          return <circle key={`${point.date}-dot`} cx={x} cy={y} r="4" fill="#f59e0b" />;
+        })}
+      </svg>
+
+      <div className="flex flex-wrap gap-3 text-xs text-[#3d4468] dark:text-[#8890A8]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
+          Sessions
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+          Accuracy
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SummaryCard({ icon: Icon, label, value, sub, accent }) {
+  return (
+    <Card className="p-4">
+      <div className={`mb-2 ${accent}`}><Icon size={19} /></div>
+      <div className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{value}</div>
+      <div className="text-xs font-medium text-[#1e2340] dark:text-[#9096B0]">{label}</div>
+      <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-0.5">{sub}</div>
+    </Card>
+  );
+}
+
+function LoadingState() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="h-28 rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] animate-pulse" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 h-[480px] rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] animate-pulse" />
+        <div className="h-[480px] rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] animate-pulse" />
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
-  const { user } = useAuthStore();
+  const authUser = useAuthStore((state) => state.user);
   const animRef = useCardAnimate();
-  const xp = user?.xp ?? MOCK_USER.xp;
-  const rank = getRank(xp);
-  const next = getNextRank(xp);
-  const pct = xpProgress(xp);
-  const readiness = Math.round(SKILL_BARS.reduce((a, b) => a + b.value, 0) / SKILL_BARS.length);
-  const doneToday = TODAY_TASKS.filter(t => t.done).length;
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await fetchDashboard();
+        if (active) setDashboard(res.data);
+      } catch (err) {
+        if (active) setError(err.response?.data?.message || err.message || 'Failed to load dashboard.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) {
+    return <div ref={animRef}><LoadingState /></div>;
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-4" ref={animRef}>
+        <div>
+          <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Dashboard</h1>
+          <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">Your real progress, trends, and next actions should appear here.</p>
+        </div>
+        <Card className="p-5 border border-rose-200 bg-rose-50 dark:border-rose-900/40 dark:bg-rose-900/10">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="text-rose-500 mt-0.5" size={18} />
+            <div>
+              <div className="font-semibold text-rose-700 dark:text-rose-300">Dashboard unavailable</div>
+              <p className="text-sm text-rose-700/80 dark:text-rose-300/80 mt-1">{error}</p>
+            </div>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const user = dashboard?.user || {};
+  const summary = dashboard?.summary || {};
+  const moduleMetrics = dashboard?.moduleMetrics || [];
+  const weakTopics = dashboard?.weakTopics || [];
+  const actionItems = dashboard?.actionItems || [];
+  const insights = dashboard?.insights || [];
+  const weeklyTrend = dashboard?.weeklyTrend || [];
+  const recentActivity = dashboard?.recentActivity || [];
+  const xpActions = dashboard?.xpActions || [];
+  const skillVector = user.skillVector || {};
+  const firstName = (user.name || authUser?.name || 'Student').split(' ')[0];
+
+  const skillBars = Object.entries(SKILL_META).map(([key, meta]) => ({
+    key,
+    ...meta,
+    value: Math.round((skillVector[key] || 0) * 100),
+  }));
 
   return (
     <div className="space-y-6" ref={animRef}>
-      {/* Greeting */}
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Good morning, {user?.name?.split(' ')[0] ?? 'Student'} 👋</h1>
-          <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">Stage 2 · {47} days to target drive · You're on track</p>
+          <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Good to see you, {firstName}</h1>
+          <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">
+            Stage {user.currentStage || 1}
+            {summary.daysToTarget == null ? ' · Set a target date in onboarding to unlock deadline tracking' : ` · ${summary.daysToTarget > 0 ? `${summary.daysToTarget} days to target` : 'Target date reached'}`}
+            {user.targetCompanies?.length ? ` · ${user.targetCompanies.join(', ')}` : ''}
+          </p>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 font-semibold">
-          <Flame size={16} /> {user?.streak ?? 14} day streak
+        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold">
+          <Flame size={16} />
+          {user.streak || 0} day streak
         </div>
       </div>
 
-      {/* XP / Rank card */}
-      <Card i={0} className="p-5 overflow-hidden relative">
-        <div className="absolute inset-0 opacity-5" style={{ background: `radial-gradient(ellipse at 80% 50%, ${rank.color}, transparent 70%)` }}/>
-        <div className="relative flex items-center gap-5 flex-wrap">
-          <div className="text-5xl select-none">{rank.icon}</div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-lg font-bold" style={{ color: rank.color }}>{rank.label}</span>
-              <span className="text-xs text-[#3d4468] dark:text-[#8890A8]">rank</span>
+      <Card className="p-5 overflow-hidden relative">
+        <div className="absolute inset-0 opacity-70 bg-[radial-gradient(circle_at_top_right,_rgba(79,70,229,0.14),_transparent_42%),radial-gradient(circle_at_bottom_left,_rgba(245,158,11,0.12),_transparent_36%)]" />
+        <div className="relative grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-5">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-indigo-500 dark:text-indigo-300 font-semibold">
+              <Sparkles size={13} />
+              Live dashboard
             </div>
-            <div className="text-sm text-[#3d4468] dark:text-[#8890A8] mb-2">{rank.perks}</div>
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-2 rounded-full bg-[#E2E6F0] dark:bg-[#272A38] overflow-hidden">
-                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: rank.color }}/>
+            <div className="flex flex-wrap items-end gap-4">
+              <div>
+                <div className={`text-5xl font-bold ${scoreTone(summary.readinessScore || 0)}`}>{summary.readinessScore || 0}%</div>
+                <div className="text-sm text-[#3d4468] dark:text-[#8890A8] mt-1">Placement readiness based on your real saved sessions</div>
               </div>
-              <span className="text-xs font-semibold text-[#1e2340] dark:text-[#9096B0] whitespace-nowrap">{xp} XP</span>
+              <div className="rounded-2xl bg-white/70 dark:bg-white/5 border border-white/70 dark:border-white/10 px-4 py-3">
+                <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">XP</div>
+                <div className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{user.xp || 0}</div>
+                <div className="text-[11px] text-[#3d4468] dark:text-[#8890A8]">
+                  {summary.xpToNextMilestone > 0 ? `${summary.xpToNextMilestone} XP to next milestone` : 'Top milestone reached'}
+                </div>
+              </div>
             </div>
-            {next && <p className="text-[11px] text-[#3d4468] dark:text-[#8890A8] mt-1">{next.minXP - xp} XP to {next.icon} {next.label}</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {insights.map((insight) => (
+                <div key={insight.id} className={`rounded-2xl border px-4 py-3 text-sm leading-relaxed ${toneClasses(insight.tone)}`}>
+                  {insight.text}
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="text-right flex-shrink-0">
-            <div className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{xp}</div>
-            <div className="text-xs text-[#3d4468] dark:text-[#8890A8] flex items-center gap-1 justify-end"><Star size={10} fill="#FFD700" stroke="#FFD700"/> Total XP</div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <SummaryCard
+              icon={Target}
+              label="Today"
+              value={`${summary.todaySessions || 0} sessions`}
+              sub={`${summary.todayMinutes || 0} min logged`}
+              accent="text-indigo-500"
+            />
+            <SummaryCard
+              icon={CheckCircle2}
+              label="Accuracy"
+              value={`${summary.overallAccuracy || 0}%`}
+              sub={`${summary.totalQuestions || 0} questions tracked`}
+              accent="text-emerald-500"
+            />
+            <SummaryCard
+              icon={Layers3}
+              label="Coverage"
+              value={`${summary.modulesStarted || 0}/${summary.moduleCount || 0}`}
+              sub="modules started"
+              accent="text-sky-500"
+            />
+            <SummaryCard
+              icon={Clock3}
+              label="Practice Time"
+              value={formatMinutes(summary.totalMinutes || 0)}
+              sub={`${summary.totalSessions || 0} saved sessions`}
+              accent="text-amber-500"
+            />
           </div>
         </div>
       </Card>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { icon: Target, label: 'Readiness', value: `${readiness}%`, sub: '+3% this week', color: 'text-indigo-500' },
-          { icon: CheckCircle, label: 'Today', value: `${doneToday}/${TODAY_TASKS.length}`, sub: 'tasks done', color: 'text-emerald-500' },
-          { icon: BookOpen, label: 'Solved', value: '42', sub: 'problems total', color: 'text-blue-500' },
-          { icon: Clock, label: 'SR Queue', value: MOCK_SR_QUEUE.length.toString(), sub: 'due today', color: 'text-amber-500' },
-        ].map((s, idx) => (
-          <Card key={s.label} i={idx + 1} className="p-4">
-            <div className={`${s.color} mb-2`}><s.icon size={20} /></div>
-            <div className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{s.value}</div>
-            <div className="text-xs font-medium text-[#1e2340] dark:text-[#9096B0]">{s.label}</div>
-            <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-0.5">{s.sub}</div>
-          </Card>
-        ))}
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Today's Plan */}
-        <div className="lg:col-span-2 space-y-4">
-          <Card i={5} className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Today's Plan</h2>
-              <Badge variant="accent">{doneToday}/{TODAY_TASKS.length} done</Badge>
-            </div>
-            <div className="space-y-2">
-              {TODAY_TASKS.map(task => (
-                <div key={task.id} className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${task.done ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/10 opacity-60' : 'border-[#E2E6F0] dark:border-[#272A38] hover:border-[#C8D0E0] dark:hover:border-[#363A50]'}`}>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${task.done ? 'bg-emerald-500 text-white' : 'bg-white/30 dark:bg-white/08 text-[#3d4468] dark:text-[#8890A8]'}`}>
-                    {task.done ? '✓' : typeIcon[task.type]}
-                  </div>
-                  <span className={`flex-1 text-sm ${task.done ? 'line-through text-[#3d4468] dark:text-[#8890A8]' : 'text-[#07090f] dark:text-[#F0F2FF]'}`}>{task.label}</span>
-                  <Badge variant={typeBadge[task.type]}>{task.time}</Badge>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* SR Queue */}
-          {MOCK_SR_QUEUE.length > 0 && (
-            <Card className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">🔄 Spaced Repetition Queue</h2>
-                <Badge variant="warning">{MOCK_SR_QUEUE.length} due</Badge>
-              </div>
-              <div className="space-y-2">
-                {MOCK_SR_QUEUE.map(p => (
-                  <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl border border-[#E2E6F0] dark:border-[#272A38] hover:border-[#C8D0E0] dark:hover:border-[#363A50] transition-all">
-                    <div className="flex-1">
-                      <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">{p.title}</div>
-                      <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">{p.topic} · {p.difficulty}</div>
-                    </div>
-                    <Badge variant={p.dueIn === 'Today' ? 'danger' : 'warning'}>{p.dueIn}</Badge>
-                    <Button size="sm" variant="ghost">Revise</Button>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-        </div>
-
-        {/* Right column */}
-        <div className="space-y-4">
-          {/* Readiness Radar */}
+        <div className="lg:col-span-2 space-y-6">
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Readiness Radar</h2>
-              <span className="text-2xl font-bold gradient-text">{readiness}%</span>
+              <div>
+                <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Action Plan</h2>
+                <p className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">Generated from real usage, weak areas, and today&apos;s activity</p>
+              </div>
+              <Badge variant="accent">{actionItems.length} next steps</Badge>
             </div>
             <div className="space-y-3">
-              {SKILL_BARS.map(s => (
-                <div key={s.label}>
+              {actionItems.map((item) => (
+                <div key={item.id} className={`rounded-2xl border p-4 flex items-center justify-between gap-4 ${actionToneClasses(item.kind)}`}>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2.5 h-2.5 rounded-full ${item.done ? 'bg-emerald-500' : item.kind === 'warning' ? 'bg-amber-500' : 'bg-indigo-500'}`} />
+                      <div className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">{item.title}</div>
+                    </div>
+                    <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">{item.detail}</div>
+                  </div>
+                  <Link
+                    to={item.route}
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-colors"
+                  >
+                    Open
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Weekly Consistency</h2>
+                <p className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">Bars show sessions per day. The line shows daily accuracy.</p>
+              </div>
+              <div className="text-right">
+                <div className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{summary.todayMinutes || 0}m</div>
+                <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">logged today</div>
+              </div>
+            </div>
+            <WeeklyTrendChart points={weeklyTrend} />
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Module Progress</h2>
+                <p className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">Every module below uses your saved backend results only.</p>
+              </div>
+              <Badge variant="info">{summary.avgScore || 0}% average</Badge>
+            </div>
+            <div className="space-y-4">
+              {moduleMetrics.map((module) => (
+                <div key={module.id} className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] p-4">
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <div>
+                      <div className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">{module.label}</div>
+                      <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">
+                        {module.sessions} sessions · {module.questions} questions · best {module.bestScore}%
+                      </div>
+                    </div>
+                    <Link
+                      to={module.route}
+                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-300 hover:underline"
+                    >
+                      Practice
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-[#1e2340] dark:text-[#9096B0]">Average score</span>
+                        <span className={`font-semibold ${scoreTone(module.avgScore)}`}>{module.avgScore}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#E2E6F0] dark:bg-[#272A38] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full bg-gradient-to-r ${
+                            module.id === 'subject' ? 'from-indigo-500 to-violet-500'
+                              : module.id === 'aptitude' ? 'from-amber-500 to-orange-500'
+                                : 'from-rose-500 to-pink-500'
+                          }`}
+                          style={{ width: `${module.avgScore}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">
+                      Last active: {formatShortDate(module.lastTakenAt)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Skill Readiness</h2>
+              <span className="text-2xl font-bold gradient-text">{summary.readinessScore || 0}%</span>
+            </div>
+            <div className="space-y-3">
+              {skillBars.map((skill) => (
+                <div key={skill.key}>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#1e2340] dark:text-[#9096B0]">{s.label}</span>
-                    <span className="font-medium text-[#07090f] dark:text-[#F0F2FF]">{s.value}%</span>
+                    <span className="text-[#1e2340] dark:text-[#9096B0]">{skill.label}</span>
+                    <span className="font-medium text-[#07090f] dark:text-[#F0F2FF]">{skill.value}%</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-[#E2E6F0] dark:bg-[#272A38] overflow-hidden">
-                    <div className={`h-full rounded-full bg-gradient-to-r ${s.color} transition-all`} style={{ width: `${s.value}%` }} />
+                    <div className={`h-full rounded-full bg-gradient-to-r ${skill.color}`} style={{ width: `${skill.value}%` }} />
                   </div>
                 </div>
               ))}
             </div>
           </Card>
 
-          {/* XP Earn Guide */}
           <Card className="p-5">
-            <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-3 flex items-center gap-2"><Zap size={15} className="text-amber-500"/> Earn XP</h2>
-            <div className="space-y-1.5">
-              {XP_ACTIONS.slice(0, 6).map(a => (
-                <div key={a.id} className="flex items-center justify-between text-xs">
-                  <span className="text-[#1e2340] dark:text-[#9096B0]">{a.icon} {a.label}</span>
-                  <span className="font-bold text-amber-500">+{a.xp}</span>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Weak Topics</h2>
+              <Badge variant={weakTopics.length ? 'warning' : 'success'}>
+                {weakTopics.length ? `${weakTopics.length} tracked` : 'No risk'}
+              </Badge>
+            </div>
+            <div className="space-y-3">
+              {weakTopics.length === 0 && (
+                <div className="text-sm text-[#3d4468] dark:text-[#8890A8]">
+                  Keep practicing. Weak-topic detection becomes useful after a few repeated attempts.
+                </div>
+              )}
+              {weakTopics.map((topic) => (
+                <div key={topic.key} className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">{topic.label}</div>
+                      <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">
+                        {topic.module} · {topic.attempts} attempts · {topic.avgTimeSec}s avg time
+                      </div>
+                    </div>
+                    <div className={`text-sm font-bold ${scoreTone(topic.accuracy)}`}>{topic.accuracy}%</div>
+                  </div>
                 </div>
               ))}
             </div>
           </Card>
 
-          {/* Quick actions */}
           <Card className="p-5">
-            <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-3">Quick Actions</h2>
-            <div className="flex flex-col gap-2">
-              {[
-                { label: '💻 Practice DSA', to: '/app/subjects' },
-                { label: '🧮 Aptitude Quiz', to: '/app/aptitude' },
-                { label: '🎤 Mock Interview', to: '/app/interview' },
-                { label: '📄 Resume Check', to: '/app/resume' },
-              ].map(a => (
-                <a key={a.label} href={a.to} className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-[#E2E6F0] dark:border-[#272A38] hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/10 text-sm text-[#1e2340] dark:text-[#9096B0] hover:text-indigo-600 dark:hover:text-indigo-400 transition-all">
-                  {a.label}
-                </a>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Recent Activity</h2>
+              <Activity size={16} className="text-indigo-500" />
+            </div>
+            <div className="space-y-3">
+              {recentActivity.length === 0 && (
+                <div className="text-sm text-[#3d4468] dark:text-[#8890A8]">
+                  No saved sessions yet. Your first real attempt will start filling this timeline.
+                </div>
+              )}
+              {recentActivity.map((item) => (
+                <div key={item.id} className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">{item.label}</div>
+                      <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">
+                        {item.correctCount}/{item.totalQuestions} correct · {formatMinutes(Math.round((item.totalTimeSec || 0) / 60))}
+                      </div>
+                      {item.topicLabels?.length > 0 && (
+                        <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1 truncate">
+                          {item.topicLabels.slice(0, 2).join(', ')}
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-sm font-bold ${scoreTone(item.score)}`}>{item.score}%</div>
+                      <div className="text-[11px] text-[#3d4468] dark:text-[#8890A8] mt-1">{formatShortDate(item.takenAt)}</div>
+                    </div>
+                  </div>
+                </div>
               ))}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-3 flex items-center gap-2">
+              <Zap size={15} className="text-amber-500" />
+              Earn XP
+            </h2>
+            <div className="space-y-2">
+              {xpActions.map((action) => (
+                <div key={action.id} className="flex items-center justify-between text-xs">
+                  <span className="text-[#1e2340] dark:text-[#9096B0]">{action.label}</span>
+                  <span className="font-bold text-amber-500">+{action.xp}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-3">Target Snapshot</h2>
+            <div className="space-y-3 text-sm text-[#1e2340] dark:text-[#c8cce0]">
+              <div className="flex items-start gap-3">
+                <CalendarDays size={16} className="text-indigo-500 mt-0.5" />
+                <div>
+                  <div className="font-medium">Target date</div>
+                  <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">{formatDate(user.targetDate)}</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Award size={16} className="text-amber-500 mt-0.5" />
+                <div>
+                  <div className="font-medium">Target companies</div>
+                  <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">
+                    {user.targetCompanies?.length ? user.targetCompanies.join(', ') : 'No companies selected yet'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Trophy size={16} className="text-emerald-500 mt-0.5" />
+                <div>
+                  <div className="font-medium">Daily study goal</div>
+                  <div className="text-xs text-[#3d4468] dark:text-[#8890A8] mt-1">{user.dailyHours || 0} hour(s) planned</div>
+                </div>
+              </div>
             </div>
           </Card>
         </div>

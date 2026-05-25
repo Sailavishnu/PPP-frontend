@@ -1,33 +1,46 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, MessageCircle, Send, BadgeCheck, Flame, X, Ban } from 'lucide-react';
-import { COMMUNITY_MEMBERS, MOCK_COMPANIES, getRank } from '../../data/mockData';
+import { Heart, MessageCircle, Send, BadgeCheck, X, Ban } from 'lucide-react';
 import { useCommunityStore } from '../../store/communityStore';
 import { useUsersStore } from '../../store/usersStore';
 import { useAuthStore } from '../../store/authStore';
+import { getCompanyColor, getRank } from '../../utils/uiMeta';
 
 const EMPTY_REPLIES = [];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-// Look up by id — prefer real users from server, fall back to mock for legacy posts.
-function useMemberLookup() {
-  const getById = useUsersStore(s => s.getById);
-  return (id) => {
-    const real = getById(id);
-    if (real) {
-      return {
-        ...real,
-        avatar: real.name?.[0]?.toUpperCase() || '?',
-        verified: real.isVerified,
-        role: real.jobRole,
-      };
-    }
-    return COMMUNITY_MEMBERS.find(m => m.id === id);
+function toDisplayMember(member) {
+  if (!member) return null;
+  return {
+    ...member,
+    avatar: member.avatar || member.name?.[0]?.toUpperCase() || '?',
+    verified: member.verified ?? member.isVerified ?? false,
+    role: member.role ?? member.jobRole ?? '',
   };
 }
 
-const memberById = (id) => COMMUNITY_MEMBERS.find(m => m.id === id);
+// Look up by id from real server-backed users.
+function useMemberLookup() {
+  const getById = useUsersStore(s => s.getById);
+  const me = useAuthStore(s => s.user);
+  return (id) => {
+    if (!id) return null;
+    if (id === 'me' || String(id) === String(me?.id)) return toDisplayMember(me);
+    return toDisplayMember(getById(id)) || {
+      id,
+      name: 'Unknown member',
+      avatar: '?',
+      verified: false,
+      role: '',
+      company: '',
+      college: '',
+      gradYear: '',
+      xp: 0,
+      bio: '',
+    };
+  };
+}
 
 function timeAgo(iso) {
   const d = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -49,10 +62,10 @@ function Avatar({ member, size = 'md', onClick }) {
 }
 
 function CompanyPill({ companyId }) {
-  const c = MOCK_COMPANIES.find(m => m.name?.toLowerCase() === companyId?.toLowerCase());
+  const color = getCompanyColor(companyId);
   return (
     <span className="px-2 py-0.5 rounded-md text-xs font-medium"
-      style={{ background: (c?.color || '#6366f1') + '20', color: c?.color || '#6366f1' }}>
+      style={{ background: `${color}20`, color }}>
       {companyId}
     </span>
   );
@@ -61,7 +74,8 @@ function CompanyPill({ companyId }) {
 // ── Post Card ─────────────────────────────────────────────────────────────────
 
 function PostCard({ post, kind, onOpenProfile, onChat }) {
-  const author = memberById(post.authorId);
+  const lookupMember = useMemberLookup();
+  const author = lookupMember(post.authorId);
   const liked  = useCommunityStore(s => s.likedPosts.includes(post.id));
   const toggleLike = useCommunityStore(s => s.togglePostLike);
   const replies    = useCommunityStore(s => s.replies[post.id]) ?? EMPTY_REPLIES;
@@ -139,7 +153,7 @@ function PostCard({ post, kind, onOpenProfile, onChat }) {
       {showReplies && (
         <div className="space-y-3 pt-2">
           {replies.map(r => {
-            const a = memberById(r.authorId);
+            const a = lookupMember(r.authorId);
             return (
               <div key={r.id} className="flex gap-2 pl-2 border-l-2 border-indigo-200 dark:border-indigo-500/30">
                 <Avatar member={a || { avatar: 'Y' }} size="sm" />
@@ -267,7 +281,7 @@ function TipsTab({ onOpenProfile, onChat }) {
 
 function MemberCard({ m, onOpenProfile, onChat }) {
   const rank = getRank(m.xp || 0);
-  const avatar = { ...m, avatar: m.name?.[0]?.toUpperCase() || '?', verified: m.isVerified, role: m.jobRole };
+  const avatar = toDisplayMember(m);
   return (
     <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] p-4 space-y-3">
       <div className="flex items-start gap-3">
@@ -355,6 +369,11 @@ export default function Community() {
   const navigate = useNavigate();
   const startDM  = useCommunityStore(s => s.startDM);
   const setActiveChat = useCommunityStore(s => s.setActiveChat);
+  const syncUsers = useUsersStore(s => s.sync);
+
+  useEffect(() => {
+    syncUsers();
+  }, [syncUsers]);
 
   async function handleChat(member) {
     if (!member) return;

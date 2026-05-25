@@ -24,6 +24,7 @@ import Resources from './pages/app/Resources';
 import Notifications from './pages/app/Notifications';
 import Settings from './pages/app/Settings';
 import Profile from './pages/app/Profile';
+import History from './pages/app/History';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuthStore();
@@ -91,6 +92,7 @@ export default function App() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="history" element={<History />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

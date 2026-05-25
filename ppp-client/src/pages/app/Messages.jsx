@@ -3,13 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Send, Hash, ArrowLeft, Search, BadgeCheck,
   MoreVertical, Plus, Trash2, UserX, X, Ban,
-  Settings as SettingsIcon, Check, CheckCheck, Copy, Reply,
+  Settings as SettingsIcon, Check, CheckCheck, Copy,
 } from 'lucide-react';
-import { MOCK_COMPANIES } from '../../data/mockData';
 import { useCommunityStore } from '../../store/communityStore';
 import { useAuthStore } from '../../store/authStore';
 import { useUsersStore } from '../../store/usersStore';
 import { useNotificationStore } from '../../store/notificationStore';
+import { getCompanyColor } from '../../utils/uiMeta';
 
 const EMPTY_MESSAGES = [];
 const UNSEND_WINDOW_MS = 60 * 60 * 1000;
@@ -50,12 +50,11 @@ function initials(name) {
 function getConversationMeta(conv, myId, lookupUser) {
   if (!conv) return null;
   if (conv.type === 'group') {
-    const company = MOCK_COMPANIES.find(c => c.id === conv.company);
     const count = (conv.participants?.length) ?? (conv.members?.length) ?? 0;
     return {
       title: `#${conv.name || 'channel'}`,
       subtitle: `${count} member${count === 1 ? '' : 's'}`,
-      color: company?.color || '#6366f1',
+      color: getCompanyColor(conv.company || conv.name),
       letter: '#',
       isGroup: true,
       peer: null,

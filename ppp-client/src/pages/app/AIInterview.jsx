@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { startInterview, sendAnswer } from '../../lib/groq';
 import { MOCK_COMPANIES } from '../../data/mockData';
+import { useAIInterviewStore } from '../../store/aiInterviewStore';
 
 const MODES = [
   { id: 'HR',         label: 'HR',         icon: '🤝', desc: 'Strengths, goals, situational, culture fit' },
@@ -512,13 +513,69 @@ export default function AIInterview() {
   const [view, setView]     = useState('setup');
   const [config, setConfig] = useState(null);
   const [result, setResult] = useState(null);
+  const addResult = useAIInterviewStore((state) => state.addResult);
 
   function handleStart(cfg) {
     setConfig(cfg);
     setView('session');
   }
 
-  function handleFinish(res) {
+  async function handleFinish(res) {
+    const answeredTurns = (res.turns || []).filter((turn) => turn.scores);
+    if (answeredTurns.length > 0) {
+      const attempts = answeredTurns.map((turn, index) => {
+        const turnScore = Math.round(
+          ((turn.scores.content || 0) + (turn.scores.clarity || 0) + (turn.scores.confidence || 0)) / 3
+        );
+        const timedOut = turn.answer === '(No answer â€” time ran out)';
+        return {
+          questionId: `${res.mode || 'ai'}_${index + 1}`,
+          topicId: `ai_${String(res.mode || 'general').toLowerCase()}`,
+          topicLabel: `${res.mode} AI Interview`,
+          areaId: res.company || '',
+          difficulty: 'Medium',
+          type: 'fillup',
+          selectedOption: turn.answer || '',
+          correctOption: 'Strong structured answer',
+          isCorrect: turnScore >= 7,
+          timedOut,
+          aiScores: turn.scores,
+          feedback: turn.feedback || '',
+          prompt: turn.question || '',
+        };
+      });
+
+      const correctCount = attempts.filter((attempt) => attempt.isCorrect).length;
+      const timedOutCount = attempts.filter((attempt) => attempt.timedOut).length;
+      const totalQuestions = attempts.length;
+      const wrongCount = Math.max(0, totalQuestions - correctCount - timedOutCount);
+      const overallScore = Math.round(
+        answeredTurns.reduce((sum, turn) => (
+          sum + (((turn.scores.content || 0) + (turn.scores.clarity || 0) + (turn.scores.confidence || 0)) / 3) * 10
+        ), 0) / answeredTurns.length
+      );
+
+      await addResult({
+        config: {
+          topicIds: [`ai_${String(res.mode || 'general').toLowerCase()}`],
+          topicLabels: [`${res.mode} AI Interview`],
+          areaIds: res.company ? [res.company] : [],
+          difficulty: 'All',
+          numQuestions: totalQuestions,
+          timePerQuestionSec: 120,
+          mode: res.mode,
+          company: res.company || '',
+        },
+        attempts,
+        totalQuestions,
+        correctCount,
+        wrongCount,
+        timedOutCount,
+        score: overallScore,
+        totalTimeSec: totalQuestions * 120,
+      });
+    }
+
     setResult(res);
     setView('result');
   }
