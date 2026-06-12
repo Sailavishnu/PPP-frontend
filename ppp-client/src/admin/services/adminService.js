@@ -58,4 +58,34 @@ export const updateSupportTicket = (id, payload) =>
 export const replyToSupportTicket = (id, payload) =>
   adminApi.post(`/support/${id}/reply`, payload).then((response) => response.data);
 
+export const getNotifications = (params = {}) =>
+  adminApi.get('/notifications', { params }).then((response) => response.data);
+
+export const getNotificationById = (id) =>
+  adminApi.get(`/notifications/${id}`).then((response) => response.data);
+
+export const saveNotificationDraft = (payload) =>
+  adminApi.post('/notifications/draft', payload).then((response) => response.data);
+
+export const sendNotification = (payload) =>
+  adminApi.post('/notifications/send', payload).then((response) => response.data);
+
+export const getSettings = () =>
+  adminApi.get('/settings').then((response) => response.data);
+
+export const saveGeneralSettings = (payload) =>
+  adminApi.put('/settings/general', payload).then((response) => response.data);
+
+export const saveNotificationSettings = (payload) =>
+  adminApi.put('/settings/notification', payload).then((response) => response.data);
+
+export const saveMaintenanceSettings = (payload) =>
+  adminApi.put('/settings/maintenance', payload).then((response) => response.data);
+
+export const resetSettings = () =>
+  adminApi.post('/settings/reset').then((response) => response.data);
+
+export const getAdminHistory = (params = {}) =>
+  adminApi.get('/history', { params }).then((response) => response.data);
+
 export default adminApi;

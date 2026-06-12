@@ -1,45 +1,42 @@
-import { useLocation, Link } from 'react-router-dom';
-import { ChevronRight, Home } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 
-const ROUTE_LABELS = {
-  admin: 'Admin',
+const labels = {
   dashboard: 'Dashboard',
   users: 'Users',
+  support: 'Support & Feedback',
+  content: 'Learning Content',
+  analytics: 'Analytics',
+  notifications: 'Notifications',
+  settings: 'Settings',
+  login: 'Admin Login',
 };
 
 export default function AdminBreadcrumbs() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const parts = location.pathname.split('/').filter(Boolean).filter((part) => part !== 'admin');
 
-  // Build segments from path, e.g. /admin/users/123 → ['admin','users','123']
-  const segments = pathname.split('/').filter(Boolean);
+  if (parts.length === 0) return null;
 
-  if (segments.length <= 1) return null; // Hide on root /admin
+  const crumbs = [];
+  let path = '/admin';
 
-  const crumbs = segments.map((seg, idx) => {
-    const path = '/' + segments.slice(0, idx + 1).join('/');
-    const label = ROUTE_LABELS[seg] || (seg.length === 24 ? 'User Detail' : seg);
-    const isLast = idx === segments.length - 1;
-    return { path, label, isLast };
-  });
+  for (const part of parts) {
+    path += `/${part}`;
+    crumbs.push({ label: labels[part] || prettyLabel(part), path });
+  }
 
   return (
-    <nav className="mt-2 flex items-center gap-1.5 text-xs font-medium" aria-label="Breadcrumb">
-      <Link
-        to="/admin/dashboard"
-        className="flex items-center gap-1 text-[#9096B0] hover:text-indigo-500 transition-colors"
-      >
-        <Home size={13} />
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">
+      <Link to="/admin/dashboard" className="transition hover:text-[#111C45] dark:hover:text-white">
+        Admin
       </Link>
-      {crumbs.slice(1).map((crumb, i) => (
-        <span key={i} className="flex items-center gap-1.5">
-          <ChevronRight size={13} className="text-[#9096B0]/50" />
-          {crumb.isLast ? (
-            <span className="text-[#07090f] dark:text-white font-semibold">{crumb.label}</span>
+      {crumbs.map((crumb, index) => (
+        <span key={crumb.path} className="flex items-center gap-2">
+          <span>/</span>
+          {index === crumbs.length - 1 ? (
+            <span className="text-[#0F1730] dark:text-white">{crumb.label}</span>
           ) : (
-            <Link
-              to={crumb.path}
-              className="text-[#9096B0] hover:text-indigo-500 transition-colors"
-            >
+            <Link to={crumb.path} className="transition hover:text-[#111C45] dark:hover:text-white">
               {crumb.label}
             </Link>
           )}
@@ -47,4 +44,11 @@ export default function AdminBreadcrumbs() {
       ))}
     </nav>
   );
+}
+
+function prettyLabel(value) {
+  return value
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }

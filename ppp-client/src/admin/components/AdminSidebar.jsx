@@ -5,7 +5,6 @@ import {
   FileText,
   LayoutDashboard,
   LifeBuoy,
-  Lock,
   Settings,
   Shield,
   Users,
@@ -17,11 +16,8 @@ const activeLinks = [
   { to: '/admin/support', label: 'Support & Feedback', icon: LifeBuoy },
   { to: '/admin/content', label: 'Learning Content', icon: FileText },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart2 },
-];
-
-const futureLinks = [
-  { label: 'Notifications', icon: Bell },
-  { label: 'Settings', icon: Settings },
+  { to: '/admin/notifications', label: 'Notifications', icon: Bell },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AdminSidebar() {
@@ -59,26 +55,6 @@ export default function AdminSidebar() {
         ))}
       </nav>
 
-      <div className="my-4 border-t border-white/20 pt-4 dark:border-white/10">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
-          Coming Soon
-        </p>
-        <div className="space-y-1.5">
-          {futureLinks.map(({ label, icon: Icon }) => (
-            <div
-              key={label}
-              className="flex cursor-not-allowed items-center gap-3 rounded-2xl border border-dashed border-white/20 px-3.5 py-2.5 text-sm font-medium text-[#6F789B] opacity-70 dark:border-white/10 dark:text-[#9096B0]"
-            >
-              <Icon size={17} />
-              <span className="flex-1">{label}</span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/20 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.2em]">
-                <Lock size={10} />
-                Soon
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
     </aside>
   );
 }
