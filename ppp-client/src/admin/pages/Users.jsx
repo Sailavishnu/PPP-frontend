@@ -20,28 +20,8 @@ export default function Users() {
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
-  async function loadUsers() {
-    setLoading(true);
-    setError('');
-
-    try {
-      const response = await getUsers({
-        page: filters.page,
-        limit: 20,
-        search: filters.search,
-        status: filters.status || undefined,
-      });
-      setUsers(response.users || []);
-      setPagination(response.pagination || { total: 0, page: 1, pages: 1 });
-    } catch {
-      setError('Failed to load users.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    let isActive = true;
+    let alive = true;
 
     async function fetchUsers() {
       setLoading(true);
@@ -55,25 +35,20 @@ export default function Users() {
           status: filters.status || undefined,
         });
 
-        if (!isActive) return;
-
+        if (!alive) return;
         setUsers(response.users || []);
         setPagination(response.pagination || { total: 0, page: 1, pages: 1 });
       } catch {
-        if (isActive) {
-          setError('Failed to load users.');
-        }
+        if (alive) setError('Failed to load users.');
       } finally {
-        if (isActive) {
-          setLoading(false);
-        }
+        if (alive) setLoading(false);
       }
     }
 
     fetchUsers();
 
     return () => {
-      isActive = false;
+      alive = false;
     };
   }, [filters.page, filters.search, filters.status]);
 
@@ -83,14 +58,10 @@ export default function Users() {
     try {
       if (nextAction === 'suspend') {
         await suspendUser(userId);
-        setUsers((current) => current.map((user) => (
-          user._id === userId ? { ...user, accountStatus: 'suspended' } : user
-        )));
+        setUsers((current) => current.map((user) => (user._id === userId ? { ...user, accountStatus: 'suspended' } : user)));
       } else {
         await reactivateUser(userId);
-        setUsers((current) => current.map((user) => (
-          user._id === userId ? { ...user, accountStatus: 'active' } : user
-        )));
+        setUsers((current) => current.map((user) => (user._id === userId ? { ...user, accountStatus: 'active' } : user)));
       }
     } catch (requestError) {
       window.alert(requestError.response?.data?.message || 'Unable to update user status.');
@@ -100,9 +71,9 @@ export default function Users() {
   }
 
   return (
-    <div className="space-y-5">
-      <section className="glass rounded-[28px] border border-white/30 p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="space-y-4">
+      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
               User Management
@@ -118,15 +89,15 @@ export default function Users() {
 
           <button
             type="button"
-            onClick={loadUsers}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#111C45] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18265D]"
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#111C45] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#18265D]"
           >
             <RefreshCw size={16} />
             Refresh
           </button>
         </div>
 
-        <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
           <label className="relative block">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6489] dark:text-[#9096B0]" size={16} />
             <input
@@ -134,14 +105,14 @@ export default function Users() {
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Search by name or email"
-              className="w-full rounded-2xl border border-white/40 bg-white/55 py-3 pl-11 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="w-full rounded-2xl border border-[#D7DCEF] bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
             />
           </label>
 
           <select
             value={filters.status}
             onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value, page: 1 }))}
-            className="rounded-2xl border border-white/40 bg-white/55 px-4 py-3 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+            className="rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -150,21 +121,21 @@ export default function Users() {
         </div>
       </section>
 
-      <section className="glass overflow-hidden rounded-[28px] border border-white/30">
+      <section className="overflow-hidden rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
         {loading ? <TableSkeleton /> : null}
-        {!loading && error ? <TableError message={error} onRetry={loadUsers} /> : null}
+        {!loading && error ? <TableError message={error} onRetry={() => window.location.reload()} /> : null}
         {!loading && !error && users.length === 0 ? <EmptyUsers /> : null}
 
         {!loading && !error && users.length > 0 ? (
           <>
             <div className="overflow-x-auto">
               <table className="min-w-full">
-                <thead className="bg-white/40 dark:bg-white/5">
+                <thead className="bg-[#F7F8FC] dark:bg-white/5">
                   <tr>
                     {['Name', 'Email', 'Status', 'Joined Date', 'Actions'].map((heading) => (
                       <th
                         key={heading}
-                        className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]"
+                        className="px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]"
                       >
                         {heading}
                       </th>
@@ -178,25 +149,25 @@ export default function Users() {
                     const isSuspended = status === 'suspended';
 
                     return (
-                      <tr key={user._id} className="border-t border-white/20 align-top dark:border-white/10">
-                        <td className="px-5 py-4 text-sm font-semibold text-[#0F1730] dark:text-white">{user.name}</td>
-                        <td className="px-5 py-4 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{user.email}</td>
-                        <td className="px-5 py-4">
+                      <tr key={user._id} className="border-t border-[#EEF1F7] align-top dark:border-white/10">
+                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730] dark:text-white">{user.name}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{user.email}</td>
+                        <td className="px-4 py-3.5">
                           <StatusBadge status={status} />
                         </td>
-                        <td className="px-5 py-4 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
                           {new Date(user.createdAt).toLocaleDateString('en-IN', {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric',
                           })}
                         </td>
-                        <td className="px-5 py-4">
+                        <td className="px-4 py-3.5">
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
                               onClick={() => navigate(`/admin/users/${user._id}`)}
-                              className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/45 px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-white/70 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                              className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/60 px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-white/85 dark:border-white/10 dark:bg-white/5 dark:text-white"
                             >
                               <Eye size={15} />
                               View Details
@@ -223,7 +194,7 @@ export default function Users() {
               </table>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-white/20 px-5 py-4 text-sm text-[#4D597E] dark:border-white/10 dark:text-[#B9C3F5] md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-4 py-3.5 text-sm text-[#4D597E] dark:border-white/10 dark:text-[#B9C3F5] md:flex-row md:items-center md:justify-between">
               <span>
                 Showing page {pagination.page} of {pagination.pages}. Total users: {pagination.total}.
               </span>
@@ -295,9 +266,9 @@ function EmptyUsers() {
 
 function TableSkeleton() {
   return (
-    <div className="space-y-3 p-5 animate-pulse">
+    <div className="space-y-3 p-4 animate-pulse">
       {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="h-16 rounded-2xl bg-white/35 dark:bg-white/5" />
+        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA] dark:bg-white/5" />
       ))}
     </div>
   );

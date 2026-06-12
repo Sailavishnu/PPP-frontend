@@ -15,82 +15,56 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function loadDashboard() {
-    setLoading(true);
-    setError('');
-
-    try {
-      const response = await getDashboard();
-      setData(response);
-    } catch {
-      setError('Failed to load dashboard.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    let isActive = true;
+    let alive = true;
 
     async function fetchDashboard() {
       try {
         const response = await getDashboard();
-        if (isActive) {
-          setData(response);
-        }
+        if (alive) setData(response);
       } catch {
-        if (isActive) {
-          setError('Failed to load dashboard.');
-        }
+        if (alive) setError('Failed to load dashboard.');
       } finally {
-        if (isActive) {
-          setLoading(false);
-        }
+        if (alive) setLoading(false);
       }
     }
 
     fetchDashboard();
-
     return () => {
-      isActive = false;
+      alive = false;
     };
   }, []);
 
-  if (loading) {
-    return <DashboardSkeleton />;
-  }
-
-  if (error) {
-    return <ErrorState message={error} onRetry={loadDashboard} />;
-  }
+  if (loading) return <DashboardSkeleton />;
+  if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
 
   const metrics = data?.metrics || {};
   const activity = data?.recentActivity || [];
   const platformOverview = data?.platformOverview || [];
 
   return (
-    <div className="space-y-5">
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-4">
+      <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {metricCards.map(({ key, label, icon: Icon }) => (
-          <article key={key} className="glass rounded-[28px] border border-white/30 p-5">
-            <div className="mb-4 flex items-center justify-between">
+          <article key={key} className="glass rounded-[26px] border border-white/30 p-4">
+            <div className="mb-3.5 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">
                 {label}
               </span>
-              <div className="rounded-2xl bg-[#111C45] p-3 text-white">
-                <Icon size={18} />
+              <div className="rounded-2xl bg-[#111C45] p-2.5 text-white">
+                <Icon size={17} />
               </div>
             </div>
-            <p className="text-3xl font-black text-[#0F1730] dark:text-white">
+            <p className="text-[2rem] font-black leading-none text-[#0F1730] dark:text-white">
               {metrics[key]?.toLocaleString?.() ?? metrics[key] ?? 0}
             </p>
           </article>
         ))}
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-[1.25fr_0.95fr]">
-        <article className="glass rounded-[28px] border border-white/30 p-5">
-          <div className="mb-4 flex items-center justify-between">
+      <section className="grid gap-3.5 xl:grid-cols-[1.22fr_0.98fr]">
+        <article className="glass rounded-[26px] border border-white/30 p-4">
+          <div className="mb-3.5 flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
                 Recent Activity
@@ -103,11 +77,11 @@ export default function Dashboard() {
           {activity.length === 0 ? (
             <EmptyState message="No recent activity is available yet." />
           ) : (
-            <div className="space-y-3">
+            <div className="max-h-[420px] space-y-2.5 overflow-auto pr-1">
               {activity.map((item, index) => (
                 <div
                   key={`${item.type}-${item.date}-${index}`}
-                  className="rounded-2xl border border-white/25 bg-white/35 px-4 py-3 dark:border-white/10 dark:bg-white/5"
+                  className="rounded-2xl border border-white/25 bg-white/45 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/5"
                 >
                   <p className="text-sm font-semibold text-[#162142] dark:text-white">{item.text}</p>
                   <p className="mt-1 text-xs text-[#5B6489] dark:text-[#9096B0]">
@@ -119,8 +93,8 @@ export default function Dashboard() {
           )}
         </article>
 
-        <article className="glass rounded-[28px] border border-white/30 p-5">
-          <div className="mb-4">
+        <article className="glass rounded-[26px] border border-white/30 p-4">
+          <div className="mb-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
               Platform Overview
             </p>
@@ -130,9 +104,9 @@ export default function Dashboard() {
           {platformOverview.length === 0 ? (
             <EmptyState message="No platform overview data is available." />
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {platformOverview.map((item) => (
-                <div key={item.label} className="flex items-center justify-between rounded-2xl bg-white/35 px-4 py-3 dark:bg-white/5">
+                <div key={item.label} className="flex items-center justify-between rounded-2xl bg-white/45 px-3.5 py-2.5 dark:bg-white/5">
                   <span className="text-sm font-medium text-[#415076] dark:text-[#B9C3F5]">{item.label}</span>
                   <span className="text-lg font-black text-[#0F1730] dark:text-white">{item.value}</span>
                 </div>
@@ -142,7 +116,7 @@ export default function Dashboard() {
 
           <Link
             to="/admin/users"
-            className="mt-5 inline-flex rounded-2xl bg-[#111C45] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18265D]"
+            className="mt-4 inline-flex rounded-2xl bg-[#111C45] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#18265D]"
           >
             Open User Management
           </Link>
@@ -179,15 +153,15 @@ function ErrorState({ message, onRetry }) {
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-5 animate-pulse">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-4 animate-pulse">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="glass h-36 rounded-[28px] border border-white/30" />
+          <div key={index} className="glass h-32 rounded-[26px] border border-white/30" />
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1.25fr_0.95fr]">
-        <div className="glass h-[28rem] rounded-[28px] border border-white/30" />
-        <div className="glass h-[28rem] rounded-[28px] border border-white/30" />
+      <div className="grid gap-3.5 xl:grid-cols-[1.22fr_0.98fr]">
+        <div className="glass h-[26rem] rounded-[26px] border border-white/30" />
+        <div className="glass h-[26rem] rounded-[26px] border border-white/30" />
       </div>
     </div>
   );

@@ -28,6 +28,9 @@ export const verifyAdminSession = () =>
 export const getDashboard = () =>
   adminApi.get('/dashboard').then((response) => response.data);
 
+export const getAnalytics = () =>
+  adminApi.get('/analytics').then((response) => response.data);
+
 export const getUsers = (params = {}) =>
   adminApi.get('/users', { params }).then((response) => response.data);
 
@@ -42,5 +45,17 @@ export const reactivateUser = (id) =>
 
 export const updateAdminNotes = (id, notes) =>
   adminApi.patch(`/users/${id}/notes`, { notes }).then((response) => response.data);
+
+export const getSupportTickets = (params = {}) =>
+  adminApi.get('/support', { params }).then((response) => response.data);
+
+export const getSupportTicketById = (id) =>
+  adminApi.get(`/support/${id}`).then((response) => response.data);
+
+export const updateSupportTicket = (id, payload) =>
+  adminApi.patch(`/support/${id}`, payload).then((response) => response.data);
+
+export const replyToSupportTicket = (id, payload) =>
+  adminApi.post(`/support/${id}/reply`, payload).then((response) => response.data);
 
 export default adminApi;

@@ -23,7 +23,7 @@ export default function UserDetail() {
   const [savingNotes, setSavingNotes] = useState(false);
 
   useEffect(() => {
-    let isActive = true;
+    let alive = true;
 
     async function fetchUser() {
       setLoading(true);
@@ -31,24 +31,19 @@ export default function UserDetail() {
 
       try {
         const response = await getUserById(id);
-        if (!isActive) return;
+        if (!alive) return;
         setUser(response);
         setNotes(response.adminNotes || '');
       } catch {
-        if (isActive) {
-          setError('Failed to load user details.');
-        }
+        if (alive) setError('Failed to load user details.');
       } finally {
-        if (isActive) {
-          setLoading(false);
-        }
+        if (alive) setLoading(false);
       }
     }
 
     fetchUser();
-
     return () => {
-      isActive = false;
+      alive = false;
     };
   }, [id]);
 
@@ -87,13 +82,11 @@ export default function UserDetail() {
     }
   }
 
-  if (loading) {
-    return <DetailSkeleton />;
-  }
+  if (loading) return <DetailSkeleton />;
 
   if (error || !user) {
     return (
-      <div className="glass rounded-[28px] border border-white/30 p-10 text-center">
+      <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 text-center shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
         <AlertCircle className="mx-auto text-rose-500" size={28} />
         <p className="mt-4 text-base font-semibold text-rose-600 dark:text-rose-300">{error || 'User not found.'}</p>
         <button
@@ -110,9 +103,9 @@ export default function UserDetail() {
   const isSuspended = user.account?.status === 'suspended';
 
   return (
-    <div className="space-y-5">
-      <section className="glass rounded-[28px] border border-white/30 p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="space-y-4">
+      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <div className="flex flex-col gap-3.5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <button
               type="button"
@@ -144,49 +137,14 @@ export default function UserDetail() {
         </div>
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-2">
-        <InfoSection
-          title="Basic Information"
-          rows={[
-            ['Name', user.basicInformation.name],
-            ['Email', user.basicInformation.email],
-            ['Phone', user.basicInformation.phone || 'Not available'],
-          ]}
-        />
-        <InfoSection
-          title="Education"
-          rows={[
-            ['College', user.education.college || 'Not available'],
-            ['Degree', user.education.degree || 'Not available'],
-            ['Year', user.education.year || 'Not available'],
-          ]}
-        />
-        <InfoSection
-          title="Profile"
-          rows={[
-            ['Skills', user.profile.skills.length ? user.profile.skills.join(', ') : 'No skills captured yet'],
-            ['Interests', user.profile.interests.length ? user.profile.interests.join(', ') : 'No interests captured yet'],
-          ]}
-        />
-        <InfoSection
-          title="Activity"
-          rows={[
-            ['Tests Attempted', user.activity.testsAttempted],
-            ['AI Interviews Taken', user.activity.aiInterviewsTaken],
-            ['Resume Generated', user.activity.resumeGenerated],
-            ['Roadmaps Generated', user.activity.roadmapsGenerated],
-          ]}
-        />
-        <InfoSection
-          title="Account"
-          rows={[
-            ['Registration Date', formatDateTime(user.account.registrationDate)],
-            ['Last Login', formatDateTime(user.account.lastLogin)],
-            ['Status', user.account.status],
-          ]}
-        />
+      <section className="grid gap-4 xl:grid-cols-2">
+        <InfoSection title="Basic Information" rows={[['Name', user.basicInformation.name], ['Email', user.basicInformation.email], ['Phone', user.basicInformation.phone || 'Not available']]} />
+        <InfoSection title="Education" rows={[['College', user.education.college || 'Not available'], ['Degree', user.education.degree || 'Not available'], ['Year', user.education.year || 'Not available']]} />
+        <InfoSection title="Profile" rows={[['Skills', user.profile.skills.length ? user.profile.skills.join(', ') : 'No skills captured yet'], ['Interests', user.profile.interests.length ? user.profile.interests.join(', ') : 'No interests captured yet']]} />
+        <InfoSection title="Activity" rows={[['Tests Attempted', user.activity.testsAttempted], ['AI Interviews Taken', user.activity.aiInterviewsTaken], ['Resume Generated', user.activity.resumeGenerated], ['Roadmaps Generated', user.activity.roadmapsGenerated]]} />
+        <InfoSection title="Account" rows={[['Registration Date', formatDateTime(user.account.registrationDate)], ['Last Login', formatDateTime(user.account.lastLogin)], ['Status', user.account.status]]} />
 
-        <article className="glass rounded-[28px] border border-white/30 p-5">
+        <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
           <div className="mb-4 flex items-center gap-3">
             <div className="rounded-2xl bg-[#111C45] p-3 text-white">
               <FileText size={18} />
@@ -204,7 +162,7 @@ export default function UserDetail() {
             onChange={(event) => setNotes(event.target.value)}
             maxLength={2000}
             rows={8}
-            className="w-full rounded-2xl border border-white/40 bg-white/55 px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+            className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
             placeholder="Add or edit private admin notes for this user"
           />
 
@@ -228,13 +186,13 @@ export default function UserDetail() {
 
 function InfoSection({ title, rows }) {
   return (
-    <article className="glass rounded-[28px] border border-white/30 p-5">
+    <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
       <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
         {title}
       </p>
-      <div className="mt-4 space-y-4">
+      <div className="mt-3.5 space-y-3.5">
         {rows.map(([label, value]) => (
-          <div key={label} className="rounded-2xl bg-white/35 px-4 py-3 dark:bg-white/5">
+          <div key={label} className="rounded-2xl bg-[#F7F8FC] px-3.5 py-2.5 dark:bg-white/5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">
               {label}
             </p>
@@ -268,11 +226,11 @@ function formatDateTime(value) {
 
 function DetailSkeleton() {
   return (
-    <div className="space-y-5 animate-pulse">
-      <div className="glass h-40 rounded-[28px] border border-white/30" />
-      <div className="grid gap-5 xl:grid-cols-2">
+    <div className="space-y-4 animate-pulse">
+      <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+      <div className="grid gap-4 xl:grid-cols-2">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="glass h-64 rounded-[28px] border border-white/30" />
+          <div key={index} className="h-60 rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
         ))}
       </div>
     </div>
