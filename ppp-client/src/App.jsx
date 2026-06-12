@@ -25,6 +25,7 @@ import Notifications from './pages/app/Notifications';
 import Settings from './pages/app/Settings';
 import Profile from './pages/app/Profile';
 import History from './pages/app/History';
+import AdminApp from './admin/AdminApp';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuthStore();
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="/signup" element={<AuthPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route path="/admin/*" element={<AdminApp />} />
 
         <Route path="/onboarding/:step" element={
           <ProtectedRoute><OnboardingLayout /></ProtectedRoute>
