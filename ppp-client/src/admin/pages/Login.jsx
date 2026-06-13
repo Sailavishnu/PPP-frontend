@@ -19,7 +19,7 @@ export default function Login() {
       await loginAdmin(form);
       navigate('/admin/dashboard', { replace: true });
     } catch (requestError) {
-      const message = requestError.response?.data?.message || 'Invalid credentials.';
+      const message = requestError.response?.data?.message || 'Invalid email or pass';
       setError(message);
     } finally {
       setLoading(false);
@@ -74,13 +74,16 @@ export default function Login() {
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6489]" size={16} />
                 <input
-                  type="email"
+                  type="text"
+                  inputMode="email"
                   autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   value={form.email}
                   onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
                   className="w-full rounded-2xl border border-[#D8E2F0] bg-white py-3 pl-11 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
-                  placeholder="admin@ppp.com"
                 />
               </div>
             </label>
@@ -92,11 +95,13 @@ export default function Login() {
                 <input
                   type="password"
                   autoComplete="current-password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   value={form.password}
                   onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
                   className="w-full rounded-2xl border border-[#D8E2F0] bg-white py-3 pl-11 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
-                  placeholder="Enter admin password"
                 />
               </div>
             </label>
