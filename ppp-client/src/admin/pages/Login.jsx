@@ -1,10 +1,11 @@
 import { ShieldCheck, AlertCircle, Mail, LockKeyhole, LogIn, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginAdmin } from '../services/adminService';
+import { useAdminAuth } from '../hooks/useAdminAuth';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { loginAdmin } = useAdminAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -16,7 +17,6 @@ export default function Login() {
 
     try {
       await loginAdmin(form);
-      window.dispatchEvent(new Event('admin:session-changed'));
       navigate('/admin/dashboard', { replace: true });
     } catch (requestError) {
       const message = requestError.response?.data?.message || 'Invalid credentials.';

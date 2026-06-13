@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   loginAdmin as loginRequest,
   logoutAdmin as logoutRequest,
@@ -6,35 +6,77 @@ import {
 } from '../services/adminService';
 import { AdminAuthContext } from './adminAuthContextValue';
 
+const LEGACY_ADMIN_TOKEN_KEYS = ['admin_token'];
+
+function clearLegacyAdminStorage() {
+  LEGACY_ADMIN_TOKEN_KEYS.forEach((key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore storage access errors in hardened/private browsing contexts.
+    }
+  });
+}
+
 export function AdminAuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const sessionRequestRef = useRef(0);
+
+  const applySessionResponse = useCallback((response, requestId) => {
+    if (requestId !== sessionRequestRef.current) {
+      return false;
+    }
+
+    setAdmin(response.authenticated ? response.admin : null);
+    setIsAuthenticated(Boolean(response.authenticated));
+
+    if (!response.authenticated) {
+      clearLegacyAdminStorage();
+    }
+
+    return Boolean(response.authenticated);
+  }, []);
 
   const hydrateSession = useCallback(async () => {
+    const requestId = sessionRequestRef.current + 1;
+    sessionRequestRef.current = requestId;
+
     try {
       const response = await verifyAdminSession();
-      setAdmin(response.authenticated ? response.admin : null);
-      setIsAuthenticated(Boolean(response.authenticated));
+      return applySessionResponse(response, requestId);
     } catch {
-      setAdmin(null);
-      setIsAuthenticated(false);
+      if (requestId === sessionRequestRef.current) {
+        setAdmin(null);
+        setIsAuthenticated(false);
+        clearLegacyAdminStorage();
+      }
+      return false;
     } finally {
-      setLoading(false);
+      if (requestId === sessionRequestRef.current) {
+        setLoading(false);
+      }
     }
-  }, []);
+  }, [applySessionResponse]);
 
   const signIn = useCallback(async (credentials) => {
     const response = await loginRequest(credentials);
-    setAdmin(response.admin);
-    setIsAuthenticated(true);
+    clearLegacyAdminStorage();
+    const authenticated = await hydrateSession();
+
+    if (!authenticated) {
+      throw new Error('Unable to start admin session.');
+    }
+
     return response.admin;
-  }, []);
+  }, [hydrateSession]);
 
   const signOut = useCallback(async () => {
     try {
       await logoutRequest();
     } finally {
+      clearLegacyAdminStorage();
       setAdmin(null);
       setIsAuthenticated(false);
     }
@@ -42,20 +84,24 @@ export function AdminAuthProvider({ children }) {
 
   useEffect(() => {
     let isActive = true;
+    const requestId = sessionRequestRef.current + 1;
+    sessionRequestRef.current = requestId;
 
     verifyAdminSession()
       .then((response) => {
         if (!isActive) return;
-        setAdmin(response.authenticated ? response.admin : null);
-        setIsAuthenticated(Boolean(response.authenticated));
+        applySessionResponse(response, requestId);
       })
       .catch(() => {
         if (!isActive) return;
-        setAdmin(null);
-        setIsAuthenticated(false);
+        if (requestId === sessionRequestRef.current) {
+          setAdmin(null);
+          setIsAuthenticated(false);
+          clearLegacyAdminStorage();
+        }
       })
       .finally(() => {
-        if (isActive) {
+        if (isActive && requestId === sessionRequestRef.current) {
           setLoading(false);
         }
       });
@@ -63,10 +109,11 @@ export function AdminAuthProvider({ children }) {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [applySessionResponse]);
 
   useEffect(() => {
     const handleUnauthorized = () => {
+      clearLegacyAdminStorage();
       setAdmin(null);
       setIsAuthenticated(false);
     };
