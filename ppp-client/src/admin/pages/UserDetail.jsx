@@ -88,7 +88,7 @@ export default function UserDetail() {
     return (
       <div className="rounded-[26px] border border-[#D8E2F0] bg-white p-10 text-center shadow-sm">
         <AlertCircle className="mx-auto text-rose-500" size={28} />
-        <p className="mt-4 text-base font-semibold text-rose-600 dark:text-rose-300">{error || 'User not found.'}</p>
+        <p className="mt-4 text-base font-semibold text-rose-600">{error || 'User not found.'}</p>
         <button
           type="button"
           onClick={() => navigate('/admin/users')}

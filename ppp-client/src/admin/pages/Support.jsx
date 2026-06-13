@@ -258,7 +258,7 @@ export default function Support() {
                         <td className="px-4 py-3.5 text-sm text-[#4D597E]">{CATEGORY_LABELS[row.category] || row.category}</td>
                         <td className="px-4 py-3.5 text-sm text-[#0F1730]">{row.subject}</td>
                         <td className="px-4 py-3.5"><StatusBadge status={row.status} /></td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{new Date(row.createdAt).toLocaleDateString('en-IN')}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{new Date(row.createdAt).toLocaleDateString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -294,21 +294,21 @@ export default function Support() {
         <SupportError message={detailError} onRetry={() => navigate('/admin/support')} />
       ) : (
         <section className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-          <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+          <article className="rounded-[26px] border border-[#D7DCEF] bg-white p-4 shadow-sm transition hover:shadow-[0_14px_30px_rgba(15,23,48,0.06)]">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <button
                   type="button"
                   onClick={() => navigate('/admin/support')}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#4D597E] transition hover:text-[#111C45] dark:text-[#B9C3F5] dark:hover:text-white"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#4D597E] transition hover:text-[#111C45]"
                 >
                   <ArrowLeft size={16} />
                   Back to Support
                 </button>
-                <h2 className="mt-3 text-2xl font-black text-[#0F1730] dark:text-white">{ticket.requestTitle}</h2>
+                <h2 className="mt-3 text-2xl font-black text-[#0F1730]">{ticket.requestTitle}</h2>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <StatusBadge status={status} />
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F8FC] px-3 py-1 text-xs font-bold text-[#4D597E] dark:bg-white/5 dark:text-[#B9C3F5]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F8FC] px-3 py-1 text-xs font-bold text-[#4D597E]">
                     <Clock3 size={12} />
                     {new Date(ticket.createdDate).toLocaleString('en-IN')}
                   </span>
@@ -331,20 +331,20 @@ export default function Support() {
               <InfoCard icon={Clock3} label="Created" value={new Date(ticket.createdDate).toLocaleString('en-IN')} />
             </div>
 
-            <div className="mt-4 rounded-2xl bg-[#F7F8FC] p-4 dark:bg-white/5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">Full Message</p>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#0F1730] dark:text-white">{ticket.fullMessage}</p>
+            <div className="mt-4 rounded-2xl bg-[#F7F8FC] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">Full Message</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#0F1730]">{ticket.fullMessage}</p>
             </div>
 
             <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
               <label className="block">
-                <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">
+                <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">
                   Status
                 </span>
                 <select
                   value={status}
                   onChange={(event) => setStatus(event.target.value)}
-                  className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                  className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
                 >
                   {STATUS_OPTIONS.map((option) => (
                     <option key={option} value={option}>{option.replace('_', ' ')}</option>
@@ -364,38 +364,38 @@ export default function Support() {
             </div>
           </article>
 
-          <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+          <article className="rounded-[26px] border border-[#D7DCEF] bg-white p-4 shadow-sm transition hover:shadow-[0_14px_30px_rgba(15,23,48,0.06)]">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">Admin Notes</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">Admin Notes</p>
               <textarea
                 value={adminNotes}
                 onChange={(event) => setAdminNotes(event.target.value)}
                 rows={8}
-                className="mt-3 w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="mt-3 w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
                 placeholder="Add internal notes for this request"
               />
               <button
                 type="button"
                 onClick={() => handleUpdateTicket(status)}
-                className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-white/30 px-4 py-2.5 text-sm font-bold text-[#0F1730] transition hover:bg-white/70 dark:border-white/10 dark:text-white dark:hover:bg-white/5"
+                className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] px-4 py-2.5 text-sm font-bold text-[#0F1730] transition hover:bg-[#F7F9FC]"
               >
                 <Save size={16} />
                 Save Notes
               </button>
             </div>
 
-            <div className="mt-5 border-t border-[#EEF1F7] pt-4 dark:border-white/10">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">Response History</p>
+            <div className="mt-5 border-t border-[#EEF1F7] pt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">Response History</p>
               {history.length === 0 ? (
-                <p className="mt-3 text-sm text-[#4D597E] dark:text-[#B9C3F5]">No replies yet.</p>
+                <p className="mt-3 text-sm text-[#4D597E]">No replies yet.</p>
               ) : (
                 <div className="mt-3 space-y-3">
                   {history.map((entry, index) => (
-                    <div key={`${entry.sentAt}-${index}`} className="rounded-2xl bg-[#F7F8FC] p-3 dark:bg-white/5">
-                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">
+                    <div key={`${entry.sentAt}-${index}`} className="rounded-2xl bg-[#F7F8FC] p-3">
+                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">
                         {entry.sentBy} · {new Date(entry.sentAt).toLocaleString('en-IN')}
                       </p>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#0F1730] dark:text-white">{entry.message}</p>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#0F1730]">{entry.message}</p>
                     </div>
                   ))}
                 </div>
@@ -407,20 +407,20 @@ export default function Support() {
 
       <Modal open={replyOpen} onClose={() => setReplyOpen(false)} title="Reply to User" size="lg">
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[#F7F8FC] p-4 dark:bg-white/5">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">Email Preview</p>
-            <p className="mt-2 text-sm text-[#0F1730] dark:text-white">Subject: PPP Support Response</p>
-            <p className="mt-1 text-xs text-[#4D597E] dark:text-[#B9C3F5]">Reply will be emailed to {ticket?.userInformation.email}</p>
+          <div className="rounded-2xl bg-[#F7F8FC] p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">Email Preview</p>
+            <p className="mt-2 text-sm text-[#0F1730]">Subject: PPP Support Response</p>
+            <p className="mt-1 text-xs text-[#4D597E]">Reply will be emailed to {ticket?.userInformation.email}</p>
           </div>
           <label className="block">
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">
+            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">
               Admin Response
             </span>
             <textarea
               value={replyText}
               onChange={(event) => setReplyText(event.target.value)}
               rows={8}
-              className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
               placeholder="Write the response that should be emailed to the user"
             />
           </label>
@@ -429,7 +429,7 @@ export default function Support() {
             <button
               type="button"
               onClick={() => setReplyOpen(false)}
-              className="rounded-2xl border border-white/30 px-4 py-2.5 text-sm font-bold text-[#0F1730] transition hover:bg-white/70 dark:border-white/10 dark:text-white dark:hover:bg-white/5"
+              className="rounded-2xl border border-[#D8E2F0] px-4 py-2.5 text-sm font-bold text-[#0F1730] transition hover:bg-[#F7F9FC]"
             >
               Cancel
             </button>
@@ -451,22 +451,22 @@ export default function Support() {
 
 function InfoCard({ icon: Icon, label, value }) {
   return (
-    <div className="rounded-2xl bg-[#F7F8FC] px-3.5 py-2.5 dark:bg-white/5">
+    <div className="rounded-2xl bg-[#F7F8FC] px-3.5 py-2.5">
       <div className="flex items-center gap-2">
-        <Icon size={14} className="text-[#5B6489] dark:text-[#9096B0]" />
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">{label}</p>
+        <Icon size={14} className="text-[#5B6489]" />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">{label}</p>
       </div>
-      <p className="mt-1.5 text-sm font-semibold text-[#0F1730] dark:text-white">{value}</p>
+      <p className="mt-1.5 text-sm font-semibold text-[#0F1730]">{value}</p>
     </div>
   );
 }
 
 function StatusBadge({ status }) {
   const classes = {
-    open: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-    in_progress: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-    resolved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-    rejected: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+    open: 'bg-amber-500/15 text-amber-700',
+    in_progress: 'bg-blue-500/15 text-blue-700',
+    resolved: 'bg-emerald-500/15 text-emerald-700',
+    rejected: 'bg-rose-500/15 text-rose-700',
   };
 
   return (
@@ -480,7 +480,7 @@ function SupportError({ message, onRetry }) {
   return (
     <div className="p-10 text-center">
       <AlertCircle className="mx-auto text-rose-500" size={28} />
-      <p className="mt-4 text-base font-semibold text-rose-600 dark:text-rose-300">{message}</p>
+      <p className="mt-4 text-base font-semibold text-rose-600">{message}</p>
       <button
         type="button"
         onClick={onRetry}
@@ -493,14 +493,14 @@ function SupportError({ message, onRetry }) {
 }
 
 function EmptySupport() {
-  return <div className="p-10 text-center text-sm text-[#4D597E] dark:text-[#B9C3F5]">No support tickets matched the current filters.</div>;
+  return <div className="p-10 text-center text-sm text-[#4D597E]">No support tickets matched the current filters.</div>;
 }
 
 function SupportSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
-      <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
-      <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+      <div className="rounded-[26px] border border-[#D7DCEF] bg-white p-10 shadow-sm" />
+      <div className="rounded-[26px] border border-[#D7DCEF] bg-white p-10 shadow-sm" />
     </div>
   );
 }

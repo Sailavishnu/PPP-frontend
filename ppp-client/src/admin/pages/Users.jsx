@@ -72,17 +72,17 @@ export default function Users() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
+      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm transition hover:shadow-[0_14px_30px_rgba(15,23,48,0.06)]">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
               User Management
             </p>
-            <h1 className="mt-1 flex items-center gap-3 text-2xl font-black text-[#0F1730] dark:text-white">
+            <h1 className="mt-1 flex items-center gap-3 text-2xl font-black text-[#0F1730]">
               <UsersIcon size={24} />
               Users
             </h1>
-            <p className="mt-2 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+            <p className="mt-2 text-sm text-[#4D597E]">
               Review accounts, open user details, and control account access.
             </p>
           </div>
@@ -99,20 +99,20 @@ export default function Users() {
 
         <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
           <label className="relative block">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6489] dark:text-[#9096B0]" size={16} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5B6489]" size={16} />
             <input
               type="text"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Search by name or email"
-              className="w-full rounded-2xl border border-[#D7DCEF] bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="w-full rounded-2xl border border-[#D7DCEF] bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
             />
           </label>
 
           <select
             value={filters.status}
             onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value, page: 1 }))}
-            className="rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+            className="rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -146,7 +146,7 @@ export default function Users() {
                     const isSuspended = status === 'suspended';
 
                     return (
-                      <tr key={user._id} className="border-t border-[#EEF1F7] align-top">
+                    <tr key={user._id} className="border-t border-[#EEF1F7] align-top transition hover:bg-[#F8FAFD]">
                         <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730]">{user.name}</td>
                         <td className="px-4 py-3.5 text-sm text-[#4D597E]">{user.email}</td>
                         <td className="px-4 py-3.5">
@@ -164,7 +164,7 @@ export default function Users() {
                             <button
                               type="button"
                               onClick={() => navigate(`/admin/users/${user._id}`)}
-                              className="inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] bg-white px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-[#F7F9FC]"
+                              className="inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] bg-white px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:-translate-y-0.5 hover:bg-[#F7F9FC] hover:shadow-sm"
                             >
                               <Eye size={15} />
                               View Details
@@ -191,7 +191,7 @@ export default function Users() {
               </table>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-4 py-3.5 text-sm text-[#4D597E] dark:border-white/10 dark:text-[#B9C3F5] md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-4 py-3.5 text-sm text-[#4D597E] md:flex-row md:items-center md:justify-between">
               <span>
                 Showing page {pagination.page} of {pagination.pages}. Total users: {pagination.total}.
               </span>

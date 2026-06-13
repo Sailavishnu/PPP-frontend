@@ -257,7 +257,7 @@ export default function Settings() {
             <Input label="Reply-To Email" value={notificationForm.replyToEmail} onChange={(value) => setNotificationForm((current) => ({ ...current, replyToEmail: value }))} type="email" />
             <Input label="Email Footer" value={notificationForm.emailFooter} onChange={(value) => setNotificationForm((current) => ({ ...current, emailFooter: value }))} />
           </div>
-          <div className="mt-4 rounded-[24px] border border-white/20 bg-white/45 p-4 dark:border-white/10 dark:bg-white/5">
+          <div className="mt-4 rounded-[24px] border border-[#D8E2F0] bg-[#F8FAFD] p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">Preview Email</p>
               <button
@@ -278,7 +278,7 @@ export default function Settings() {
 
       {!loading && !error && activeTab === 'maintenance' ? (
         <SettingsCard title="Maintenance Mode" description="Pause access to the main platform while keeping admin access available.">
-          <label className="flex items-center justify-between gap-4 rounded-[24px] border border-[#E8EEF6] bg-[#F8FAFD] px-4 py-3">
+          <label className="flex items-center justify-between gap-4 rounded-[24px] border border-[#E8EEF6] bg-[#F8FAFD] px-4 py-3 transition hover:bg-[#F3F8FF]">
             <div>
               <p className="text-sm font-semibold text-[#0F1730]">Enable Maintenance Mode</p>
               <p className="mt-1 text-sm text-[#4D597E]">Users will see the maintenance message instead of the public app.</p>
@@ -287,7 +287,7 @@ export default function Settings() {
               type="checkbox"
               checked={maintenanceForm.enabled}
               onChange={(event) => setMaintenanceForm((current) => ({ ...current, enabled: event.target.checked }))}
-              className="h-5 w-5 rounded border-[#D7DCEF] text-[#111C45] focus:ring-[#111C45]"
+              className="h-5 w-5 rounded border-[#D7DCEF] text-[#2E6CF6] focus:ring-[#2E6CF6]"
             />
           </label>
 
@@ -373,13 +373,13 @@ export default function Settings() {
       {previewOpen ? (
         <Modal title="Email Preview" onClose={() => setPreviewOpen(false)}>
           <div className="space-y-3 text-sm">
-            <div className="rounded-2xl bg-[#F7F8FC] p-4 dark:bg-white/5">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">Subject</p>
-              <p className="mt-2 font-semibold text-[#0F1730] dark:text-white">{emailPreview.subject}</p>
+            <div className="rounded-2xl bg-[#F7F8FC] p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">Subject</p>
+              <p className="mt-2 font-semibold text-[#0F1730]">{emailPreview.subject}</p>
             </div>
-            <div className="rounded-2xl bg-[#F7F8FC] p-4 dark:bg-white/5">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">Body</p>
-              <pre className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#162142] dark:text-[#E7EBFF]">{emailPreview.body}</pre>
+            <div className="rounded-2xl bg-[#F7F8FC] p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">Body</p>
+              <pre className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#162142]">{emailPreview.body}</pre>
             </div>
           </div>
         </Modal>
@@ -390,7 +390,7 @@ export default function Settings() {
 
 function SettingsCard({ title, description, children }) {
   return (
-    <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
+    <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm transition hover:shadow-[0_14px_30px_rgba(15,23,48,0.06)]">
       <div className="mb-4">
         <h2 className="text-xl font-black text-[#0F1730]">{title}</h2>
         <p className="mt-1 text-sm text-[#4D597E]">{description}</p>
