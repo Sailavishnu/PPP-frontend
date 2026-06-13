@@ -72,7 +72,7 @@ export default function Users() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
@@ -121,7 +121,7 @@ export default function Users() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <section className="overflow-hidden rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm">
         {loading ? <TableSkeleton /> : null}
         {!loading && error ? <TableError message={error} onRetry={() => window.location.reload()} /> : null}
         {!loading && !error && users.length === 0 ? <EmptyUsers /> : null}
@@ -130,15 +130,12 @@ export default function Users() {
           <>
             <div className="overflow-x-auto">
               <table className="min-w-full">
-                <thead className="bg-[#F7F8FC] dark:bg-white/5">
+                  <thead className="bg-[#F7F8FC]">
                   <tr>
                     {['Name', 'Email', 'Status', 'Joined Date', 'Actions'].map((heading) => (
-                      <th
-                        key={heading}
-                        className="px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]"
-                      >
-                        {heading}
-                      </th>
+                        <th key={heading} className="px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">
+                          {heading}
+                        </th>
                     ))}
                   </tr>
                 </thead>
@@ -149,13 +146,13 @@ export default function Users() {
                     const isSuspended = status === 'suspended';
 
                     return (
-                      <tr key={user._id} className="border-t border-[#EEF1F7] align-top dark:border-white/10">
-                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730] dark:text-white">{user.name}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{user.email}</td>
+                      <tr key={user._id} className="border-t border-[#EEF1F7] align-top">
+                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730]">{user.name}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{user.email}</td>
                         <td className="px-4 py-3.5">
                           <StatusBadge status={status} />
                         </td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">
                           {new Date(user.createdAt).toLocaleDateString('en-IN', {
                             day: '2-digit',
                             month: 'short',
@@ -167,7 +164,7 @@ export default function Users() {
                             <button
                               type="button"
                               onClick={() => navigate(`/admin/users/${user._id}`)}
-                              className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/60 px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-white/85 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                              className="inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] bg-white px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-[#F7F9FC]"
                             >
                               <Eye size={15} />
                               View Details
@@ -203,7 +200,7 @@ export default function Users() {
                   type="button"
                   disabled={pagination.page <= 1}
                   onClick={() => setFilters((current) => ({ ...current, page: current.page - 1 }))}
-                  className="rounded-2xl border border-white/30 px-4 py-2 font-semibold transition hover:bg-white/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+                  className="rounded-2xl border border-[#D8E2F0] px-4 py-2 font-semibold transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -211,7 +208,7 @@ export default function Users() {
                   type="button"
                   disabled={pagination.page >= pagination.pages}
                   onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))}
-                  className="rounded-2xl border border-white/30 px-4 py-2 font-semibold transition hover:bg-white/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+                  className="rounded-2xl border border-[#D8E2F0] px-4 py-2 font-semibold transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </button>
@@ -231,8 +228,8 @@ function StatusBadge({ status }) {
       className={[
         'inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.18em]',
         isSuspended
-          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          ? 'bg-rose-50 text-rose-700'
+          : 'bg-emerald-50 text-emerald-700',
       ].join(' ')}
     >
       {isSuspended ? 'Suspended' : 'Active'}
@@ -244,7 +241,7 @@ function TableError({ message, onRetry }) {
   return (
     <div className="p-10 text-center">
       <AlertCircle className="mx-auto text-rose-500" size={28} />
-      <p className="mt-4 text-base font-semibold text-rose-600 dark:text-rose-300">{message}</p>
+      <p className="mt-4 text-base font-semibold text-rose-600">{message}</p>
       <button
         type="button"
         onClick={onRetry}
@@ -258,7 +255,7 @@ function TableError({ message, onRetry }) {
 
 function EmptyUsers() {
   return (
-    <div className="p-10 text-center text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+    <div className="p-10 text-center text-sm text-[#4D597E]">
       No users matched the current filters.
     </div>
   );
@@ -268,7 +265,7 @@ function TableSkeleton() {
   return (
     <div className="space-y-3 p-4 animate-pulse">
       {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA] dark:bg-white/5" />
+        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA]" />
       ))}
     </div>
   );

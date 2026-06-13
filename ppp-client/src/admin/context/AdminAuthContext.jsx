@@ -14,8 +14,8 @@ export function AdminAuthProvider({ children }) {
   const hydrateSession = useCallback(async () => {
     try {
       const response = await verifyAdminSession();
-      setAdmin(response.admin);
-      setIsAuthenticated(true);
+      setAdmin(response.authenticated ? response.admin : null);
+      setIsAuthenticated(Boolean(response.authenticated));
     } catch {
       setAdmin(null);
       setIsAuthenticated(false);
@@ -46,8 +46,8 @@ export function AdminAuthProvider({ children }) {
     verifyAdminSession()
       .then((response) => {
         if (!isActive) return;
-        setAdmin(response.admin);
-        setIsAuthenticated(true);
+        setAdmin(response.authenticated ? response.admin : null);
+        setIsAuthenticated(Boolean(response.authenticated));
       })
       .catch(() => {
         if (!isActive) return;

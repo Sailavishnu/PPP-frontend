@@ -162,7 +162,7 @@ export default function Notifications() {
           ['Notifications Sent Today', stats.notificationsSentToday],
           ['Delivery Success Rate', `${stats.deliverySuccessRate}%`],
         ].map(([label, value]) => (
-          <article key={label} className="glass rounded-[26px] border border-white/30 p-4">
+          <article key={label} className="rounded-[24px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">{label}</p>
             <p className="mt-3 text-[2rem] font-black leading-none text-[#0F1730] dark:text-white">{value}</p>
           </article>
@@ -170,16 +170,16 @@ export default function Notifications() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
-        <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
           <div className="mb-4 flex items-center gap-3">
             <div className="rounded-2xl bg-[#111C45] p-3 text-white">
               <Bell size={18} />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
                 Notification Composer
               </p>
-              <h2 className="mt-1 text-xl font-black text-[#0F1730] dark:text-white">Create platform announcement</h2>
+              <h2 className="mt-1 text-xl font-black text-[#0F1730]">Create platform announcement</h2>
             </div>
           </div>
 
@@ -188,7 +188,7 @@ export default function Notifications() {
               <input
                 value={composer.title}
                 onChange={(event) => setComposer((current) => ({ ...current, title: event.target.value }))}
-                className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
                 placeholder="New feature release"
               />
             </Field>
@@ -196,7 +196,7 @@ export default function Notifications() {
               <input
                 value={composer.subject}
                 onChange={(event) => setComposer((current) => ({ ...current, subject: event.target.value }))}
-                className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
                 placeholder="PPP platform update"
               />
             </Field>
@@ -207,7 +207,7 @@ export default function Notifications() {
               value={composer.message}
               onChange={(event) => setComposer((current) => ({ ...current, message: event.target.value }))}
               rows={7}
-              className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
               placeholder="Write the notification body here."
             />
           </Field>
@@ -220,7 +220,7 @@ export default function Notifications() {
                   setComposer((current) => ({ ...current, recipientType: event.target.value, recipientUserId: '' }));
                   setRecipientSelected(null);
                 }}
-                className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-semibold text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-semibold text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
               >
                 <option value="all_users">All Users</option>
                 <option value="active_users">Active Users</option>
@@ -231,7 +231,7 @@ export default function Notifications() {
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/60 px-4 py-3 text-sm font-bold text-[#0F1730] transition hover:bg-white/85 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-bold text-[#0F1730] transition hover:bg-[#F7F9FC]"
               >
                 <Eye size={16} />
                 Preview
@@ -240,7 +240,7 @@ export default function Notifications() {
                 type="button"
                 onClick={submitDraft}
                 disabled={savingDraft}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[#3343A0] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#27337D] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#2E6CF6] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#2458CC] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {savingDraft ? <LoaderCircle className="animate-spin" size={16} /> : <PencilLine size={16} />}
                 Save Draft
@@ -249,7 +249,7 @@ export default function Notifications() {
                 type="button"
                 onClick={() => setConfirmOpen(true)}
                 disabled={sending}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[#111C45] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18265D] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#0F1730] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18265D] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {sending ? <LoaderCircle className="animate-spin" size={16} /> : <Send size={16} />}
                 Send
@@ -263,13 +263,13 @@ export default function Notifications() {
                 <input
                   value={recipientSearch}
                   onChange={(event) => setRecipientSearch(event.target.value)}
-                  className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                  className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
                   placeholder="Search by name or email"
                 />
               </Field>
 
               {(recipientLoading || recipientCandidates.length > 0) ? (
-                <div className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-2xl border border-[#D7DCEF] bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#101526]">
+                <div className="absolute z-20 mt-2 max-h-64 w-full overflow-auto rounded-2xl border border-[#D8E2F0] bg-white p-2 shadow-xl">
                   {recipientLoading ? (
                     <div className="p-3 text-sm text-[#4D597E] dark:text-[#B9C3F5]">Searching users...</div>
                   ) : null}
@@ -283,7 +283,7 @@ export default function Notifications() {
                         setRecipientSearch(`${user.name} • ${user.email}`);
                         setRecipientCandidates([]);
                       }}
-                      className="flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm transition hover:bg-[#F3F5FB] dark:hover:bg-white/5"
+                      className="flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm transition hover:bg-[#F3F5FB]"
                     >
                       <span className="font-semibold text-[#0F1730] dark:text-white">{user.name}</span>
                       <span className="text-xs text-[#5B6489] dark:text-[#9096B0]">{user.email}</span>
@@ -300,20 +300,20 @@ export default function Notifications() {
           </div>
 
           {error ? (
-            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>
           ) : null}
         </article>
 
-        <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
           <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
                 Notification History
               </p>
-              <h2 className="mt-1 text-xl font-black text-[#0F1730] dark:text-white">Recent campaigns</h2>
+              <h2 className="mt-1 text-xl font-black text-[#0F1730]">Recent campaigns</h2>
             </div>
             <div className="flex gap-2">
               <label className="relative">
@@ -322,13 +322,13 @@ export default function Notifications() {
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder="Search"
-                  className="w-44 rounded-2xl border border-[#D7DCEF] bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="w-44 rounded-2xl border border-[#D8E2F0] bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
                 />
               </label>
               <select
                 value={filters.status}
                 onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value, page: 1 }))}
-                className="rounded-2xl border border-[#D7DCEF] bg-white px-3 py-2.5 text-sm font-semibold text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="rounded-2xl border border-[#D8E2F0] bg-white px-3 py-2.5 text-sm font-semibold text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
               >
                 <option value="">All</option>
                 <option value="draft">Draft</option>
@@ -348,12 +348,12 @@ export default function Notifications() {
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full">
-                  <thead className="bg-[#F7F8FC] dark:bg-white/5">
+                  <thead className="bg-[#F7F8FC]">
                     <tr>
                       {['Title', 'Recipient Group', 'Sent By', 'Recipient Count', 'Status', 'Sent Date'].map((heading) => (
                         <th
                           key={heading}
-                          className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]"
+                          className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]"
                         >
                           {heading}
                         </th>
@@ -362,13 +362,13 @@ export default function Notifications() {
                   </thead>
                   <tbody>
                     {notifications.map((item) => (
-                      <tr key={item._id} className="border-t border-[#EEF1F7] dark:border-white/10">
-                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730] dark:text-white">{item.title}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{formatRecipientType(item.recipientType)}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{item.sentBy || 'PPP Admin'}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{item.recipientCount || 0}</td>
+                      <tr key={item._id} className="border-t border-[#EEF1F7]">
+                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730]">{item.title}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{formatRecipientType(item.recipientType)}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{item.sentBy || 'PPP Admin'}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{item.recipientCount || 0}</td>
                         <td className="px-4 py-3.5"><StatusBadge status={item.status} /></td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">
                           {item.sentDate ? new Date(item.sentDate).toLocaleString('en-IN') : 'Not sent'}
                         </td>
                       </tr>
@@ -499,13 +499,13 @@ function PreviewRow({ label, value }) {
 function Modal({ title, onClose, children }) {
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#07111F]/55 px-4 py-6 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-[28px] border border-white/20 bg-white p-5 shadow-2xl dark:bg-[#0F1320]">
+      <div className="w-full max-w-2xl rounded-[28px] border border-[#D8E2F0] bg-white p-5 shadow-2xl">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="text-xl font-black text-[#0F1730] dark:text-white">{title}</h3>
+          <h3 className="text-xl font-black text-[#0F1730]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-[#5B6489] transition hover:bg-[#F1F4FB] hover:text-[#0F1730] dark:hover:bg-white/5 dark:hover:text-white"
+            className="rounded-full p-2 text-[#5B6489] transition hover:bg-[#F1F4FB] hover:text-[#0F1730]"
           >
             <X size={18} />
           </button>
@@ -518,7 +518,7 @@ function Modal({ title, onClose, children }) {
 
 function EmptyState({ message, icon: Icon }) {
   return (
-    <div className="rounded-[24px] border border-dashed border-white/30 px-4 py-10 text-center text-sm text-[#5B6489] dark:border-white/10 dark:text-[#9096B0]">
+    <div className="rounded-[24px] border border-dashed border-[#D8E2F0] bg-[#F8FAFD] px-4 py-10 text-center text-sm text-[#5B6489]">
       {Icon ? <Icon className="mx-auto mb-3" size={22} /> : null}
       {message}
     </div>
@@ -529,7 +529,7 @@ function HistorySkeleton() {
   return (
     <div className="space-y-3 animate-pulse">
       {Array.from({ length: 5 }).map((_, index) => (
-        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA] dark:bg-white/5" />
+        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA]" />
       ))}
     </div>
   );

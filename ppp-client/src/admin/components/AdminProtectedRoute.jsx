@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 
 export default function AdminProtectedRoute({ children }) {
@@ -7,8 +7,8 @@ export default function AdminProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="glass rounded-2xl px-6 py-5 text-sm font-semibold text-[#1d2440] dark:text-[#F0F2FF]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB]">
+        <div className="rounded-2xl border border-[#D8E2F0] bg-white px-6 py-5 text-sm font-semibold text-[#1d2440] shadow-sm">
           Verifying admin session...
         </div>
       </div>
@@ -19,5 +19,5 @@ export default function AdminProtectedRoute({ children }) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
   }
 
-  return children;
+  return children || <Outlet />;
 }

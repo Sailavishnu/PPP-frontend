@@ -86,7 +86,7 @@ export default function UserDetail() {
 
   if (error || !user) {
     return (
-      <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 text-center shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <div className="rounded-[26px] border border-[#D8E2F0] bg-white p-10 text-center shadow-sm">
         <AlertCircle className="mx-auto text-rose-500" size={28} />
         <p className="mt-4 text-base font-semibold text-rose-600 dark:text-rose-300">{error || 'User not found.'}</p>
         <button
@@ -104,19 +104,19 @@ export default function UserDetail() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <button
               type="button"
               onClick={() => navigate('/admin/users')}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#4D597E] transition hover:text-[#111C45] dark:text-[#B9C3F5] dark:hover:text-white"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#4D597E] transition hover:text-[#111C45]"
             >
               <ArrowLeft size={16} />
               Back to Users
             </button>
-            <h1 className="mt-3 text-3xl font-black text-[#0F1730] dark:text-white">{user.basicInformation.name}</h1>
-            <p className="mt-2 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{user.basicInformation.email}</p>
+            <h1 className="mt-3 text-3xl font-black text-[#0F1730]">{user.basicInformation.name}</h1>
+            <p className="mt-2 text-sm text-[#4D597E]">{user.basicInformation.email}</p>
             <div className="mt-3">
               <StatusBadge status={user.account.status} />
             </div>
@@ -144,16 +144,16 @@ export default function UserDetail() {
         <InfoSection title="Activity" rows={[['Tests Attempted', user.activity.testsAttempted], ['AI Interviews Taken', user.activity.aiInterviewsTaken], ['Resume Generated', user.activity.resumeGenerated], ['Roadmaps Generated', user.activity.roadmapsGenerated]]} />
         <InfoSection title="Account" rows={[['Registration Date', formatDateTime(user.account.registrationDate)], ['Last Login', formatDateTime(user.account.lastLogin)], ['Status', user.account.status]]} />
 
-        <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
           <div className="mb-4 flex items-center gap-3">
             <div className="rounded-2xl bg-[#111C45] p-3 text-white">
               <FileText size={18} />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
                 Admin Notes
               </p>
-              <h2 className="mt-1 text-xl font-black text-[#0F1730] dark:text-white">Internal notes</h2>
+              <h2 className="mt-1 text-xl font-black text-[#0F1730]">Internal notes</h2>
             </div>
           </div>
 
@@ -162,12 +162,12 @@ export default function UserDetail() {
             onChange={(event) => setNotes(event.target.value)}
             maxLength={2000}
             rows={8}
-            className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+            className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
             placeholder="Add or edit private admin notes for this user"
           />
 
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-xs text-[#5B6489] dark:text-[#9096B0]">{notes.length}/2000 characters</span>
+            <span className="text-xs text-[#5B6489]">{notes.length}/2000 characters</span>
             <button
               type="button"
               disabled={savingNotes}
@@ -186,17 +186,17 @@ export default function UserDetail() {
 
 function InfoSection({ title, rows }) {
   return (
-    <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+        <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
         {title}
       </p>
       <div className="mt-3.5 space-y-3.5">
         {rows.map(([label, value]) => (
-          <div key={label} className="rounded-2xl bg-[#F7F8FC] px-3.5 py-2.5 dark:bg-white/5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">
+          <div key={label} className="rounded-2xl bg-[#F7F8FC] px-3.5 py-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">
               {label}
             </p>
-            <p className="mt-1 text-sm font-semibold text-[#0F1730] dark:text-white">{value}</p>
+            <p className="mt-1 text-sm font-semibold text-[#0F1730]">{value}</p>
           </div>
         ))}
       </div>
@@ -211,8 +211,8 @@ function StatusBadge({ status }) {
       className={[
         'inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.18em]',
         isSuspended
-          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          ? 'bg-rose-50 text-rose-700'
+          : 'bg-emerald-50 text-emerald-700',
       ].join(' ')}
     >
       {isSuspended ? 'Suspended' : 'Active'}
@@ -227,10 +227,10 @@ function formatDateTime(value) {
 function DetailSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
-      <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+      <div className="rounded-[26px] border border-[#D8E2F0] bg-white p-10 shadow-sm" />
       <div className="grid gap-4 xl:grid-cols-2">
         {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="h-60 rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+          <div key={index} className="h-60 rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm" />
         ))}
       </div>
     </div>

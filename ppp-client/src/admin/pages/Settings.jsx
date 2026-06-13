@@ -191,14 +191,14 @@ export default function Settings() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
               Platform Administration
             </p>
-            <h1 className="mt-1 text-3xl font-black text-[#0F1730] dark:text-white">Settings</h1>
-            <p className="mt-2 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+            <h1 className="mt-1 text-3xl font-black text-[#0F1730]">Settings</h1>
+            <p className="mt-2 text-sm text-[#4D597E]">
               Manage platform defaults, notification delivery, maintenance mode, and the audit trail.
             </p>
           </div>
@@ -207,7 +207,7 @@ export default function Settings() {
             type="button"
             onClick={handleReset}
             disabled={resetting}
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-white/60 px-4 py-2.5 text-sm font-bold text-[#0F1730] transition hover:bg-white/85 disabled:cursor-not-allowed disabled:opacity-70 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] bg-white px-4 py-2.5 text-sm font-bold text-[#0F1730] transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {resetting ? <LoaderCircle className="animate-spin" size={16} /> : <RefreshCw size={16} />}
             Reset Settings
@@ -224,7 +224,7 @@ export default function Settings() {
                 'inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition',
                 activeTab === key
                   ? 'bg-[#111C45] text-white shadow-lg shadow-indigo-500/20'
-                  : 'border border-white/30 bg-white/60 text-[#0F1730] hover:bg-white/85 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10',
+                  : 'border border-[#D8E2F0] bg-white text-[#0F1730] hover:bg-[#F7F9FC]',
               ].join(' ')}
             >
               <Icon size={15} />
@@ -259,18 +259,18 @@ export default function Settings() {
           </div>
           <div className="mt-4 rounded-[24px] border border-white/20 bg-white/45 p-4 dark:border-white/10 dark:bg-white/5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">Preview Email</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">Preview Email</p>
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/30 px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-white/70 dark:border-white/10 dark:text-white dark:hover:bg-white/5"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#D8E2F0] px-3 py-2 text-sm font-semibold text-[#0F1730] transition hover:bg-[#F7F9FC]"
               >
                 <MailPlus size={15} />
                 View Preview
               </button>
             </div>
-            <p className="mt-3 text-sm font-semibold text-[#0F1730] dark:text-white">{notificationForm.senderName || 'PPP Team'}</p>
-            <p className="mt-1 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{notificationForm.emailFooter || generalForm.footerText || 'No footer configured.'}</p>
+            <p className="mt-3 text-sm font-semibold text-[#0F1730]">{notificationForm.senderName || 'PPP Team'}</p>
+            <p className="mt-1 text-sm text-[#4D597E]">{notificationForm.emailFooter || generalForm.footerText || 'No footer configured.'}</p>
           </div>
           <ActionRow saving={saving} onSave={() => handleSave('notification')} />
         </SettingsCard>
@@ -278,10 +278,10 @@ export default function Settings() {
 
       {!loading && !error && activeTab === 'maintenance' ? (
         <SettingsCard title="Maintenance Mode" description="Pause access to the main platform while keeping admin access available.">
-          <label className="flex items-center justify-between gap-4 rounded-[24px] border border-white/20 bg-white/45 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+          <label className="flex items-center justify-between gap-4 rounded-[24px] border border-[#E8EEF6] bg-[#F8FAFD] px-4 py-3">
             <div>
-              <p className="text-sm font-semibold text-[#0F1730] dark:text-white">Enable Maintenance Mode</p>
-              <p className="mt-1 text-sm text-[#4D597E] dark:text-[#B9C3F5]">Users will see the maintenance message instead of the public app.</p>
+              <p className="text-sm font-semibold text-[#0F1730]">Enable Maintenance Mode</p>
+              <p className="mt-1 text-sm text-[#4D597E]">Users will see the maintenance message instead of the public app.</p>
             </div>
             <input
               type="checkbox"
@@ -292,12 +292,12 @@ export default function Settings() {
           </label>
 
           <label className="mt-4 block">
-            <span className="mb-2 block text-sm font-semibold text-[#162142] dark:text-[#E7EBFF]">Maintenance Message</span>
+            <span className="mb-2 block text-sm font-semibold text-[#162142]">Maintenance Message</span>
             <textarea
               value={maintenanceForm.message}
               onChange={(event) => setMaintenanceForm((current) => ({ ...current, message: event.target.value }))}
               rows={5}
-              className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
             />
           </label>
 
@@ -309,19 +309,19 @@ export default function Settings() {
         <SettingsCard title="Admin History" description="Search and review security-sensitive admin actions.">
           <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <label className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5B6489] dark:text-[#9096B0]" size={14} />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5B6489]" size={14} />
               <input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Search history"
-                className="w-full rounded-2xl border border-[#D7DCEF] bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+                className="w-full rounded-2xl border border-[#D8E2F0] bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
               />
             </label>
 
             <select
               value={historyFilters.module}
               onChange={(event) => setHistoryFilters((current) => ({ ...current, module: event.target.value, page: 1 }))}
-              className="rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="rounded-2xl border border-[#D8E2F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
             >
               <option value="">All Modules</option>
               <option value="authentication">Authentication</option>
@@ -342,10 +342,10 @@ export default function Settings() {
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full">
-                  <thead className="bg-[#F7F8FC] dark:bg-white/5">
+                  <thead className="bg-[#F7F8FC]">
                     <tr>
                       {['Admin Email', 'Action', 'Module', 'Timestamp'].map((heading) => (
-                        <th key={heading} className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">
+                        <th key={heading} className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">
                           {heading}
                         </th>
                       ))}
@@ -353,11 +353,11 @@ export default function Settings() {
                   </thead>
                   <tbody>
                     {history.map((entry) => (
-                      <tr key={entry._id} className="border-t border-[#EEF1F7] dark:border-white/10">
-                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730] dark:text-white">{entry.adminEmail || 'Unknown'}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{entry.action}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{entry.module || 'general'}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{new Date(entry.createdAt).toLocaleString('en-IN')}</td>
+                      <tr key={entry._id} className="border-t border-[#EEF1F7]">
+                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730]">{entry.adminEmail || 'Unknown'}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{entry.action}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{entry.module || 'general'}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{new Date(entry.createdAt).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -390,10 +390,10 @@ export default function Settings() {
 
 function SettingsCard({ title, description, children }) {
   return (
-    <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+    <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
       <div className="mb-4">
-        <h2 className="text-xl font-black text-[#0F1730] dark:text-white">{title}</h2>
-        <p className="mt-1 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{description}</p>
+        <h2 className="text-xl font-black text-[#0F1730]">{title}</h2>
+        <p className="mt-1 text-sm text-[#4D597E]">{description}</p>
       </div>
       {children}
     </section>
@@ -403,12 +403,12 @@ function SettingsCard({ title, description, children }) {
 function Input({ label, value, onChange, type = 'text' }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-semibold text-[#162142] dark:text-[#E7EBFF]">{label}</span>
+      <span className="mb-2 block text-sm font-semibold text-[#162142]">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-2xl border border-[#D7DCEF] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+        className="w-full rounded-2xl border border-[#D8E2F0] bg-white px-4 py-3 text-sm font-medium text-[#0F1730] outline-none focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
       />
     </label>
   );
@@ -421,7 +421,7 @@ function ActionRow({ saving, onSave }) {
         type="button"
         onClick={onSave}
         disabled={saving}
-        className="inline-flex items-center gap-2 rounded-2xl bg-[#111C45] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18265D] disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex items-center gap-2 rounded-2xl bg-[#0F1730] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#18265D] disabled:cursor-not-allowed disabled:opacity-70"
       >
         {saving ? <LoaderCircle className="animate-spin" size={16} /> : <Save size={16} />}
         Save Changes
@@ -432,25 +432,25 @@ function ActionRow({ saving, onSave }) {
 
 function LoadingState() {
   return (
-    <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 text-center shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+    <div className="rounded-[26px] border border-[#D8E2F0] bg-white p-10 text-center shadow-sm">
       <LoaderCircle className="mx-auto animate-spin text-[#111C45]" size={26} />
-      <p className="mt-4 text-sm font-semibold text-[#4D597E] dark:text-[#B9C3F5]">Loading settings...</p>
+      <p className="mt-4 text-sm font-semibold text-[#4D597E]">Loading settings...</p>
     </div>
   );
 }
 
 function ErrorState({ message }) {
   return (
-    <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 text-center shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+    <div className="rounded-[26px] border border-[#D8E2F0] bg-white p-10 text-center shadow-sm">
       <AlertCircle className="mx-auto text-rose-500" size={28} />
-      <p className="mt-4 text-base font-semibold text-rose-600 dark:text-rose-300">{message}</p>
+      <p className="mt-4 text-base font-semibold text-rose-600">{message}</p>
     </div>
   );
 }
 
 function EmptyState({ message }) {
   return (
-    <div className="rounded-[24px] border border-dashed border-white/30 px-4 py-10 text-center text-sm text-[#5B6489] dark:border-white/10 dark:text-[#9096B0]">
+    <div className="rounded-[24px] border border-dashed border-[#D8E2F0] bg-[#F8FAFD] px-4 py-10 text-center text-sm text-[#5B6489]">
       {message}
     </div>
   );
@@ -460,7 +460,7 @@ function HistorySkeleton() {
   return (
     <div className="space-y-3 animate-pulse">
       {Array.from({ length: 5 }).map((_, index) => (
-        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA] dark:bg-white/5" />
+        <div key={index} className="h-14 rounded-2xl bg-[#F2F4FA]" />
       ))}
     </div>
   );
@@ -468,7 +468,7 @@ function HistorySkeleton() {
 
 function PaginationBar({ pagination, onPageChange }) {
   return (
-    <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-1 pt-3.5 text-sm text-[#4D597E] dark:border-white/10 dark:text-[#B9C3F5] md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-1 pt-3.5 text-sm text-[#4D597E] md:flex-row md:items-center md:justify-between">
       <span>
         Showing page {pagination.page} of {pagination.pages}. Total history entries: {pagination.total}.
       </span>
@@ -477,7 +477,7 @@ function PaginationBar({ pagination, onPageChange }) {
           type="button"
           disabled={pagination.page <= 1}
           onClick={() => onPageChange(Math.max(1, pagination.page - 1))}
-          className="rounded-2xl border border-white/30 px-4 py-2 font-semibold transition hover:bg-white/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+          className="rounded-2xl border border-[#D8E2F0] px-4 py-2 font-semibold transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Previous
         </button>
@@ -485,7 +485,7 @@ function PaginationBar({ pagination, onPageChange }) {
           type="button"
           disabled={pagination.page >= pagination.pages}
           onClick={() => onPageChange(Math.min(pagination.pages, pagination.page + 1))}
-          className="rounded-2xl border border-white/30 px-4 py-2 font-semibold transition hover:bg-white/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+          className="rounded-2xl border border-[#D8E2F0] px-4 py-2 font-semibold transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Next
         </button>
@@ -496,14 +496,14 @@ function PaginationBar({ pagination, onPageChange }) {
 
 function Modal({ title, onClose, children }) {
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#07111F]/55 px-4 py-6 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-[28px] border border-white/20 bg-white p-5 shadow-2xl dark:bg-[#0F1320]">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#07111F]/35 px-4 py-6">
+      <div className="w-full max-w-2xl rounded-[28px] border border-[#D8E2F0] bg-white p-5 shadow-2xl">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="text-xl font-black text-[#0F1730] dark:text-white">{title}</h3>
+          <h3 className="text-xl font-black text-[#0F1730]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-[#5B6489] transition hover:bg-[#F1F4FB] hover:text-[#0F1730] dark:hover:bg-white/5 dark:hover:text-white"
+            className="rounded-full p-2 text-[#5B6489] transition hover:bg-[#F1F4FB] hover:text-[#0F1730]"
           >
             <X size={18} />
           </button>

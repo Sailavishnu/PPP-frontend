@@ -25,6 +25,7 @@ import Notifications from './pages/app/Notifications';
 import Settings from './pages/app/Settings';
 import Profile from './pages/app/Profile';
 import History from './pages/app/History';
+import { AdminAuthProvider } from './admin/context/AdminAuthContext';
 import AdminApp from './admin/AdminApp';
 
 function ProtectedRoute({ children }) {
@@ -57,7 +58,14 @@ export default function App() {
         <Route path="/signup" element={<AuthPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
-        <Route path="/admin/*" element={<AdminApp />} />
+        <Route
+          path="/admin/*"
+          element={
+            <AdminAuthProvider>
+              <AdminApp />
+            </AdminAuthProvider>
+          }
+        />
 
         <Route path="/onboarding/:step" element={
           <ProtectedRoute><OnboardingLayout /></ProtectedRoute>

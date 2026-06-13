@@ -196,3 +196,23 @@ html.dark .glass-hover:hover {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.35); border-radius: 3px; }
 .dark ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.45); }
+
+/* Admin shell overrides: force the admin area to stay white and flat */
+.admin-shell .glass,
+.admin-shell .glass-hover,
+.admin-shell .glass-hover:hover {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: #d8e2f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 48, 0.04) !important;
+}
+
+.admin-shell [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.admin-shell [class*="bg-white/"] {
+  background-color: #ffffff !important;
+}

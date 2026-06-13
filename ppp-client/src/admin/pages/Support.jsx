@@ -171,17 +171,17 @@ export default function Support() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">
               Support & Feedback
             </p>
-            <h1 className="mt-1 flex items-center gap-3 text-2xl font-black text-[#0F1730] dark:text-white">
+            <h1 className="mt-1 flex items-center gap-3 text-2xl font-black text-[#0F1730]">
               <MessageSquareText size={24} />
               Requests
             </h1>
-            <p className="mt-2 text-sm text-[#4D597E] dark:text-[#B9C3F5]">
+            <p className="mt-2 text-sm text-[#4D597E]">
               Review user requests, send replies, and keep internal notes tidy.
             </p>
           </div>
@@ -202,13 +202,13 @@ export default function Support() {
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Search by user, email, or subject"
-              className="w-full rounded-2xl border border-[#D7DCEF] bg-white py-2.5 pl-4 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+              className="w-full rounded-2xl border border-[#D8E2F0] bg-white py-2.5 pl-4 pr-4 text-sm font-medium text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
             />
           </label>
           <select
             value={filters.status}
             onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value, page: 1 }))}
-            className="rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+            className="rounded-2xl border border-[#D8E2F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
           >
             <option value="">All Statuses</option>
             {STATUS_OPTIONS.map((option) => (
@@ -218,7 +218,7 @@ export default function Support() {
           <select
             value={filters.category}
             onChange={(event) => setFilters((current) => ({ ...current, category: event.target.value, page: 1 }))}
-            className="rounded-2xl border border-[#D7DCEF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-white/5 dark:text-white"
+            className="rounded-2xl border border-[#D8E2F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1730] outline-none transition focus:border-[#2E6CF6] focus:ring-2 focus:ring-[#2E6CF6]/15"
           >
             <option value="">All Categories</option>
             {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
@@ -229,7 +229,7 @@ export default function Support() {
       </section>
 
       {!ticket ? (
-        <section className="overflow-hidden rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <section className="overflow-hidden rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm">
           {listError ? <SupportError message={listError} onRetry={() => window.location.reload()} /> : null}
           {!listError && tickets.length === 0 ? <EmptySupport /> : null}
 
@@ -237,10 +237,10 @@ export default function Support() {
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full">
-                  <thead className="bg-[#F7F8FC] dark:bg-white/5">
+                  <thead className="bg-[#F7F8FC]">
                     <tr>
                       {['User', 'Email', 'Category', 'Subject', 'Status', 'Created Date'].map((heading) => (
-                        <th key={heading} className="px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489] dark:text-[#9096B0]">
+                        <th key={heading} className="px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5B6489]">
                           {heading}
                         </th>
                       ))}
@@ -250,13 +250,13 @@ export default function Support() {
                     {tickets.map((row) => (
                       <tr
                         key={row._id}
-                        className="cursor-pointer border-t border-[#EEF1F7] hover:bg-[#F7F8FC] dark:border-white/10 dark:hover:bg-white/5"
+                        className="cursor-pointer border-t border-[#EEF1F7] hover:bg-[#F7F8FC]"
                         onClick={() => navigate(`/admin/support/${row._id}`)}
                       >
-                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730] dark:text-white">{row.userName}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{row.userEmail}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{CATEGORY_LABELS[row.category] || row.category}</td>
-                        <td className="px-4 py-3.5 text-sm text-[#0F1730] dark:text-white">{row.subject}</td>
+                        <td className="px-4 py-3.5 text-sm font-semibold text-[#0F1730]">{row.userName}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{row.userEmail}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#4D597E]">{CATEGORY_LABELS[row.category] || row.category}</td>
+                        <td className="px-4 py-3.5 text-sm text-[#0F1730]">{row.subject}</td>
                         <td className="px-4 py-3.5"><StatusBadge status={row.status} /></td>
                         <td className="px-4 py-3.5 text-sm text-[#4D597E] dark:text-[#B9C3F5]">{new Date(row.createdAt).toLocaleDateString('en-IN')}</td>
                       </tr>
@@ -264,14 +264,14 @@ export default function Support() {
                   </tbody>
                 </table>
               </div>
-              <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-4 py-3.5 text-sm text-[#4D597E] dark:border-white/10 dark:text-[#B9C3F5] md:flex-row md:items-center md:justify-between">
+              <div className="flex flex-col gap-3 border-t border-[#EEF1F7] px-4 py-3.5 text-sm text-[#4D597E] md:flex-row md:items-center md:justify-between">
                 <span>Showing page {pagination.page} of {pagination.pages}. Total requests: {pagination.total}.</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     disabled={pagination.page <= 1}
                     onClick={() => setFilters((current) => ({ ...current, page: current.page - 1 }))}
-                    className="rounded-2xl border border-white/30 px-4 py-2 font-semibold transition hover:bg-white/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+                    className="rounded-2xl border border-[#D8E2F0] px-4 py-2 font-semibold transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Previous
                   </button>
@@ -279,7 +279,7 @@ export default function Support() {
                     type="button"
                     disabled={pagination.page >= pagination.pages}
                     onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))}
-                    className="rounded-2xl border border-white/30 px-4 py-2 font-semibold transition hover:bg-white/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+                    className="rounded-2xl border border-[#D8E2F0] px-4 py-2 font-semibold transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Next
                   </button>

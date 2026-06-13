@@ -49,33 +49,33 @@ export default function Analytics() {
       </section>
 
       <section className="grid gap-3.5 xl:grid-cols-[1.15fr_0.95fr]">
-        <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
           <div className="mb-3.5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">Monthly Growth</p>
-              <h2 className="mt-1 text-xl font-black text-[#0F1730] dark:text-white">User growth trend</h2>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">Monthly Growth</p>
+              <h2 className="mt-1 text-xl font-black text-[#0F1730]">User growth trend</h2>
             </div>
-            <BarChart3 size={18} className="text-[#111C45] dark:text-[#D7DEFF]" />
+            <BarChart3 size={18} className="text-[#111C45]" />
           </div>
           {monthlyGrowth.length === 0 ? <EmptyState message="No growth data available." /> : <LineChart data={monthlyGrowth} valueKey="count" labelKey="label" />}
         </article>
 
-        <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+        <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
           <div className="mb-3.5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">User Engagement</p>
-              <h2 className="mt-1 text-xl font-black text-[#0F1730] dark:text-white">Daily active users</h2>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">User Engagement</p>
+              <h2 className="mt-1 text-xl font-black text-[#0F1730]">Daily active users</h2>
             </div>
-            <Activity size={18} className="text-[#111C45] dark:text-[#D7DEFF]" />
+            <Activity size={18} className="text-[#111C45]" />
           </div>
           {activeTrend.length === 0 ? <EmptyState message="No engagement data available." /> : <LineChart data={activeTrend} valueKey="count" labelKey="date" shortLabels />}
         </article>
       </section>
 
-      <section className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+      <section className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
         <div className="mb-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489] dark:text-[#9096B0]">Feature Usage Distribution</p>
-          <h2 className="mt-1 text-xl font-black text-[#0F1730] dark:text-white">Most used platform features</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#5B6489]">Feature Usage Distribution</p>
+          <h2 className="mt-1 text-xl font-black text-[#0F1730]">Most used platform features</h2>
         </div>
         {featureUsage.length === 0 ? <EmptyState message="No feature usage data available." /> : <BarChart data={featureUsage} />}
       </section>
@@ -85,20 +85,20 @@ export default function Analytics() {
 
 function MetricCard({ icon: Icon, label, value }) {
   return (
-    <article className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
+    <article className="rounded-[26px] border border-[#D8E2F0] bg-white p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489] dark:text-[#9096B0]">{label}</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B6489]">{label}</span>
         <div className="rounded-2xl bg-[#111C45] p-2.5 text-white">
           <Icon size={17} />
         </div>
       </div>
-      <p className="text-[2rem] font-black leading-none text-[#0F1730] dark:text-white">{value ?? 0}</p>
+      <p className="text-[2rem] font-black leading-none text-[#0F1730]">{value ?? 0}</p>
     </article>
   );
 }
 
 function EmptyState({ message }) {
-  return <div className="rounded-[24px] border border-dashed border-[#D7DCEF] px-4 py-10 text-center text-sm text-[#4D597E] dark:border-white/10 dark:text-[#B9C3F5]">{message}</div>;
+  return <div className="rounded-[24px] border border-dashed border-[#D8E2F0] bg-[#F8FAFD] px-4 py-10 text-center text-sm text-[#4D597E]">{message}</div>;
 }
 
 function LineChart({ data, valueKey, labelKey, shortLabels = false }) {
@@ -178,8 +178,8 @@ function BarChart({ data }) {
 
 function ErrorState({ message, onRetry }) {
   return (
-    <div className="rounded-[26px] border border-[#D7DCEF] bg-white/90 p-10 text-center shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70">
-      <p className="text-base font-semibold text-rose-600 dark:text-rose-300">{message}</p>
+    <div className="rounded-[26px] border border-[#D8E2F0] bg-white p-10 text-center shadow-sm">
+      <p className="text-base font-semibold text-rose-600">{message}</p>
       <button
         type="button"
         onClick={onRetry}
@@ -197,14 +197,14 @@ function AnalyticsSkeleton() {
     <div className="space-y-4 animate-pulse">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
-          <div key={index} className="h-32 rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+          <div key={index} className="h-32 rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm" />
         ))}
       </div>
       <div className="grid gap-3.5 xl:grid-cols-[1.15fr_0.95fr]">
-        <div className="h-72 rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
-        <div className="h-72 rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+        <div className="h-72 rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm" />
+        <div className="h-72 rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm" />
       </div>
-      <div className="h-80 rounded-[26px] border border-[#D7DCEF] bg-white/90 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#0F1320]/70" />
+      <div className="h-80 rounded-[26px] border border-[#D8E2F0] bg-white shadow-sm" />
     </div>
   );
 }
