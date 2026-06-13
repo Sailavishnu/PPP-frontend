@@ -25,6 +25,8 @@ import Notifications from './pages/app/Notifications';
 import Settings from './pages/app/Settings';
 import Profile from './pages/app/Profile';
 import History from './pages/app/History';
+import Reviews from './pages/app/Reviews';
+import Requests from './pages/app/Requests';
 import { AdminAuthProvider } from './admin/context/AdminAuthContext';
 import AdminApp from './admin/AdminApp';
 
@@ -99,6 +101,8 @@ export default function App() {
           <Route path="messages"  element={<Messages />} />
           <Route path="friends"   element={<Navigate to="/app/community" replace />} />
           <Route path="resources" element={<Resources />} />
+          <Route path="reviews" element={<Reviews />} />
+          <Route path="requests" element={<Requests />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />

@@ -16,6 +16,7 @@ const activeLinks = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/support', label: 'Support & Feedback', icon: LifeBuoy },
+  { to: '/admin/requests', label: 'User Requests', icon: FileText },
   { to: '/admin/content', label: 'Learning Content', icon: FileText },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart2 },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell },

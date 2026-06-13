@@ -4,8 +4,9 @@ import { useAuthStore } from '../../store/authStore';
 import { useCommunityStore } from '../../store/communityStore';
 import {
   House, LayoutDashboard, Map, BookOpen, Calculator, FileText,
-  Mic, Bot, Building2, Users, Library, MessageSquare, History, X
+  Mic, Bot, Building2, Users, Library, MessageSquare, History, LifeBuoy, X
 } from 'lucide-react';
+import { Menu } from 'lucide-react';
 
 const NAV = [
   { to: '/app/home',         icon: House,           label: 'Home' },
@@ -15,16 +16,19 @@ const NAV = [
   { to: '/app/aptitude',     icon: Calculator,      label: 'Aptitude' },
   { to: '/app/resume',       icon: FileText,        label: 'Resume' },
   { to: '/app/interview',    icon: Mic,             label: 'Interview Prep' },
-  { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview' },
   { to: '/app/companies',    icon: Building2,       label: 'Companies' },
+  { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview' },
   { to: '/app/community',    icon: Users,           label: 'Community' },
-  { to: '/app/history',      icon: History,         label: 'History' },
   { to: '/app/messages',     icon: MessageSquare,   label: 'Messages', unreadBadge: true },
+  { to: '/app/reviews',      icon: FileText,       label: 'Reviews' },
+  { to: '/app/requests',     icon: LifeBuoy,       label: 'Requests' },
   { to: '/app/resources',    icon: Library,         label: 'Resources' },
+  { to: '/app/history',      icon: History,         label: 'History' },
 ];
 
 export default function Sidebar() {
   const { sidebarOpen, closeSidebar } = useUIStore();
+  const toggleSidebar = useUIStore(s => s.toggleSidebar);
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
@@ -46,29 +50,15 @@ export default function Sidebar() {
         transform transition-transform duration-300 ease-in-out
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/60 dark:border-white/08">
-          <div className="text-xl font-bold gradient-text">PPP</div>
+        {/* Sidebar menu starts immediately (no header / user card) */}
+        <div className="px-3 py-2 border-b border-white/60 dark:border-white/08">
           <button
-            onClick={closeSidebar}
-            className="p-1.5 rounded-lg hover:bg-white/30 dark:hover:bg-white/08 text-[#3d4468] dark:text-[#8890A8] hover:text-[#0F1117] dark:hover:text-white transition-colors"
+            onClick={() => toggleSidebar()}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#1e2340] dark:text-[#9096B0] hover:bg-white/30 dark:hover:bg-white/08 transition-colors"
           >
-            <X size={16} />
+            <Menu size={16} />
+            <span>Toggle Menu</span>
           </button>
-        </div>
-
-        {/* User card */}
-        <div className="px-4 py-3 border-b border-white/60 dark:border-white/08">
-          <div className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/30 dark:hover:bg-white/08 cursor-pointer transition-colors"
-            onClick={() => { navigate('/app/profile'); closeSidebar(); }}>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold text-sm">
-              {user?.name?.[0] ?? 'U'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF] truncate">{user?.name ?? 'Student'}</div>
-              <div className="text-xs text-[#3d4468] dark:text-[#8890A8] truncate">{user?.college ?? 'College'}</div>
-            </div>
-          </div>
         </div>
 
         {/* Nav */}

@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import Notifications from './pages/Notifications';
 import Settings from './pages/Settings';
 import Support from './pages/Support';
+import Requests from './pages/Requests';
 import UserDetail from './pages/UserDetail';
 import Users from './pages/Users';
 
@@ -22,6 +23,7 @@ export default function AdminApp() {
           <Route path="users" element={<Users />} />
           <Route path="users/:id" element={<UserDetail />} />
           <Route path="support" element={<Support />} />
+          <Route path="requests" element={<Requests />} />
           <Route path="content" element={<ContentPlaceholder />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="notifications" element={<Notifications />} />

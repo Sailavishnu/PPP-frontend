@@ -55,6 +55,7 @@ export const useUIStore = create(
 
       openSidebar:  () => set({ sidebarOpen: true }),
       closeSidebar: () => set({ sidebarOpen: false }),
+      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
     }),
     {
       name: 'ppp-ui',

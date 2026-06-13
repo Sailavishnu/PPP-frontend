@@ -1,12 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, MessageCircle, Send, BadgeCheck, X, Ban } from 'lucide-react';
+import { Send, BadgeCheck, X, Ban } from 'lucide-react';
 import { useCommunityStore } from '../../store/communityStore';
 import { useUsersStore } from '../../store/usersStore';
 import { useAuthStore } from '../../store/authStore';
 import { getCompanyColor, getRank } from '../../utils/uiMeta';
-
-const EMPTY_REPLIES = [];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -73,41 +71,18 @@ function CompanyPill({ companyId }) {
 
 // ── Post Card ─────────────────────────────────────────────────────────────────
 
-function PostCard({ post, kind, onOpenProfile, onChat }) {
+function PostCard({ post, kind }) {
   const lookupMember = useMemberLookup();
   const author = lookupMember(post.authorId);
-  const liked  = useCommunityStore(s => s.likedPosts.includes(post.id));
-  const toggleLike = useCommunityStore(s => s.togglePostLike);
-  const replies    = useCommunityStore(s => s.replies[post.id]) ?? EMPTY_REPLIES;
-  const addReply   = useCommunityStore(s => s.addReply);
-  const loadReplies = useCommunityStore(s => s.loadReplies);
-
-  const [showReplies, setShowReplies] = useState(false);
-  const [replyText,   setReplyText]   = useState('');
-
-  function toggleReplies() {
-    const next = !showReplies;
-    setShowReplies(next);
-    if (next) loadReplies(post.id);
-  }
-
-  function handleReply() {
-    if (!replyText.trim()) return;
-    addReply(post.id, replyText.trim(), kind);
-    setReplyText('');
-    setShowReplies(true);
-  }
 
   return (
     <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] p-5 space-y-3">
       {/* Author */}
       <div className="flex items-start gap-3">
-        <Avatar member={author} onClick={() => onOpenProfile(author)} />
+        <Avatar member={author} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold text-sm text-[#07090f] dark:text-[#F0F2FF] cursor-pointer hover:underline" onClick={() => onOpenProfile(author)}>
-              {author?.name}
-            </span>
+            <span className="font-semibold text-sm text-[#07090f] dark:text-[#F0F2FF]">{author?.name}</span>
             {author?.verified && <BadgeCheck size={14} className="text-indigo-500" />}
             {kind === 'experience' && (
               <>
@@ -129,56 +104,6 @@ function PostCard({ post, kind, onOpenProfile, onChat }) {
         <h3 className="text-base font-semibold text-[#07090f] dark:text-[#F0F2FF]">{post.title}</h3>
       )}
       <p className="text-sm text-[#1e2340] dark:text-[#c8cce0] leading-relaxed whitespace-pre-wrap">{post.body}</p>
-
-      {/* Actions */}
-      <div className="flex items-center gap-4 pt-2 border-t border-[#E2E6F0] dark:border-[#272A38]">
-        <button onClick={() => toggleLike(post.id, kind)}
-          className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${liked ? 'text-red-500' : 'text-[#3d4468] dark:text-[#8890A8] hover:text-red-500'}`}>
-          <Heart size={14} className={liked ? 'fill-current' : ''} />
-          {post.likes}
-        </button>
-        <button onClick={toggleReplies}
-          className="flex items-center gap-1.5 text-xs font-medium text-[#3d4468] dark:text-[#8890A8] hover:text-indigo-500 transition-colors">
-          <MessageCircle size={14} />
-          {post.repliesCount} {post.repliesCount === 1 ? 'reply' : 'replies'}
-        </button>
-        <button onClick={() => onChat(author)}
-          className="ml-auto flex items-center gap-1.5 text-xs font-medium text-indigo-500 hover:text-indigo-600 transition-colors">
-          <Send size={12} />
-          Chat
-        </button>
-      </div>
-
-      {/* Replies */}
-      {showReplies && (
-        <div className="space-y-3 pt-2">
-          {replies.map(r => {
-            const a = lookupMember(r.authorId);
-            return (
-              <div key={r.id} className="flex gap-2 pl-2 border-l-2 border-indigo-200 dark:border-indigo-500/30">
-                <Avatar member={a || { avatar: 'Y' }} size="sm" />
-                <div className="flex-1">
-                  <div className="text-xs">
-                    <span className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">{r.authorId === 'me' ? 'You' : a?.name}</span>
-                    <span className="text-[#8890A8] ml-2">{timeAgo(r.createdAt)}</span>
-                  </div>
-                  <p className="text-sm text-[#1e2340] dark:text-[#c8cce0] mt-0.5">{r.body}</p>
-                </div>
-              </div>
-            );
-          })}
-          <div className="flex gap-2">
-            <input value={replyText} onChange={e => setReplyText(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleReply(); }}
-              placeholder="Write a reply…"
-              className="flex-1 px-3 py-2 rounded-xl border border-[#E2E6F0] dark:border-[#272A38] bg-white/40 dark:bg-white/06 text-sm outline-none focus:border-indigo-500" />
-            <button onClick={handleReply} disabled={!replyText.trim()}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-semibold transition-colors">
-              Reply
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -247,34 +172,100 @@ function ProfileModal({ member, onClose, onChat }) {
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 
-function ExperiencesTab({ onOpenProfile, onChat }) {
+function ExperiencesTab() {
   const posts = useCommunityStore(s => s.experiencePosts);
+  const addPost = useCommunityStore(s => s.addPost);
   const [filter, setFilter] = useState('All');
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ title: '', company: '', round: '', year: '', body: '' });
   const companies = useMemo(() => ['All', ...new Set(posts.map(p => p.company))], [posts]);
   const filtered  = filter === 'All' ? posts : posts.filter(p => p.company === filter);
+
+  const submit = async () => {
+    if (!form.body.trim()) return;
+    await addPost('experience', { title: form.title, company: form.company, round: form.round, year: form.year ? Number(form.year) : undefined, body: form.body });
+    setForm({ title: '', company: '', round: '', year: '', body: '' });
+    setEditing(false);
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 flex-wrap">
-        {companies.map(c => (
-          <button key={c} onClick={() => setFilter(c)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all
-              ${filter === c
-                ? 'border-indigo-500 bg-indigo-500 text-white'
-                : 'border-[#E2E6F0] dark:border-[#272A38] text-[#3d4468] dark:text-[#8890A8] hover:border-indigo-300'}`}>
-            {c}
+      <div className="flex items-center justify-between">
+        <div className="flex gap-2 flex-wrap">
+          {companies.map(c => (
+            <button key={c} onClick={() => setFilter(c)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all
+                ${filter === c
+                  ? 'border-indigo-500 bg-indigo-500 text-white'
+                  : 'border-[#E2E6F0] dark:border-[#272A38] text-[#3d4468] dark:text-[#8890A8] hover:border-indigo-300'}`}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <div>
+          <button onClick={() => setEditing(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white font-semibold shadow-lg hover:brightness-105 transform hover:-translate-y-0.5 transition-all duration-150"
+            style={{ boxShadow: '0 6px 20px rgba(99,102,241,0.35)' }}>
+            Leave an interview experience
           </button>
-        ))}
+        </div>
       </div>
-      {filtered.map(p => <PostCard key={p.id} post={p} kind="experience" onOpenProfile={onOpenProfile} onChat={onChat} />)}
+
+      {editing && (
+        <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-white/6 p-4 glass">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Title (optional)" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
+            <input value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} placeholder="Company" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
+            <input value={form.round} onChange={e => setForm(f => ({ ...f, round: e.target.value }))} placeholder="Round (e.g. Technical, HR)" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
+            <input value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))} placeholder="Year (e.g. 2026)" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
+          </div>
+          <textarea value={form.body} onChange={e => setForm(f => ({ ...f, body: e.target.value }))} rows={6} className="w-full p-3 mt-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 resize-none" placeholder="Share your experience..." />
+          <div className="mt-3 flex justify-end gap-3">
+            <button onClick={() => { setEditing(false); setForm({ title: '', company: '', round: '', year: '', body: '' }); }} className="px-4 py-2 rounded-md border">Cancel</button>
+            <button onClick={submit} className="px-4 py-2 rounded-md bg-indigo-600 text-white font-semibold shadow hover:brightness-105">Post</button>
+          </div>
+        </div>
+      )}
+
+      {filtered.map(p => <PostCard key={p.id} post={p} kind="experience" />)}
     </div>
   );
 }
 
-function TipsTab({ onOpenProfile, onChat }) {
+function TipsTab() {
   const posts = useCommunityStore(s => s.tipsPosts);
+  const addPost = useCommunityStore(s => s.addPost);
+  const [editing, setEditing] = useState(false);
+  const [body, setBody] = useState('');
+
+  const submit = async () => {
+    if (!body.trim()) return;
+    await addPost('tip', { body });
+    setBody('');
+    setEditing(false);
+  };
+
   return (
     <div className="space-y-4">
-      {posts.map(p => <PostCard key={p.id} post={p} kind="tip" onOpenProfile={onOpenProfile} onChat={onChat} />)}
+      <div className="flex items-center justify-end">
+        <button onClick={() => setEditing(true)}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white font-semibold shadow-lg hover:brightness-105 transform hover:-translate-y-0.5 transition-all duration-150"
+          style={{ boxShadow: '0 6px 20px rgba(99,102,241,0.35)' }}>
+          Leave a quick tip
+        </button>
+      </div>
+
+      {editing && (
+        <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-white/6 p-4 glass">
+          <textarea value={body} onChange={e => setBody(e.target.value)} rows={4} className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 resize-none" placeholder="Share a quick tip..." />
+          <div className="mt-3 flex justify-end gap-3">
+            <button onClick={() => { setEditing(false); setBody(''); }} className="px-4 py-2 rounded-md border">Cancel</button>
+            <button onClick={submit} className="px-4 py-2 rounded-md bg-indigo-600 text-white font-semibold shadow hover:brightness-105">Post</button>
+          </div>
+        </div>
+      )}
+
+      {posts.map(p => <PostCard key={p.id} post={p} kind="tip" />)}
     </div>
   );
 }
