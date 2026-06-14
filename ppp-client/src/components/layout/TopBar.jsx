@@ -4,7 +4,7 @@ import { Menu, Bell, Sun, Moon, Settings, LogOut, User, Search } from 'lucide-re
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { useNotificationStore } from '../../store/notificationStore';
-import { MOCK_USER, getRank } from '../../data/mockData';
+import { getRank } from '../../utils/uiMeta';
 import { logout as apiLogout } from '../../services/authService';
 
 function timeAgo(iso) {
@@ -27,7 +27,7 @@ export default function TopBar() {
   const [notifOpen,   setNotifOpen]   = useState(false);
   const profileRef = useRef(null);
   const notifRef   = useRef(null);
-  const xp = user?.xp ?? MOCK_USER.xp;
+  const xp = user?.xp ?? 0;
   const rank = getRank(xp);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export default function TopBar() {
 
       {/* Streak */}
       <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 text-sm font-semibold">
-        🔥 <span>{user?.streak ?? 14}</span>
+        🔥 <span>{user?.streak ?? 0}</span>
       </div>
 
       {/* Notifications */}
@@ -152,7 +152,7 @@ export default function TopBar() {
             <div className="px-4 py-3 border-b border-[#E2E6F0] dark:border-[#272A38]">
               <div className="font-semibold text-[#07090f] dark:text-[#F0F2FF] text-sm">{user?.name ?? 'Student'}</div>
               <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">{user?.email ?? 'student@example.com'}</div>
-              <div className="text-xs text-indigo-500 mt-0.5">{user?.college ?? 'VIT Chennai'}</div>
+              {user?.college && <div className="text-xs text-indigo-500 mt-0.5">{user.college}</div>}
               <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold rounded-full px-2 py-0.5 w-fit" style={{ background: rank.color + '18', color: rank.color }}>
                 {rank.icon} {rank.label} · {xp} XP
               </div>

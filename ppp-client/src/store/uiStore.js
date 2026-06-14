@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { fetchPrefs, updatePrefs } from '../services/prefsService';
+import { updateProfile } from '../services/authService';
 import { useAuthStore } from './authStore';
 
 function applyTheme(theme) {
@@ -14,9 +14,13 @@ function applyTheme(theme) {
 // Fire-and-forget save to backend; doesn't block UI.
 function persistThemeToBackend(theme) {
   if (!useAuthStore.getState().isAuthenticated) return;
-  updatePrefs({ theme }).catch(err =>
-    console.warn('ui: failed to save theme to DB', err.message)
-  );
+  updateProfile({ theme })
+    .then(res => {
+      useAuthStore.getState().updateUser({ theme: res.data.user?.theme || theme });
+    })
+    .catch(err =>
+      console.warn('ui: failed to save theme to DB', err.message)
+    );
 }
 
 export const useUIStore = create(
@@ -42,8 +46,7 @@ export const useUIStore = create(
       syncFromDB: async () => {
         if (!useAuthStore.getState().isAuthenticated) return;
         try {
-          const res = await fetchPrefs();
-          const dbTheme = res.data.prefs?.theme;
+          const dbTheme = useAuthStore.getState().user?.theme;
           if (dbTheme && dbTheme !== get().theme) {
             applyTheme(dbTheme);
             set({ theme: dbTheme });

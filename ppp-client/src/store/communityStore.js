@@ -1,11 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  fetchPosts,
-  createPost,
-  togglePostLike,
-  fetchReplies,
-  addReply as apiAddReply,
+  fetchExperiences,
+  createExperience,
+  fetchTips,
+  createTip,
 } from '../services/communityService';
 import {
   fetchConversations,
@@ -22,19 +21,21 @@ import { useUsersStore } from './usersStore';
 
 const isDbId = (id) => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
 
-const normalizePost = (p) => ({
+const normalizePost = (p, defaultKind) => ({
   id:            p._id ?? p.id,
-  authorId:      p.authorId,
-  kind:          p.kind,
+  authorId:      p.userId ?? p.authorId,
+  kind:          p.kind ?? defaultKind,
   company:       p.company,
   role:          p.role,
   round:         p.round,
   year:          p.year,
   title:         p.title,
-  body:          p.body,
+  body:          p.experienceText ?? p.tipContent ?? p.body,
   likes:         p.likes ?? 0,
-  repliesCount: p.repliesCount ?? 0,
+  repliesCount:  p.repliesCount ?? 0,
   createdAt:     p.createdAt,
+  tags:          p.tags || [],
+  category:      p.category,
 });
 
 const normalizeReply = (r) => ({
@@ -179,6 +180,8 @@ export const useCommunityStore = create(
           id: tempId, authorId: 'me', kind,
           likes: 0, repliesCount: 0, createdAt: new Date().toISOString(),
           ...payload,
+          // normalise temp body for display
+          body: payload.experienceText ?? payload.tipContent ?? payload.body ?? '',
         };
         set(state => kind === 'experience'
           ? { experiencePosts: [tempPost, ...state.experiencePosts] }
@@ -186,8 +189,10 @@ export const useCommunityStore = create(
 
         if (!useAuthStore.getState().isAuthenticated) return tempPost;
         try {
-          const res = await createPost({ kind, ...payload });
-          const real = normalizePost(res.data.post);
+          const res = kind === 'experience'
+            ? await createExperience(payload)
+            : await createTip(payload);
+          const real = normalizePost(res.data.experience ?? res.data.tip ?? res.data.post, kind);
           set(state => kind === 'experience'
             ? { experiencePosts: state.experiencePosts.map(p => p.id === tempId ? real : p) }
             : { tipsPosts:       state.tipsPosts.map(p => p.id === tempId ? real : p) });

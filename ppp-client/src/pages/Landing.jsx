@@ -5,21 +5,21 @@ import Card from '../components/common/Card';
 const FEATURES = [
   { icon: '🗺️', color: 'from-indigo-500 to-violet-600', title: 'Personalized Roadmap', desc: 'AI-generated stage-by-stage plan based on your target companies and timeline.' },
   { icon: '📚', color: 'from-emerald-500 to-teal-600', title: 'Subject Sheets', desc: 'Curated DSA, DBMS, OS, CN sheets with LeetCode, GFG, HackerRank links.' },
-  { icon: '🔄', color: 'from-amber-500 to-orange-600', title: 'Spaced Repetition', desc: "Smart revision scheduling so you never forget what you've learned." },
+  { icon: '🧠', color: 'from-amber-500 to-orange-600', title: 'Aptitude Practice', desc: 'Company-specific aptitude, quant, verbal, and logical reasoning test banks.' },
   { icon: '📄', color: 'from-blue-500 to-indigo-600', title: 'AI Resume Builder', desc: 'ATS-optimized resume with AI-generated bullet points from your PPP progress.' },
   { icon: '🎤', color: 'from-red-500 to-pink-600', title: 'AI Interview Bot', desc: 'Dynamic mock interviews with real-time feedback on content, structure, and confidence.' },
-  { icon: '👥', color: 'from-violet-500 to-purple-600', title: 'Senior Wisdom', desc: 'Real comments from placed seniors embedded at every topic, problem, and question.' },
+  { icon: '👥', color: 'from-violet-500 to-purple-600', title: 'Community & Networking', desc: 'Learn from placed seniors, share interview experiences, and chat with peers.' },
 ];
 
 const COMPARE_ROWS = [
-  ['Personalized Roadmap', true, false, false, false],
-  ['Senior Wisdom Embedded', true, false, false, false],
-  ['Learn → Practice → Test Loop', true, false, 'partial', 'partial'],
-  ['AI Resume Builder', true, false, false, false],
-  ['AI Mock Interview', true, false, false, false],
-  ['Company-Specific Prep', true, false, 'partial', true],
-  ['Spaced Repetition', true, false, false, false],
-  ['Friend Circle', true, false, false, false],
+  ['Personalized Roadmap',     true,  false,    false,    false  ],
+  ['Community & Peer Network', true,  false,    false,    false  ],
+  ['Learn → Practice → Test',  true,  false,    'partial','partial'],
+  ['AI Resume Builder',        true,  false,    false,    false  ],
+  ['AI Mock Interview',        true,  false,    false,    false  ],
+  ['Company-Specific Prep',    true,  false,    'partial',true   ],
+  ['Aptitude Practice Bank',   true,  false,    'partial','partial'],
+  ['Friend Circle & DMs',      true,  false,    false,    false  ],
 ];
 
 const TESTIMONIALS = [

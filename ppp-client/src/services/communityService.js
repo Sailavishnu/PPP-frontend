@@ -1,7 +1,6 @@
 import api from './api';
 
-export const fetchPosts    = (kind)            => api.get('/community/posts', { params: { kind } });
-export const createPost    = (payload)         => api.post('/community/posts', payload);
-export const togglePostLike = (postId)         => api.post(`/community/posts/${postId}/like`);
-export const fetchReplies  = (postId)          => api.get(`/community/posts/${postId}/replies`);
-export const addReply      = (postId, body)    => api.post(`/community/posts/${postId}/replies`, { body });
+export const fetchExperiences = () => api.get('/community/experiences');
+export const createExperience = (payload) => api.post('/community/experiences', payload);
+export const fetchTips        = () => api.get('/community/tips');
+export const createTip        = (payload) => api.post('/community/tips', payload);

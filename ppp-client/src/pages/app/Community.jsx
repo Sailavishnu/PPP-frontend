@@ -173,18 +173,28 @@ function ProfileModal({ member, onClose, onChat }) {
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 
 function ExperiencesTab() {
-  const posts = useCommunityStore(s => s.experiencePosts);
+  const posts   = useCommunityStore(s => s.experiencePosts);
   const addPost = useCommunityStore(s => s.addPost);
+  const syncPosts = useCommunityStore(s => s.syncPosts);
   const [filter, setFilter] = useState('All');
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ title: '', company: '', round: '', year: '', body: '' });
-  const companies = useMemo(() => ['All', ...new Set(posts.map(p => p.company))], [posts]);
+  const [form, setForm] = useState({ title: '', company: '', role: '', round: '', year: '', experienceText: '' });
+  const companies = useMemo(() => ['All', ...new Set(posts.map(p => p.company).filter(Boolean))], [posts]);
   const filtered  = filter === 'All' ? posts : posts.filter(p => p.company === filter);
 
+  useEffect(() => { syncPosts(); }, [syncPosts]);
+
   const submit = async () => {
-    if (!form.body.trim()) return;
-    await addPost('experience', { title: form.title, company: form.company, round: form.round, year: form.year ? Number(form.year) : undefined, body: form.body });
-    setForm({ title: '', company: '', round: '', year: '', body: '' });
+    if (!form.experienceText.trim() || !form.role.trim()) return;
+    await addPost('experience', {
+      title:          form.title,
+      company:        form.company,
+      role:           form.role,
+      round:          form.round,
+      year:           form.year ? Number(form.year) : undefined,
+      experienceText: form.experienceText,
+    });
+    setForm({ title: '', company: '', role: '', round: '', year: '', experienceText: '' });
     setEditing(false);
   };
 
@@ -216,12 +226,13 @@ function ExperiencesTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Title (optional)" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
             <input value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))} placeholder="Company" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
+            <input value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} placeholder="Role (e.g. Software Engineer) *" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
             <input value={form.round} onChange={e => setForm(f => ({ ...f, round: e.target.value }))} placeholder="Round (e.g. Technical, HR)" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
             <input value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))} placeholder="Year (e.g. 2026)" className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20" />
           </div>
-          <textarea value={form.body} onChange={e => setForm(f => ({ ...f, body: e.target.value }))} rows={6} className="w-full p-3 mt-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 resize-none" placeholder="Share your experience..." />
+          <textarea value={form.experienceText} onChange={e => setForm(f => ({ ...f, experienceText: e.target.value }))} rows={6} className="w-full p-3 mt-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 resize-none" placeholder="Share your experience... *" />
           <div className="mt-3 flex justify-end gap-3">
-            <button onClick={() => { setEditing(false); setForm({ title: '', company: '', round: '', year: '', body: '' }); }} className="px-4 py-2 rounded-md border">Cancel</button>
+            <button onClick={() => { setEditing(false); setForm({ title: '', company: '', role: '', round: '', year: '', experienceText: '' }); }} className="px-4 py-2 rounded-md border">Cancel</button>
             <button onClick={submit} className="px-4 py-2 rounded-md bg-indigo-600 text-white font-semibold shadow hover:brightness-105">Post</button>
           </div>
         </div>
@@ -233,15 +244,18 @@ function ExperiencesTab() {
 }
 
 function TipsTab() {
-  const posts = useCommunityStore(s => s.tipsPosts);
-  const addPost = useCommunityStore(s => s.addPost);
+  const posts     = useCommunityStore(s => s.tipsPosts);
+  const addPost   = useCommunityStore(s => s.addPost);
+  const syncPosts = useCommunityStore(s => s.syncPosts);
   const [editing, setEditing] = useState(false);
-  const [body, setBody] = useState('');
+  const [form, setForm] = useState({ title: '', tipContent: '' });
+
+  useEffect(() => { syncPosts(); }, [syncPosts]);
 
   const submit = async () => {
-    if (!body.trim()) return;
-    await addPost('tip', { body });
-    setBody('');
+    if (!form.tipContent.trim() || !form.title.trim()) return;
+    await addPost('tip', { title: form.title, tipContent: form.tipContent });
+    setForm({ title: '', tipContent: '' });
     setEditing(false);
   };
 
@@ -257,9 +271,10 @@ function TipsTab() {
 
       {editing && (
         <div className="rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-white/6 p-4 glass">
-          <textarea value={body} onChange={e => setBody(e.target.value)} rows={4} className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 resize-none" placeholder="Share a quick tip..." />
+          <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 mb-3" placeholder="Title *" />
+          <textarea value={form.tipContent} onChange={e => setForm(f => ({ ...f, tipContent: e.target.value }))} rows={4} className="w-full p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 resize-none" placeholder="Share a quick tip... *" />
           <div className="mt-3 flex justify-end gap-3">
-            <button onClick={() => { setEditing(false); setBody(''); }} className="px-4 py-2 rounded-md border">Cancel</button>
+            <button onClick={() => { setEditing(false); setForm({ title: '', tipContent: '' }); }} className="px-4 py-2 rounded-md border">Cancel</button>
             <button onClick={submit} className="px-4 py-2 rounded-md bg-indigo-600 text-white font-semibold shadow hover:brightness-105">Post</button>
           </div>
         </div>

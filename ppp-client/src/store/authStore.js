@@ -12,7 +12,11 @@ export const useAuthStore = create(
     }),
     {
       name: 'ppp-auth',
-      partialize: (s) => ({ user: s.user, isAuthenticated: s.isAuthenticated }),
+      partialize: (s) => ({
+        isAuthenticated: s.isAuthenticated,
+        // Exclude blockedUsers — it can be large and is fetched fresh via usersStore.sync()
+        user: s.user ? { ...s.user, blockedUsers: undefined } : null,
+      }),
     }
   )
 );

@@ -3,14 +3,17 @@ import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 
 const COMPANIES = [
-  { id: 'tcs', name: 'TCS', emoji: '🔵', ctc: '3.36 LPA' },
-  { id: 'infosys', name: 'Infosys', emoji: '🟢', ctc: '3.6 LPA' },
-  { id: 'wipro', name: 'Wipro', emoji: '🟣', ctc: '3.5 LPA' },
-  { id: 'cognizant', name: 'Cognizant', emoji: '🔷', ctc: '4 LPA' },
-  { id: 'amazon', name: 'Amazon', emoji: '🟠', ctc: '26 LPA' },
-  { id: 'microsoft', name: 'Microsoft', emoji: '🔷', ctc: '40 LPA' },
-  { id: 'google', name: 'Google', emoji: '🌈', ctc: '50+ LPA' },
-  { id: 'zoho', name: 'Zoho', emoji: '🔴', ctc: '4.5 LPA' },
+  { id: 'tcs',        name: 'TCS',        emoji: '🔵', ctc: '3.36 LPA' },
+  { id: 'infosys',    name: 'Infosys',    emoji: '🟢', ctc: '3.6 LPA'  },
+  { id: 'wipro',      name: 'Wipro',      emoji: '🟣', ctc: '3.5 LPA'  },
+  { id: 'cognizant',  name: 'Cognizant',  emoji: '🔷', ctc: '4 LPA'    },
+  { id: 'accenture',  name: 'Accenture',  emoji: '🟪', ctc: '4.5 LPA'  },
+  { id: 'capgemini',  name: 'Capgemini',  emoji: '🟡', ctc: '3.8 LPA'  },
+  { id: 'embedur',    name: 'embedUR',    emoji: '⚙️',  ctc: '5 LPA'    },
+  { id: 'amazon',     name: 'Amazon',     emoji: '🟠', ctc: '26 LPA'   },
+  { id: 'microsoft',  name: 'Microsoft',  emoji: '🔷', ctc: '40 LPA'   },
+  { id: 'google',     name: 'Google',     emoji: '🌈', ctc: '50+ LPA'  },
+  { id: 'zoho',       name: 'Zoho',       emoji: '🔴', ctc: '4.5 LPA'  },
 ];
 
 export default function Step1Companies({ data, onNext, onBack }) {

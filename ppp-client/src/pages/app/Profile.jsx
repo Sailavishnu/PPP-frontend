@@ -4,14 +4,15 @@ import { useCardAnimate } from '../../hooks/useCardAnimate';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import { useAuthStore } from '../../store/authStore';
-import { MOCK_USER, getRank, getNextRank, xpProgress } from '../../data/mockData';
+import { getRank } from '../../utils/uiMeta';
+import { getNextRank, xpProgress } from '../../data/mockData';
 import { updateProfile } from '../../services/authService';
 import { Flame, BookOpen, Target, Star, Save, X } from 'lucide-react';
 
 export default function Profile() {
   const { user, updateUser } = useAuthStore();
   const skills = user?.skillVector ?? { dsa: 0.55, aptitude: 0.60, coreCS: 0.45, oops: 0.50, communication: 0.65 };
-  const xp = user?.xp ?? MOCK_USER.xp;
+  const xp = user?.xp ?? 0;
   const rank = getRank(xp);
   const next = getNextRank(xp);
   const pct = xpProgress(xp);

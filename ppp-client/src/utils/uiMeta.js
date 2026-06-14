@@ -1,10 +1,10 @@
 export const RANKS = [
-  { id: 'bronze', label: 'Bronze', minXP: 0, maxXP: 499, color: '#CD7F32', bg: 'from-amber-700 to-amber-600', icon: 'B' },
-  { id: 'silver', label: 'Silver', minXP: 500, maxXP: 1499, color: '#A8A9AD', bg: 'from-slate-400 to-slate-300', icon: 'S' },
-  { id: 'gold', label: 'Gold', minXP: 1500, maxXP: 2999, color: '#FFD700', bg: 'from-yellow-400 to-yellow-300', icon: 'G' },
-  { id: 'platinum', label: 'Platinum', minXP: 3000, maxXP: 4999, color: '#E5E4E2', bg: 'from-cyan-400 to-sky-300', icon: 'P' },
-  { id: 'diamond', label: 'Diamond', minXP: 5000, maxXP: 9999, color: '#B9F2FF', bg: 'from-sky-400 to-indigo-400', icon: 'D' },
-  { id: 'legend', label: 'Legend', minXP: 10000, maxXP: Infinity, color: '#A855F7', bg: 'from-violet-500 to-purple-400', icon: 'L' },
+  { id: 'bronze',   label: 'Bronze',   minXP: 0,    maxXP: 499,  color: '#CD7F32', bg: 'from-amber-700 to-amber-600',   icon: '🥉', perks: 'Basic roadmap access' },
+  { id: 'silver',   label: 'Silver',   minXP: 500,  maxXP: 1499, color: '#A8A9AD', bg: 'from-slate-400 to-slate-300',    icon: '🥈', perks: 'Peer comparisons unlocked' },
+  { id: 'gold',     label: 'Gold',     minXP: 1500, maxXP: 2999, color: '#FFD700', bg: 'from-yellow-400 to-yellow-300',  icon: '🥇', perks: 'Senior mentor sessions' },
+  { id: 'platinum', label: 'Platinum', minXP: 3000, maxXP: 4999, color: '#E5E4E2', bg: 'from-cyan-400 to-sky-300',       icon: '💎', perks: 'Priority mock interviews' },
+  { id: 'diamond',  label: 'Diamond',  minXP: 5000, maxXP: 9999, color: '#B9F2FF', bg: 'from-sky-400 to-indigo-400',     icon: '♦️', perks: 'Alumni network access' },
+  { id: 'legend',   label: 'Legend',   minXP: 10000,maxXP: Infinity, color: '#A855F7', bg: 'from-violet-500 to-purple-400', icon: '👑', perks: 'Verified badge + referrals' },
 ];
 
 const COMPANY_COLORS = {
