@@ -4,22 +4,14 @@ import { INTERVIEW_CONTENT } from '../../data/interview/content';
 import { getInterviewQuestionsByTopic } from '../../data/interview/questions';
 import { useInterviewStore } from '../../store/interviewStore';
 import InterviewLearnPanel  from '../../components/interview/InterviewLearnPanel';
-import InterviewTestConfig  from '../../components/interview/InterviewTestConfig';
-import InterviewTestSession from '../../components/interview/InterviewTestSession';
-import InterviewTestResult  from '../../components/interview/InterviewTestResult';
 
-// Views: 'home' | 'learn' | 'test_config' | 'test_session' | 'test_result'
+// Views: 'home' | 'learn'
 
 export default function InterviewPrep() {
   const [view,          setView]          = useState('home');
   const [activeAreaId,  setActiveAreaId]  = useState(null);
   const [activeTopic,   setActiveTopic]   = useState(null);
-  const [testConfig,    setTestConfig]    = useState(null);
-  const [testAnswers,   setTestAnswers]   = useState([]);
-  const [savedResult,   setSavedResult]   = useState(null);
-  const [preTestTopics, setPreTestTopics] = useState([]);
 
-  const addResult = useInterviewStore(s => s.addResult);
   const results   = useInterviewStore(s => s.results);
 
   const filteredAreas = activeAreaId
@@ -33,60 +25,9 @@ export default function InterviewPrep() {
     window.scrollTo(0, 0);
   };
 
-  const openTestConfig = (preTopics = []) => {
-    setPreTestTopics(preTopics);
-    setView('test_config');
-    window.scrollTo(0, 0);
-  };
-
-  const handleStartTest = (config) => {
-    setTestConfig(config);
-    setTestAnswers([]);
-    setSavedResult(null);
-    setView('test_session');
-    window.scrollTo(0, 0);
-  };
-
-  const handleTestComplete = async (answers) => {
-    setTestAnswers(answers);
-    const correctCount  = answers.filter(a => a.isCorrect).length;
-    const wrongCount    = answers.filter(a => !a.isCorrect && !a.timedOut).length;
-    const timedOutCount = answers.filter(a => a.timedOut).length;
-    const score         = Math.round((correctCount / answers.length) * 100);
-    const totalTimeSec  = answers.reduce((sum, a) => sum + (a.timeTakenSec ?? 0), 0);
-    const topicLabels   = testConfig.selectedTopics.map(id => getInterviewTopicById(id)?.label ?? id);
-    const areaIds       = [...new Set(testConfig.selectedTopics.map(id => getInterviewTopicById(id)?.areaId).filter(Boolean))];
-
-    const result = await addResult({
-      config: { ...testConfig, topicLabels, areaIds },
-      attempts: answers.map(a => ({
-        questionId:     a.questionId,
-        topicId:        a.topicId,
-        areaId:         a.areaId,
-        difficulty:     a.difficulty,
-        type:           a.type,
-        selectedOption: a.selectedOption,
-        correctOption:  a.correctOption,
-        isCorrect:      a.isCorrect,
-        timedOut:       a.timedOut,
-        timeTakenSec:   a.timeTakenSec,
-      })),
-      totalQuestions: answers.length,
-      correctCount,
-      wrongCount,
-      timedOutCount,
-      score,
-      totalTimeSec,
-    });
-    setSavedResult(result);
-    setView('test_result');
-    window.scrollTo(0, 0);
-  };
-
   const goHome = () => {
     setView('home');
     setActiveTopic(null);
-    setTestConfig(null);
     window.scrollTo(0, 0);
   };
 
@@ -107,35 +48,14 @@ export default function InterviewPrep() {
           )}
           <div>
             <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
-              {view === 'home'         ? 'Interview Prep' :
-               view === 'learn'        ? activeTopic?.label :
-               view === 'test_config'  ? 'Configure Test' :
-               view === 'test_session' ? 'Test in Progress' :
-               'Test Result'}
+              {view === 'home'         ? 'Interview Prep' : activeTopic?.label}
             </h1>
             <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-0.5">
               {view === 'home'         ? 'GD · Technical · Managerial · HR — round-by-round preparation' :
-               view === 'learn'        ? `${activeTopic?.areaLabel} · Concepts, tips & examples` :
-               view === 'test_config'  ? 'Pick topics, difficulty & length' :
-               view === 'test_session' ? 'Answer each question before time runs out' :
-               'Check your answers and explanations'}
+               `${activeTopic?.areaLabel} · Concepts, tips & examples`}
             </p>
           </div>
         </div>
-
-        {view === 'home' && (
-          <button
-            onClick={() => openTestConfig([])}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
-                       bg-gradient-to-r from-indigo-500 to-purple-600 text-white
-                       hover:opacity-90 transition-opacity shadow-lg shadow-indigo-500/25"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
-            </svg>
-            Take a Test
-          </button>
-        )}
       </div>
 
       {/* HOME */}
@@ -146,44 +66,13 @@ export default function InterviewPrep() {
           activeAreaId={activeAreaId}
           setActiveAreaId={setActiveAreaId}
           onLearn={openLearn}
-          onTest={openTestConfig}
           results={results}
         />
       )}
 
-      {/* LEARN */}
       {view === 'learn' && activeTopic && (
         <InterviewLearnPanel
           topicId={activeTopic.id}
-          onStartTest={() => openTestConfig([activeTopic.id])}
-        />
-      )}
-
-      {/* TEST CONFIG */}
-      {view === 'test_config' && (
-        <InterviewTestConfig
-          preSelectedTopics={preTestTopics}
-          onStartTest={handleStartTest}
-          onBack={goHome}
-        />
-      )}
-
-      {/* TEST SESSION */}
-      {view === 'test_session' && testConfig && (
-        <InterviewTestSession
-          config={testConfig}
-          onComplete={handleTestComplete}
-        />
-      )}
-
-      {/* TEST RESULT */}
-      {view === 'test_result' && testAnswers.length > 0 && (
-        <InterviewTestResult
-          answers={testAnswers}
-          config={testConfig}
-          savedResult={savedResult}
-          onRetake={() => handleStartTest(testConfig)}
-          onGoHome={goHome}
         />
       )}
     </div>
@@ -191,7 +80,7 @@ export default function InterviewPrep() {
 }
 
 /* ── HOME VIEW ── */
-function HomeView({ areas, filteredAreas, activeAreaId, setActiveAreaId, onLearn, onTest, results }) {
+function HomeView({ areas, filteredAreas, activeAreaId, setActiveAreaId, onLearn, results }) {
   return (
     <div className="space-y-6">
 
@@ -234,13 +123,11 @@ function HomeView({ areas, filteredAreas, activeAreaId, setActiveAreaId, onLearn
         </div>
       )}
 
-      {/* Round sections */}
       {filteredAreas.map(area => (
         <AreaSection
           key={area.id}
           area={area}
           onLearn={onLearn}
-          onTest={onTest}
           results={results}
         />
       ))}
@@ -264,7 +151,7 @@ function FilterPill({ active, onClick, label, icon }) {
   );
 }
 
-function AreaSection({ area, onLearn, onTest, results }) {
+function AreaSection({ area, onLearn, results }) {
   const [open, setOpen] = useState(true);
 
   const bestForArea = useMemo(() => {
@@ -300,12 +187,6 @@ function AreaSection({ area, onLearn, onTest, results }) {
         <div className="flex items-center gap-3">
           <span className="text-white/80 text-xs font-medium">{area.topics.length} topics</span>
           <div className="flex items-center gap-2">
-            <button
-              onClick={e => { e.stopPropagation(); onTest(area.topics.map(t => t.id)); }}
-              className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition-colors"
-            >
-              Test All
-            </button>
             <svg
               className={`w-5 h-5 text-white transition-transform ${open ? 'rotate-90' : ''}`}
               fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -326,7 +207,6 @@ function AreaSection({ area, onLearn, onTest, results }) {
               area={area}
               bestScore={bestForArea[topic.id]}
               onLearn={() => onLearn(topic.id)}
-              onTest={() => onTest([topic.id])}
             />
           ))}
         </div>
@@ -335,7 +215,7 @@ function AreaSection({ area, onLearn, onTest, results }) {
   );
 }
 
-function TopicGlassCard({ topic, area, bestScore, onLearn, onTest }) {
+function TopicGlassCard({ topic, area, bestScore, onLearn }) {
   const content = INTERVIEW_CONTENT[topic.id];
   const qCount  = getInterviewQuestionsByTopic(topic.id).length;
   const fCount  = content?.formulas?.length ?? 0;
@@ -373,37 +253,24 @@ function TopicGlassCard({ topic, area, bestScore, onLearn, onTest }) {
         </div>
 
         {/* Meta */}
-        <div className="flex items-center gap-2 text-xs text-[#3d4468] dark:text-[#8890A8] flex-wrap">
-          <span>{qCount} questions</span>
-          {fCount > 0  && <span>· {fCount} tips</span>}
-          {ftCount > 0 && <span>· {ftCount} examples</span>}
-          {content
-            ? <span className="text-emerald-500">· Content ready</span>
-            : <span className="text-amber-500">· Coming soon</span>}
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2 pt-1">
+        <div className="flex items-center gap-2 text-xs text-[#3d4468] dark:text-[#8890A8] justify-between">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span>{qCount} questions</span>
+            {fCount > 0  && <span>· {fCount} tips</span>}
+            {ftCount > 0 && <span>· {ftCount} examples</span>}
+            {content
+              ? <span className="text-emerald-500">· Content ready</span>
+              : <span className="text-amber-500">· Coming soon</span>}
+          </div>
           <button
             onClick={onLearn}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`py-1.5 px-3 rounded-lg text-xs font-semibold transition-all flex-shrink-0 ${
               content
                 ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-800/50'
                 : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] dark:text-[#6b7080] border border-[#E2E6F0] dark:border-[#272A38]'
             }`}
           >
             {content ? 'Learn' : 'Coming Soon'}
-          </button>
-          <button
-            onClick={onTest}
-            disabled={qCount === 0}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              qCount > 0
-                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800/50'
-                : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] dark:text-[#6b7080] cursor-not-allowed border border-[#E2E6F0] dark:border-[#272A38]'
-            }`}
-          >
-            Test
           </button>
         </div>
       </div>

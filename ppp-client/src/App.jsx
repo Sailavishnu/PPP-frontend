@@ -16,6 +16,7 @@ import Subjects from './pages/app/Subjects';
 import Aptitude from './pages/app/Aptitude';
 import Resume from './pages/app/Resume';
 import InterviewPrep from './pages/app/InterviewPrep';
+import TakeTest from './pages/app/TakeTest';
 import AIInterview   from './pages/app/AIInterview';
 import Companies from './pages/app/Companies';
 import Community from './pages/app/Community';
@@ -95,6 +96,7 @@ export default function App() {
           <Route path="aptitude" element={<Aptitude />} />
           <Route path="resume" element={<Resume />} />
           <Route path="interview" element={<InterviewPrep />} />
+          <Route path="tests" element={<TakeTest />} />
           <Route path="ai-interview" element={<AIInterview />} />
           <Route path="companies" element={<Companies />} />
           <Route path="community" element={<Community />} />

@@ -4,7 +4,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useCommunityStore } from '../../store/communityStore';
 import {
   House, LayoutDashboard, Map, BookOpen, Calculator, FileText,
-  Mic, Bot, Building2, Users, Library, MessageSquare, History, LifeBuoy, X
+  Mic, CheckSquare, Bot, Building2, Users, Library, MessageSquare, History, LifeBuoy, X
 } from 'lucide-react';
 import { Menu } from 'lucide-react';
 
@@ -16,6 +16,7 @@ const NAV = [
   { to: '/app/aptitude',     icon: Calculator,      label: 'Aptitude' },
   { to: '/app/resume',       icon: FileText,        label: 'Resume' },
   { to: '/app/interview',    icon: Mic,             label: 'Interview Prep' },
+  { to: '/app/tests',        icon: CheckSquare,     label: 'Take Test' },
   { to: '/app/companies',    icon: Building2,       label: 'Companies' },
   { to: '/app/ai-interview', icon: Bot,             label: 'AI Interview' },
   { to: '/app/community',    icon: Users,           label: 'Community' },

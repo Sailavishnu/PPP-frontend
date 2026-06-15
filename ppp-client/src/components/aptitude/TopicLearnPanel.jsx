@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TOPIC_CONTENT } from '../../data/aptitude/content';
 import { downloadFormulaPdf } from '../../utils/formulaPdf';
 
-export default function TopicLearnPanel({ topicId, onStartTest }) {
+export default function TopicLearnPanel({ topicId }) {
   const content = TOPIC_CONTENT[topicId];
   const [openExample, setOpenExample] = useState(null);
 
@@ -38,8 +39,8 @@ export default function TopicLearnPanel({ topicId, onStartTest }) {
               Download Formulas PDF
             </button>
           )}
-          <button
-            onClick={onStartTest}
+          <Link
+            to="/app/tests?category=aptitude"
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
                        border border-emerald-500/50 text-emerald-500
                        hover:bg-emerald-500/10 transition-colors"
@@ -47,8 +48,8 @@ export default function TopicLearnPanel({ topicId, onStartTest }) {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
             </svg>
-            Take Test
-          </button>
+            Practice this Topic
+          </Link>
         </div>
       </div>
 

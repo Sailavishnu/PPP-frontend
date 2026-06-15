@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { INTERVIEW_CONTENT } from '../../data/interview/content';
 
-export default function InterviewLearnPanel({ topicId, onStartTest }) {
+export default function InterviewLearnPanel({ topicId }) {
   const content = INTERVIEW_CONTENT[topicId];
   const [openExample, setOpenExample] = useState(null);
 
@@ -13,11 +14,11 @@ export default function InterviewLearnPanel({ topicId, onStartTest }) {
         <p className="text-sm text-[#3d4468] dark:text-[#8890A8] max-w-sm mx-auto">
           Deep explanations and examples for this topic are being prepared.
         </p>
-        <button onClick={onStartTest}
+        <Link to="/app/tests?category=interview"
           className="inline-flex items-center gap-2 px-5 py-2.5 mt-2 rounded-xl text-sm font-semibold
                      bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:opacity-90 transition-opacity">
-          Take Test Anyway →
-        </button>
+          Go to Take Test Menu →
+        </Link>
       </div>
     );
   }
@@ -31,15 +32,15 @@ export default function InterviewLearnPanel({ topicId, onStartTest }) {
           <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{content.title}</h2>
           <p className="mt-1 text-sm text-[#3d4468] dark:text-[#8890A8] max-w-2xl">{content.why}</p>
         </div>
-        <button onClick={onStartTest}
+        <Link to="/app/tests?category=interview"
           className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
                      border border-emerald-500/50 text-emerald-500
                      hover:bg-emerald-500/10 transition-colors flex-shrink-0">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
           </svg>
-          Take Test
-        </button>
+          Practice this Topic
+        </Link>
       </div>
 
       {/* Concepts */}
