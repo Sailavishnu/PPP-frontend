@@ -7,6 +7,7 @@ import Badge from '../../components/common/Badge';
 import { Lock, CheckCircle, Play, Star } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
+import { completeRoadmapTopic, completeRoadmapStage } from '../../services/usersService';
 
 const PIN_POSITIONS = [
   { x: 60,  y: 200 },
@@ -215,7 +216,7 @@ export default function Roadmap() {
   const svgRef = useRef(null);
   const animRef = useCardAnimate();
   const { theme } = useUIStore();
-  const { user } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
   const roadLockedColor = theme === 'dark' ? '#1E2132' : '#DDE2EE';
 
   const { stages, weeks, focusProfile, weeklyHours, hoursPerDay } = useMemo(() =>
@@ -267,6 +268,31 @@ export default function Roadmap() {
   };
 
   const hidePopup = () => setPopup(null);
+
+  const handleTopicToggle = async (topic, stageId) => {
+    const topicKey = `stage_${stageId}_${topic.replace(/\s+/g, '_').toLowerCase()}`;
+    const completedTopics = user?.completedRoadmapTopics || [];
+    if (completedTopics.includes(topicKey)) return;
+    
+    updateUser({ completedRoadmapTopics: [...completedTopics, topicKey] });
+
+    try {
+      const res = await completeRoadmapTopic(topicKey);
+      updateUser(res.data.user);
+    } catch (err) {
+      console.error(err);
+      updateUser({ completedRoadmapTopics: completedTopics });
+    }
+  };
+
+  const handleCompleteStage = async (stage) => {
+    try {
+      const res = await completeRoadmapStage(stage.id, stage.xpReward);
+      updateUser(res.data.user);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   return (
     <div className="space-y-6" ref={animRef}>
@@ -426,6 +452,58 @@ export default function Roadmap() {
           </Card>
         ))}
       </div>
+
+      {/* Current Level Progress */}
+      {stages[currentStage - 1] && currentStage <= stages.length && (
+        <Card className="p-5 border-2 border-indigo-500/20 dark:border-indigo-500/20 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-bl-full -mr-16 -mt-16 pointer-events-none" />
+          <div className="flex items-center justify-between mb-5 relative z-10">
+            <div>
+              <h2 className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
+                Current Level: Stage {currentStage}
+              </h2>
+              <p className="text-sm text-[#3d4468] dark:text-[#8890A8] mt-1">
+                {stages[currentStage - 1].label}
+              </p>
+            </div>
+            <Badge variant="accent">In Progress</Badge>
+          </div>
+          
+          <div className="space-y-3 relative z-10">
+            {stages[currentStage - 1].topics.map(topic => {
+              const topicKey = `stage_${currentStage}_${topic.replace(/\s+/g, '_').toLowerCase()}`;
+              const isCompleted = (user?.completedRoadmapTopics || []).includes(topicKey);
+              return (
+                <label key={topic} className={`flex items-center gap-3 p-3 rounded-xl border ${isCompleted ? 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800/30' : 'bg-[#F8F9FC] dark:bg-[#13151E] border-[#E2E6F0] dark:border-[#272A38] hover:border-indigo-300 dark:hover:border-indigo-500/50'} cursor-pointer transition-all duration-200 group`}>
+                  <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${isCompleted ? 'bg-emerald-500 border-emerald-500' : 'border-[#9CA3AF] dark:border-[#4B5563] group-hover:border-indigo-400'}`}>
+                    {isCompleted && <CheckCircle size={14} className="text-white" />}
+                  </div>
+                  <span className={`text-sm ${isCompleted ? 'text-[#3d4468] dark:text-[#8890A8] line-through opacity-70' : 'text-[#07090f] dark:text-[#F0F2FF] font-medium'}`}>
+                    {topic}
+                  </span>
+                  <input type="checkbox" className="hidden" checked={isCompleted} onChange={() => handleTopicToggle(topic, currentStage)} disabled={isCompleted} />
+                </label>
+              );
+            })}
+          </div>
+          
+          <div className="mt-6 pt-5 border-t border-[#E2E6F0] dark:border-[#272A38] flex flex-col sm:flex-row gap-4 items-center justify-between relative z-10">
+            <div className="text-sm text-[#3d4468] dark:text-[#8890A8]">
+              Complete all topics to advance to the next level.
+            </div>
+            <Button 
+              variant="primary" 
+              onClick={() => handleCompleteStage(stages[currentStage - 1])}
+              disabled={!stages[currentStage - 1].topics.every(topic => 
+                (user?.completedRoadmapTopics || []).includes(`stage_${currentStage}_${topic.replace(/\s+/g, '_').toLowerCase()}`)
+              )}
+              className="w-full sm:w-auto shadow-lg shadow-indigo-500/20"
+            >
+              Complete Level & Earn {stages[currentStage - 1].xpReward} XP
+            </Button>
+          </div>
+        </Card>
+      )}
 
       {/* Popup rendered via portal into body (fixed position) */}
       {popup && (
