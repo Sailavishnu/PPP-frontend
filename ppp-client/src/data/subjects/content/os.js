@@ -1,632 +1,928 @@
 export const OS_CONTENT = {
-  process_thread: {
-    title: 'Process & Threads',
-    why: 'Process vs Thread is the most common OS interview question. You must explain PCB, state transitions, context switching, multithreading, IPC, and zombie/orphan processes — not just the definition.',
 
+  // ============================================================
+  // 1. OS BASICS
+  // ============================================================
+  os_basics: {
+    title: 'OS Basics',
+    why: 'The foundation of every OS interview. You must explain what an OS does, why it exists, what the kernel is, how system calls work, and the different types of OS. Every subsequent OS topic builds on this.',
+    concepts: [
+      {
+        name: 'What is an Operating System?',
+        body: `An Operating System (OS) is system software that acts as an intermediary between user applications and the computer hardware.
+
+Think of the OS as a hotel manager:
+  The guests (applications) don't directly manage the kitchen, housekeeping, or electricity.
+  The manager (OS) allocates rooms (memory), schedules services (CPU), and controls access (security).
+
+Without an OS:
+  Every application would need to contain its own disk driver, memory allocator, and I/O code.
+  Two programs running simultaneously would clash over the same hardware.
+  There would be no protection — any program could corrupt another's memory.
+
+What the OS provides:
+  Process management:  create, schedule, suspend, and terminate programs
+  Memory management:   allocate and protect memory for each process
+  File system:         store and organize data as files and directories
+  I/O management:      abstract hardware differences behind a common API
+  Security:            user authentication, permissions, access control
+  Networking:          socket management, protocol stack
+  Inter-process communication: pipes, message queues, shared memory`,
+        ascii: `Hardware-Software Stack:
+┌──────────────────────────────────────────────┐
+│  User Applications (Browser, IDE, Game, etc) │
+├──────────────────────────────────────────────┤
+│           System Libraries (libc, JDK)       │
+├──────────────────────────────────────────────┤
+│            Operating System Kernel           │
+│   Scheduler │ Memory Mgr │ FS │ I/O │ Net   │
+├──────────────────────────────────────────────┤
+│    Hardware: CPU, RAM, Disk, NIC, GPU        │
+└──────────────────────────────────────────────┘
+
+OS = resource manager + hardware abstractor + security enforcer`,
+      },
+      {
+        name: 'Kernel — The Heart of the OS',
+        body: `The kernel is the CORE component of the OS. It runs in privileged mode (kernel mode) with unrestricted access to all hardware.
+
+Kernel responsibilities:
+  Process scheduling:    decide which process gets the CPU and for how long
+  Memory management:     translate virtual addresses to physical, manage page tables
+  Device drivers:        abstract hardware — same read() call works for disk, USB, network
+  System call handling:  respond when applications request OS services
+  Interrupt handling:    respond to hardware events (keyboard press, disk I/O complete)
+  File system:           manage how data is organized on persistent storage
+
+User mode vs Kernel mode:
+  User mode:    where applications run. Cannot directly touch hardware or kernel memory.
+                If an application crashes, only that process dies — others are unaffected.
+  Kernel mode:  where the OS runs. Full hardware access. A bug here can crash the entire system.
+  Mode switch:  triggered by system calls, interrupts, or exceptions.
+
+Types of Kernels:
+  Monolithic kernel:  all OS services (scheduler, FS, drivers) run in kernel space together.
+                      Fast (no IPC overhead between components) but large.
+                      Example: Linux kernel.
+  Microkernel:        only the bare minimum in kernel space (IPC, basic scheduling).
+                      Everything else (device drivers, file systems) runs in user space.
+                      More stable (driver crash doesn't crash kernel) but slower IPC.
+                      Example: Minix, QNX, L4.
+  Hybrid kernel:      monolithic kernel with some microkernel benefits.
+                      Example: Windows NT kernel, macOS XNU.
+  Exokernel:          minimal abstraction — applications manage hardware resources directly.
+                      Research systems, not widely deployed.`,
+        ascii: `Monolithic Kernel (Linux):        Microkernel (Minix):
+┌────────────────────────────┐   ┌──────────────────────────┐
+│        User Space          │   │        User Space         │
+│      Applications          │   │  Apps + File Sys + Drivers│
+├────────────────────────────┤   ├──────────────────────────┤
+│      Kernel Space          │   │     Kernel Space (tiny)  │
+│  Scheduler + Memory Mgr    │   │   IPC + Basic Scheduling │
+│  File System + Drivers     │   │   (no drivers, no FS)    │
+│  Networking + IPC          │   └──────────────────────────┘
+└────────────────────────────┘   
+Fast but one driver bug can       Stable but user-kernel switches
+crash the whole kernel            for every driver call = slower`,
+      },
+      {
+        name: 'System Calls',
+        body: `A system call is the ONLY way a user-mode application can request a service from the kernel.
+
+Why is this needed?
+  Applications in user mode cannot directly access hardware or kernel memory.
+  To read a file, allocate memory, or create a new process, the application must ASK the kernel via a system call.
+
+System call mechanism:
+  1. Application places the system call number and arguments in CPU registers
+  2. Executes a special CPU instruction (INT 0x80 on x86, SYSCALL on x86-64)
+  3. CPU switches from user mode to kernel mode (this is called a trap or mode switch)
+  4. Kernel reads the system call number, executes the requested service
+  5. Kernel places return value in register, switches back to user mode
+  6. Application continues from where it left off
+
+Cost of system calls:
+  Each system call involves a mode switch (expensive — cache flushed, registers saved).
+  High-performance systems minimize system calls using techniques like mmap, vDSO, io_uring.
+
+System call categories:
+  Process control:     fork(), exec(), exit(), wait(), getpid(), kill()
+  File management:     open(), read(), write(), close(), lseek(), stat()
+  Device management:   ioctl(), read(), write() (same API as files!)
+  Memory management:   mmap(), brk(), mprotect()
+  Information:         getpid(), gettime(), uname()
+  Communication:       pipe(), socket(), send(), recv(), shmget()`,
+        ascii: `System Call Flow: read("data.txt")
+
+ User Space         Mode Switch        Kernel Space
+ ──────────────     ──────────         ───────────────
+ app calls read()
+ ──────────────────────────────►  trap instruction
+                                      kernel receives
+                                      call number = 0
+                                      looks up: sys_read
+                                      reads from disk
+                                      copies data to
+                                      user buffer
+ ◄─────────────────────────────── returns bytes read
+ app continues
+ 
+ The application NEVER directly touched the disk.
+ The kernel did it on its behalf.`,
+      },
+      {
+        name: 'Types of Operating Systems',
+        body: `Batch OS:
+  Jobs collected and submitted as a batch. No interaction during execution.
+  CPU busy all the time — no idle waiting for user input.
+  Problem: long jobs delay everything behind them. No prioritization.
+  Example: early IBM mainframes processing payroll overnight.
+
+Multiprogramming OS:
+  Multiple jobs loaded in memory simultaneously.
+  When one job waits for I/O, another job uses the CPU.
+  CPU utilization improves dramatically.
+  No time-sharing — still no user interaction mid-execution.
+
+Time-Sharing (Multitasking) OS:
+  Multiple users share CPU by rapid switching (time slices, typically 10–100ms).
+  Each user gets the ILLUSION of a dedicated machine.
+  Response time is the goal (not throughput).
+  Example: Unix, Linux, Windows, macOS.
+
+Real-Time OS (RTOS):
+  Must respond to events within a GUARANTEED DEADLINE.
+  Hard RTOS: missing a deadline = system failure (aircraft controls, medical devices).
+  Soft RTOS: best effort — occasional misses tolerable (video streaming, audio).
+  Example: FreeRTOS, VxWorks, QNX.
+
+Distributed OS:
+  Manages a collection of physically separate machines as a single system.
+  Users and applications don't know WHICH machine executes their request.
+  Example: Google's Borg, Kubernetes at OS level.
+
+Embedded OS:
+  Designed for specific hardware with limited resources.
+  Small footprint, deterministic behavior, no unnecessary features.
+  Example: FreeRTOS (IoT devices), Android (smartphones — heavily modified Linux).`,
+      },
+      {
+        name: 'Interrupts and Exceptions',
+        body: `The OS doesn't constantly poll devices. Instead, devices INTERRUPT the CPU when they need attention.
+
+Interrupt: asynchronous signal from hardware to the CPU.
+  Hardware interrupt: keyboard press, disk I/O complete, network packet arrived.
+  Timer interrupt: periodic clock tick — used by scheduler to enforce time slices.
+
+Exception: synchronous event triggered by the CPU itself during instruction execution.
+  Division by zero, invalid memory access (segfault), undefined instruction.
+  The OS handles exceptions via exception handlers (signal delivery to processes).
+
+Interrupt handling flow:
+  1. Hardware raises interrupt line
+  2. CPU finishes current instruction, acknowledges interrupt
+  3. CPU saves current program counter + registers (context)
+  4. CPU jumps to Interrupt Service Routine (ISR) — the kernel's handler
+  5. ISR services the interrupt (reads keyboard buffer, completes I/O, etc.)
+  6. CPU restores saved context and resumes interrupted process
+
+Interrupt Vector Table (IVT):
+  An array in memory mapping interrupt numbers to their ISR addresses.
+  INT 0 → division by zero handler address
+  INT 14 → page fault handler address
+  INT 33 → keyboard handler address`,
+        ascii: `Timeline during an interrupt:
+
+  Process A running:  [====executing====]
+  Keyboard pressed:                      ← interrupt signal
+  CPU acknowledges:                      [save context]
+  OS ISR runs:                                          [reads keyboard, stores char]
+  ISR finishes:                                                                       [restore context]
+  Process A resumes:                                                                               [====continues====]
+
+  Process A had NO IDEA an interrupt happened — transparent preemption`,
+      },
+    ],
+    formulas: [
+      { label: 'Mode switch cost', formula: 'Each system call: save/restore registers + TLB flush = hundreds of nanoseconds' },
+      { label: 'Interrupt latency', formula: 'Time from interrupt signal to ISR execution: typically 1–10 microseconds' },
+    ],
+    freqTypes: [
+      {
+        type: 'Difference between user mode and kernel mode',
+        approach: 'Privilege levels, hardware access, and crash isolation.',
+        example: {
+          q: 'Why does the OS need two modes of CPU operation?',
+          steps: [
+            'User mode: restricted — applications cannot directly access hardware or kernel memory',
+            'Kernel mode: privileged — full access to all hardware and memory',
+            'Without this separation, any buggy application could corrupt the OS or other processes',
+            'Mode switch happens through system calls (controlled entry) or interrupts',
+          ],
+          answer: 'Two modes provide protection and isolation. User code runs safely restricted; OS runs privileged.',
+        },
+      },
+      {
+        type: 'What happens when you press a key on the keyboard?',
+        approach: 'Trace the interrupt path from hardware through OS to application.',
+        example: {
+          q: 'Describe the full path of a keyboard keypress reaching a text editor.',
+          steps: [
+            'Key pressed → keyboard controller generates an interrupt signal',
+            'CPU saves current context, switches to kernel mode',
+            'Keyboard ISR reads the key code from the keyboard buffer',
+            'OS stores the character in a kernel input buffer',
+            'If a process is waiting (read() syscall blocked), OS marks it ready',
+            'Scheduler runs the text editor process, which reads from the buffer',
+            'Character appears on screen',
+          ],
+          answer: 'Hardware interrupt → ISR → kernel buffer → process woken up → application reads character.',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 2. PROCESSES & THREADS
+  // ============================================================
+  process_thread: {
+    title: 'Processes & Threads',
+    why: 'The most-asked OS topic. PCB, process states, context switching, threads vs processes, zombie/orphan processes — every interview from TCS to Google covers these in depth.',
     concepts: [
       {
         name: 'What is a Process?',
         body: `A process is a PROGRAM IN EXECUTION — an active, dynamic entity.
-A program sitting on disk is passive. Once the OS loads and runs it, it becomes a process.
-The same program can produce multiple independent processes.
 
-A process owns its own:
-  - Code segment   : compiled instructions
-  - Data segment   : global and static variables
-  - Heap           : dynamically allocated memory (new/malloc)
-  - Stack          : function calls, local variables, return addresses
-  - Registers      : CPU state (program counter, stack pointer, etc.)
-  - File descriptors, network sockets, environment variables
+A program is a static file on disk (bytes of instructions). 
+When the OS loads and starts executing it, it becomes a process — alive, consuming resources.
 
-Processes are ISOLATED — the OS uses virtual memory to prevent one process from accessing another's memory.
+The same program can create multiple independent processes:
+  Open 3 Chrome windows → 3 Chrome processes, each with its own memory.
+
+What a process owns (its context):
+  Code segment:      read-only compiled instructions of the program
+  Data segment:      global variables and static variables
+  Heap:              dynamically allocated memory (new / malloc at runtime)
+  Stack:             function call frames, local variables, return addresses
+  CPU registers:     current register values including Program Counter (PC)
+  File descriptors:  handles to open files, sockets, pipes
+  Environment:       environment variables, working directory
+
+Key property: ISOLATION
+  The OS uses virtual memory to give each process its own address space.
+  Process A CANNOT read or write Process B's memory (without explicit sharing).
+  If Process A crashes, Process B is unaffected.
 
 Real-world analogy:
-  Recipe = Program. Chef cooking the recipe = Process.
-  Two chefs cooking the same recipe simultaneously = two separate processes, independent state.`,
-        ascii: `Process Memory Layout (virtual address space):
-┌─────────────────────┐  High address
-│       Stack         │  ← grows downward (local vars, return addresses)
-│         ↓           │
-│    (unused space)   │
-│         ↑           │
-│       Heap          │  ← grows upward (dynamic allocation)
-├─────────────────────┤
-│   Data Segment      │  ← global + static variables
-├─────────────────────┤
-│   Code Segment      │  ← read-only instructions
-└─────────────────────┘  Low address`,
+  Recipe (code on disk) = program.
+  Chef cooking the recipe = process (active execution consuming ingredients/resources).
+  Two chefs cooking the same recipe = two INDEPENDENT processes with separate state.`,
+        ascii: `Process Virtual Address Space:
+┌─────────────────────────────┐  ← High address (e.g., 0xFFFF…)
+│      Command-line args      │
+│      Environment vars       │
+├─────────────────────────────┤
+│           Stack             │  grows ↓ downward
+│  local vars, return addrs,  │
+│  function parameters        │
+│             ↓               │
+│        (free space)         │
+│             ↑               │
+│           Heap              │  grows ↑ upward
+│  new, malloc, dynamic data  │
+├─────────────────────────────┤
+│     BSS segment (zero'd)    │  uninitialized global vars
+│     Data segment            │  initialized global/static vars
+├─────────────────────────────┤
+│     Code / Text segment     │  read-only, executable instructions
+└─────────────────────────────┘  ← Low address (e.g., 0x0040…)`,
       },
-
       {
         name: 'Process Control Block (PCB)',
-        body: `The OS maintains a PCB for every process — it IS the process from the OS's point of view.
-Created when process is created. Destroyed when process terminates.
-Stored in kernel memory — user processes cannot tamper with it.
+        body: `The Process Control Block (PCB) is the OS data structure that COMPLETELY REPRESENTS a process.
 
-PCB fields:
-  PID               : unique process identifier
-  Process State     : New / Ready / Running / Waiting / Terminated
-  Program Counter   : address of next instruction
-  CPU Registers     : all register values — saved here on context switch
-  Scheduling Info   : priority, arrival time, CPU burst time
-  Memory Info       : page table base address, memory limits
-  I/O Status        : list of open files, pending I/O requests
-  Accounting Info   : CPU time used, wall-clock time
+One PCB exists per process. It is created when the process is born and destroyed when it exits.
+It lives in kernel memory — user processes cannot access or tamper with it.
 
-Edge Case:
-  On context switch: ALL CPU registers + PC saved into outgoing PCB.
-  Incoming process's register values loaded FROM its PCB.
-  This save/restore is the overhead of context switching.`,
-        ascii: `PCB structure:
-┌──────────────────────────────┐
-│ PID            : 1042        │
-│ State          : Running     │
-│ Program Counter: 0x4A12      │
-│ Registers      : AX=5,BX=10 │
-│ Priority       : 3           │
-│ Memory         : pg_table*   │
-│ Open files     : {fd1, fd2}  │
-│ Parent PID     : 1001        │
-│ CPU time used  : 120ms       │
-└──────────────────────────────┘`,
+From the OS's perspective, THE PCB IS THE PROCESS. Without a PCB, the process doesn't exist.
+
+PCB fields (detailed):
+  Process ID (PID):         unique integer identifier for this process
+  Process State:            New / Ready / Running / Waiting / Terminated
+  Program Counter (PC):     address of the NEXT instruction to execute
+  CPU Registers:            values of all CPU registers (AX, BX, SP, BP, flags, etc.)
+                            CRITICAL: saved here on context switch, restored when resumed
+  Scheduling info:          priority level, arrival time, CPU burst estimates, scheduling queue pointers
+  Memory management info:   page table base address (CR3 on x86), memory limits, segment info
+  I/O status:               list of open file descriptors, pending I/O operations, I/O device list
+  Accounting info:          CPU time consumed, wall clock time, memory high watermark
+  Parent PID (PPID):        PID of the parent process that fork()ed this process
+  List of child PIDs:       all child processes spawned by this process
+  Signal handlers:          pointers to user-defined signal handling functions
+
+Why every field matters:
+  Without PC + Registers: can't resume process from where it left off
+  Without Memory info: can't access correct virtual→physical mapping
+  Without I/O status: process would lose track of open files on resume`,
+        ascii: `PCB structure in memory:
+┌──────────────────────────────────────────┐
+│  PID:              1042                  │
+│  PPID:             1001                  │
+│  State:            Running               │
+│  Program Counter:  0x00400A8C            │  ← next instruction
+│  Stack Pointer:    0x7FFE9800            │
+│  Registers:        EAX=0, EBX=5, ECX=12 │  ← all saved on switch
+│  Priority:         80 (normal)           │
+│  Page table base:  0x1A3C0000           │  ← virtual→physical map
+│  Open FDs:         0(stdin) 1(stdout)    │
+│                    2(stderr) 3(file.txt) │
+│  CPU time used:    240ms                 │
+│  Start time:       14:32:07              │
+└──────────────────────────────────────────┘`,
       },
-
       {
-        name: 'Process States & Transitions',
-        body: `Five states in a process lifecycle:
+        name: 'Process States & Transitions (5-State Model)',
+        body: `Every process moves through exactly five defined states during its lifetime.
 
-New        : process being created — PCB allocated, not yet in memory.
-Ready      : in memory, waiting for CPU — in the ready queue.
-Running    : actively using the CPU — executing instructions.
-Waiting    : blocked, waiting for I/O completion or event — not using CPU.
-Terminated : finished execution — resources being cleaned up.
+State 1 — New:
+  Process is being created. OS allocates a PCB. Program is being loaded into memory.
+  Not yet in the ready queue. Very brief state.
 
-Key transitions:
-  New → Ready      : admitted (loaded into RAM)
-  Ready → Running  : dispatched by scheduler (CPU assigned)
-  Running → Ready  : preempted (time slice up, or higher priority arrives)
-  Running → Waiting: process issues I/O request (read file, network call)
-  Waiting → Ready  : I/O completes, event occurs
-  Running → Terminated: process calls exit() or is killed
+State 2 — Ready:
+  Process is fully loaded in memory and waiting for its turn on the CPU.
+  Can have MANY processes in this state simultaneously (they form the "ready queue").
+  CPU is the only thing they're waiting for.
 
-Edge Case:
-  Only ONE process per CPU core can be in Running state at any instant.
-  Waiting ≠ Ready — a Waiting process is NOT eligible for CPU until its event completes.
-  A process in Ready state is loaded in memory and eligible for CPU — just waiting for scheduler.`,
-        ascii: `          admit              dispatch
-   [New] ──────► [Ready] ──────────► [Running] ───► [Terminated]
-                   ▲                     │
-                   │   I/O complete      │ I/O request / event wait
-                   │                     ▼
-                [Waiting] ◄─────────────┘
-                          preempt
-               [Running] ─────────► [Ready]`,
+State 3 — Running:
+  Process is ACTIVELY EXECUTING on a CPU core.
+  At any moment, only ONE process per CPU core can be in this state.
+  On an 8-core CPU, at most 8 processes are Running simultaneously.
+
+State 4 — Waiting (Blocked):
+  Process is waiting for an event OUTSIDE the CPU to complete.
+  Examples: waiting for disk read, network packet, user input, timer, mutex lock.
+  CANNOT use the CPU even if it's free — it's genuinely blocked.
+  This is NOT the same as Ready (Ready processes WANT the CPU, Waiting processes CAN'T use it).
+
+State 5 — Terminated:
+  Process has finished (called exit(), received fatal signal, or was killed).
+  Resources are being freed. PCB may linger briefly as a zombie (see below).
+
+Critical Transitions:
+  New → Ready:         OS admission (process fully loaded, added to ready queue)
+  Ready → Running:     CPU scheduler dispatches this process (selects it from ready queue)
+  Running → Ready:     Timer interrupt! Time slice expired. Process preempted.
+                       OR higher-priority process became ready (preemption).
+  Running → Waiting:   Process makes a blocking system call (read from disk, socket recv)
+  Waiting → Ready:     Requested event completes (disk read done, packet arrived)
+  Running → Terminated: Process calls exit() or killed by signal`,
+        ascii: `Five-State Process Diagram:
+
+                    admitted
+  ┌─────┐ ──────────────────────────► ┌───────┐
+  │ New │                              │ Ready │◄──────────────┐
+  └─────┘                              └───┬───┘               │
+                                       scheduled│               │ I/O complete /
+                                          (dispatch)            │ event occurs
+                                           ↓                    │
+                                       ┌─────────┐   I/O req   │
+         exit / killed ◄───────────────│ Running │──────────────►┌─────────┐
+                        │              └─────────┘               │ Waiting │
+                        ↓                   │                    └─────────┘
+                   ┌────────────┐           │ timer
+                   │ Terminated │           │ interrupt
+                   └────────────┘           └──────────────► back to Ready
+
+Note: A process can go Running→Ready (preempted) or Running→Waiting (blocked).
+Both are distinct — preempted process is still runnable, blocked process is NOT.`,
       },
+      {
+        name: 'Context Switching — Step by Step',
+        body: `Context switching is the mechanism that enables the OS to multitask:
+save the COMPLETE state of one process and restore the complete state of another.
 
+EVERYTHING about the current process must be saved — miss anything and the process is corrupted on resume.
+
+Step-by-step context switch (process A → process B):
+  1. Timer fires (or I/O completes, or syscall) → CPU raises interrupt
+  2. CPU automatically saves PC and status register on the kernel stack
+  3. CPU switches to kernel mode, jumps to interrupt handler
+  4. OS saves ALL CPU registers (general purpose, segment, floating point) into A's PCB
+  5. OS updates A's state: Running → Ready (or Waiting)
+  6. OS runs the scheduler to select the next process (B)
+  7. OS loads all of B's CPU registers from B's PCB
+  8. OS updates B's state: Ready → Running
+  9. OS performs CPU mode switch back to user mode
+  10. CPU jumps to B's saved Program Counter — B resumes as if nothing happened
+
+Context switch overhead:
+  Direct cost: ~1–10 microseconds (saving/restoring registers, kernel overhead)
+  Indirect cost: cache pollution — A had warm caches; B now fills them with its own data
+  TLB flush: if A and B are different processes, TLB (address translation cache) must be flushed
+  
+  Too-frequent context switches reduce throughput because CPU wastes time switching rather than executing.
+  This is why time slice length matters — too short = overhead-dominated; too long = poor responsiveness.`,
+        ascii: `Context switch timeline:
+
+CPU:     [Process A executing] [switch overhead] [Process B executing]
+                                ↑
+                         Everything between
+                         the brackets is
+                         "wasted" time —
+                         no user code runs
+
+Detailed switch breakdown:
+┌────────────────────────────────────────────────────────────────┐
+│ 1. Save A's registers to A's PCB                              │
+│ 2. Save A's PC to A's PCB                                     │
+│ 3. Update A's state                                           │
+│ 4. Run scheduler (choose B)                                   │
+│ 5. Load B's PC from B's PCB                                   │
+│ 6. Load B's registers from B's PCB                            │
+│ 7. Restore B's memory mapping (page table)                    │
+│ 8. Flush TLB (if different process)                           │
+└────────────────────────────────────────────────────────────────┘
+All of this happens EVERY TIME the CPU switches between processes`,
+      },
       {
         name: 'What is a Thread?',
-        body: `A thread is the smallest unit of CPU execution — a lightweight process.
-A process can contain multiple threads. All threads in a process share the same memory space.
+        body: `A thread is a LIGHTWEIGHT unit of execution that lives INSIDE a process.
+A single process can have multiple threads running concurrently.
 
-Threads share (within same process):
-  Code segment, Data segment, Heap, Open files
+A thread is sometimes called a "lightweight process" because:
+  • Creating a thread is much cheaper than creating a process
+  • Context switching between threads of the same process is cheaper (no memory map change)
 
-Each thread has its OWN:
-  Thread ID, Program Counter, Stack, Register set
+What all threads in a process SHARE:
+  ✓ Code segment — all threads execute the same program's instructions
+  ✓ Data segment — same global variables
+  ✓ Heap — dynamic memory allocated with new/malloc
+  ✓ Open file descriptors — same files are open for all threads
+  ✓ Process ID — same PID for all threads
+  ✓ Address space — same virtual memory map
 
-Why use threads?
-  Concurrency within a single process.
-  Cheaper to create/destroy than processes.
-  Faster communication (shared memory — no IPC needed).
+What each thread has INDEPENDENTLY (its own "context"):
+  ✗ Stack — each thread has its own call stack (function calls, local variables)
+  ✗ Program Counter — each thread executes a different point in the code
+  ✗ Registers — each thread has its own CPU register values
+  ✗ Thread ID (TID) — unique identifier per thread
+  ✗ Signal mask — which signals this thread handles
 
-Real-world analogy:
-  A browser process has:
-    Thread 1: renders the UI
-    Thread 2: handles network downloads
-    Thread 3: runs JavaScript engine
-  All share browser memory — but execute independently.
+Why use threads over multiple processes?
+  A web server handles 1000 simultaneous users.
+  Solution A (multi-process): 1000 processes — each with own address space → 1000× memory overhead + expensive IPC
+  Solution B (multi-thread): 1 process, 1000 threads → shared memory, cheap creation, direct data sharing`,
+        ascii: `Single-threaded process vs Multi-threaded process:
 
-Edge Case:
-  Shared memory is both an advantage and a danger.
-  One thread can corrupt another's data → synchronization is mandatory.
-  A fatal crash in one thread (segfault in C++ JNI) can kill the entire process.`,
-        ascii: `Process (shared address space):
-┌─────────────────────────────────────────────┐
-│  Code Segment  │  Data Segment  │   Heap    │  ← SHARED
-├────────────────┴────────────────┴───────────┤
-│  Thread 1         │  Thread 2   │  Thread 3 │
-│  Stack            │  Stack      │  Stack    │  ← PRIVATE
-│  Registers        │  Registers  │  Registers│  ← PRIVATE
-│  PC               │  PC         │  PC       │  ← PRIVATE
-└─────────────────────────────────────────────┘`,
+Single-threaded:              Multi-threaded (3 threads):
+┌──────────────────┐         ┌──────────────────────────────────────┐
+│     Process      │         │              Process                  │
+│  Code            │         │  Code  Data  Heap  Files  (SHARED)   │
+│  Data            │         ├───────────┬──────────┬───────────────┤
+│  Heap            │         │  Thread 1 │ Thread 2 │   Thread 3    │
+│  Stack           │         │  Stack    │ Stack    │   Stack       │
+│  PC: 0x100       │         │  PC:0x100 │ PC:0x200 │   PC:0x350    │
+│  (one PC)        │         │  Regs..   │ Regs..   │   Regs..      │
+└──────────────────┘         └───────────┴──────────┴───────────────┘
+
+Thread 1, 2, 3 can run simultaneously on different CPU cores,
+sharing the same heap and global data — communication is instant.`,
       },
-
       {
-        name: 'Process vs Thread — Comparison',
-        body: `Feature              Process                         Thread
-─────────────────────────────────────────────────────────────────────
-Memory space         Own separate virtual space       Shares process memory
-Creation cost        Heavy (full PCB + memory setup)  Light (stack + registers only)
-Communication        IPC — pipes, sockets, shared mem Shared memory — direct, fast
-Context switch       Slow (full state save/restore)   Fast (less state)
-Isolation            Full — crash is contained        None — crash kills all threads
-Synchronization      Not needed (isolated memory)     Mandatory (shared heap)
-Java creation        ProcessBuilder / Runtime.exec()  new Thread() / ExecutorService
-
-Real example:
-  Chrome uses separate PROCESSES per tab — one tab crash doesn't kill others.
-  A Java web server uses THREADS per request — all share the same JVM heap.
-
-Edge Case:
-  Multi-process: more memory, safer. Multi-thread: less memory, faster but needs sync.
-  Java threads are kernel-level — each maps to a real OS thread.`,
+        name: 'Process vs Thread — Complete Comparison',
+        body: `Feature                 | Process                          | Thread
+────────────────────────|──────────────────────────────────|──────────────────────────────
+Memory space            | Own virtual address space         | Shares process address space
+Creation time           | Heavy (fork+exec: ms range)      | Light (pthread_create: μs range)
+Creation overhead       | New page tables, copy-on-write   | Just a new stack + TCB
+Communication           | IPC: pipes, sockets, shared mem  | Direct shared memory
+Data sharing            | Explicit via IPC mechanisms      | Automatic (globals, heap)
+Context switch cost     | High (TLB flush, page table swap)| Low (same address space)
+Isolation               | Complete isolation               | None — one thread crash = all threads crash
+Crash effect            | Only that process dies           | Whole process may die
+Scheduling              | By OS scheduler                  | By OS (KLT) or user library (ULT)
+Example                 | Chrome tab per process           | Worker threads in a web server`,
       },
-
       {
-        name: 'Context Switching',
-        body: `Context switching is the act of saving the state of a running process (or thread)
-and loading the state of another — so the CPU can switch between them.
-
-Steps in a context switch:
-  1. Save current process's PC, registers, memory info → into its PCB.
-  2. Update PCB state to Ready (or Waiting).
-  3. Select next process via scheduler.
-  4. Load next process's PC, registers from its PCB.
-  5. Update next process state to Running.
-  6. Transfer CPU control.
-
-Context switch is PURE OVERHEAD — no useful work is done during it.
-Faster CPUs + fewer context switches = better throughput.
-
-Edge Case:
-  Thread context switch is faster than process context switch — only stack + registers switch.
-  Memory map (page table) does NOT change for threads in the same process.
-  Hardware support (multiple register sets in some CPUs) can reduce context switch cost.`,
-        ascii: `P1 Running          Context Switch        P2 Running
-────────────        ──────────────        ────────────
-execute...          save P1 → PCB1        execute...
-                    load P2 ← PCB2
-                    (CPU idle during this)`,
-      },
-
-      {
-        name: 'User-Level vs Kernel-Level Threads [EXTRA]',
+        name: 'User-Level Threads vs Kernel-Level Threads',
         body: `User-Level Threads (ULT):
-  Managed by a user-space thread library (not the OS kernel).
-  OS sees the process as a single thread.
-  Thread creation/switching is fast — no system call.
-  Disadvantage: if one thread blocks (I/O), the ENTIRE PROCESS blocks
-  because the kernel doesn't know about individual threads.
+  Managed entirely by a thread library in user space. The kernel has NO IDEA threads exist.
+  The kernel sees the whole process as ONE thread.
+  
+  Pros:
+    • Thread creation/switching requires NO system call — extremely fast
+    • Custom scheduling per application
+  
+  Cons:
+    • If ONE thread makes a blocking system call → ENTIRE PROCESS blocks (kernel only sees one thread)
+    • Cannot run on multiple CPU cores simultaneously (kernel schedules one "thread" = the process)
+  
+  Example: early POSIX thread implementations, green threads in early Java
 
 Kernel-Level Threads (KLT):
-  Managed directly by the OS kernel.
-  Each thread has its own kernel representation.
-  If one thread blocks on I/O, other threads in the process continue running.
-  Slower creation/switching — requires system call.
+  OS directly knows about and manages each thread. Each thread has its own kernel TCB.
+  
+  Pros:
+    • If one thread blocks, OS can run another thread of the SAME process
+    • True parallelism: multiple threads of one process can run on multiple cores simultaneously
+    • Thread-level scheduling by the OS
+  
+  Cons:
+    • Every thread operation (create, context switch) requires a system call → overhead
+  
+  Example: Java threads (mapped to OS threads), POSIX pthreads, Windows threads
 
-Java threads → Kernel-Level Threads (Java maps each Thread to an OS thread).
-
-Mapping models:
-  Many-to-One   : many ULTs → one kernel thread. Simple but no parallelism.
-  One-to-One    : one ULT → one kernel thread. True parallelism. Java's model.
-  Many-to-Many  : many ULTs → pool of kernel threads. Best flexibility.`,
-        ascii: `Many-to-One:         One-to-One:           Many-to-Many:
-  ULT ULT ULT            ULT ULT ULT              ULT ULT ULT ULT
-      │                   │   │   │                  │  │   │  │
-   [KLT]              [KLT][KLT][KLT]            [KLT][KLT][KLT]
-  (bottleneck)        (Java's model)              (flexible)`,
+Many-to-Many Model (Hybrid):
+  Many user threads mapped to many kernel threads. Best of both worlds.
+  OS can run some threads in parallel, others are lightweight user threads.`,
+        ascii: `ULT (Many-to-One):          KLT (One-to-One):
+  User    KT1                User   KT1  KT2  KT3
+  UT1─┐                     UT1 ───►KT1  (OS schedules each)
+  UT2─┤──► KT1 (one kernel) UT2 ───►KT2
+  UT3─┘                     UT3 ───►KT3
+  
+  If UT2 blocks → all block   If UT2 blocks → UT1,UT3 still run
+  No true parallelism         True parallelism on multicore`,
       },
-
       {
-        name: 'Inter-Process Communication (IPC) [EXTRA]',
-        body: `Processes are isolated — they cannot directly share memory.
-IPC mechanisms let processes communicate and synchronize.
+        name: 'Process Creation: fork() and exec()',
+        body: `In Unix/Linux, new processes are created via fork() and exec() system calls.
 
-1. Pipes:
-   Unidirectional byte stream between related processes (parent-child).
-   Named pipes (FIFOs) work between unrelated processes.
-   Simple, but one-directional.
+fork():
+  Creates an EXACT COPY of the current process.
+  Child gets its own copy of parent's address space (copy-on-write for efficiency).
+  Returns 0 in the child. Returns child's PID in the parent. Returns -1 on failure.
+  Both parent and child run concurrently after fork().
 
-2. Message Queues:
-   OS-managed queue. Sender puts message in queue. Receiver reads from queue.
-   Messages persist until consumed. Processes don't need to run simultaneously.
+exec():
+  Replaces the current process's address space with a NEW program.
+  The calling process's code, data, and stack are completely REPLACED.
+  Does NOT create a new process — just loads a new program into the current process.
+  Returns only on failure; success means the old code is gone.
 
-3. Shared Memory:
-   Fastest IPC — two processes map the same memory region.
-   No copying of data — both access same physical memory.
-   Requires synchronization (semaphores/mutexes) to avoid race conditions.
+Typical pattern (shell running a command):
+  1. Shell calls fork() → creates child process
+  2. Child calls exec("ls") → replaces itself with "ls" program
+  3. Parent waits with wait() → blocks until child exits
+  4. Shell resumes, prompts for next command`,
+        ascii: `fork() + exec() flow:
 
-4. Sockets:
-   Works across machines over a network.
-   TCP (reliable) or UDP (fast, unreliable).
-   Used in client-server communication.
-
-5. Signals:
-   Asynchronous notifications sent to a process.
-   E.g., SIGKILL, SIGTERM, SIGSEGV.
-   Process can handle or ignore signals (except SIGKILL).
-
-Edge Case:
-  Shared memory is fastest but hardest to use correctly — requires explicit sync.
-  Pipes are simplest but only work between related processes (unless named pipes).
-  Sockets are the most flexible — work across network boundaries.`,
-        ascii: `Shared Memory IPC:
-Process A          Shared Memory Region         Process B
-┌────────┐         ┌────────────────────┐       ┌────────┐
-│ write  │────────►│  data lives here   │◄──────│ read   │
-└────────┘         └────────────────────┘       └────────┘
-Both map same physical memory — no copy overhead`,
+  Shell process (PID 100)
+       │
+       │ fork()
+       ├──────────────────────────────┐
+       │ parent (PID 100)             │ child (PID 101)
+       │ returns child PID = 101      │ returns 0
+       │                              │
+       │ wait(101)  ← blocking        │ exec("ls -la")
+       │   (shell waits)              │   → address space REPLACED by ls
+       │                              │   → ls runs
+       │                              │   → ls finishes, calls exit()
+       │ wait() returns ◄─────────────┘
+       │ (child done)
+       │ shell prints prompt again`,
+        code: `// Java doesn't have fork/exec directly, but ProcessBuilder wraps it:
+ProcessBuilder pb = new ProcessBuilder("ls", "-la");
+pb.inheritIO(); // share stdin/stdout/stderr with parent
+Process p = pb.start();
+int exitCode = p.waitFor();
+System.out.println("ls exited with: " + exitCode);`,
       },
-
       {
-        name: 'Zombie & Orphan Processes [EXTRA]',
+        name: 'Zombie and Orphan Processes',
         body: `Zombie Process:
-  A process that has FINISHED execution but its PCB still exists in the process table.
-  Why? The parent hasn't called wait() yet to read the child's exit status.
-  The child is dead but its entry persists — it's a "zombie."
-  Zombies consume a process table slot — too many zombies can exhaust the table.
-  Fix: parent must call wait() or waitpid() after fork().
+  Definition: A process that has COMPLETED execution but whose PCB still exists in the process table.
+  
+  Why does this happen?
+    When a process exits, it doesn't just disappear. It transitions to the Terminated state.
+    The OS keeps the PCB alive so the PARENT can call wait() and retrieve the exit status.
+    If the parent never calls wait(), the child's PCB lingers → it becomes a zombie.
+  
+  Properties of a zombie:
+    • Consumes NO CPU or memory (it's dead)
+    • Occupies ONE slot in the process table
+    • Process table has a fixed size — too many zombies can fill it, preventing new processes
+  
+  Fix: Parent must call wait() or waitpid() to "reap" each child.
+  
+  Detection: Run "ps aux" on Linux → any Z status process is a zombie.
 
 Orphan Process:
-  A child process whose PARENT has terminated before the child.
-  The child is now "orphaned" — no parent to collect its exit status.
-  Fix: the OS assigns the init process (PID 1) as the new parent of orphans.
-  init periodically calls wait() → orphans are cleaned up properly.
+  Definition: A process whose PARENT has terminated while the child is still running.
+  
+  Why is this a problem?
+    When an orphan tries to exit and become a zombie, there's no parent to wait() for it.
+    
+  Solution: The OS "re-parents" the orphan to the init process (PID 1 on Unix, systemd on modern Linux).
+    Init periodically calls wait() to clean up all orphan zombies it has adopted.
+  
+  Orphans are generally harmless — init handles them properly.`,
+        ascii: `Zombie Process Scenario:
+  ┌──────────┐    fork()    ┌──────────┐
+  │ Parent P │──────────────► Child C  │
+  │ (PID 100)│              │ (PID 101)│
+  │          │              │          │
+  │ (busy,   │              │ finishes │
+  │  never   │              │ exit(0)  │
+  │  calls   │              └──────────┘
+  │  wait()) │                  ↓
+  └──────────┘              PCB stays! (zombie)
+                            C appears as Z in ps output
+                            PID 101 slot is "occupied"
 
-Edge Case:
-  A zombie is different from a running process — it uses NO CPU or memory except the PCB slot.
-  Persistent zombies (never cleaned up) can fill the process table, preventing new process creation.`,
-        ascii: `Zombie:
-  Parent forks Child
-  Child exits ──► Child becomes Zombie (PCB remains)
-  Parent calls wait() ──► Zombie cleaned up ✓
-  Parent never calls wait() ──► Zombie persists ✗
-
-Orphan:
-  Parent exits before Child ──► Child becomes Orphan
-  init (PID 1) adopts Orphan ──► init calls wait() ──► cleaned up ✓`,
+Orphan Process Scenario:
+  Parent P (PID 100)   →  terminates (crashes or normal exit)
+  Child C (PID 101)    →  still running! Parent is gone.
+  OS re-parents C to init (PID 1)
+  When C exits → init calls wait(101) → PCB cleaned up`,
       },
     ],
-
     formulas: [
-      { label: 'Process',           formula: 'Program in execution. Own memory space. Heavy.' },
-      { label: 'Thread',            formula: 'Smallest execution unit. Shares process memory. Light.' },
-      { label: 'PCB',               formula: 'OS data structure representing a process. Stores all state.' },
-      { label: 'Context switch',    formula: 'Save outgoing PCB state. Load incoming PCB state. Pure overhead.' },
-      { label: 'ULT vs KLT',        formula: 'ULT: fast, I/O blocks all. KLT: slow create, true parallelism. Java=KLT.' },
-      { label: 'IPC fastest',       formula: 'Shared Memory (no copy). Needs synchronization.' },
-      { label: 'Zombie',            formula: 'Dead child, parent not called wait(). PCB slot wasted.' },
-      { label: 'Orphan',            formula: 'Parent died first. Adopted by init (PID 1).' },
+      { label: 'Context switch overhead', formula: 'Save: n registers + flags + PC. Restore: same set from next PCB. Plus TLB flush for different processes.' },
+      { label: 'Thread vs Process creation', formula: 'Thread: allocate stack + TCB (~few KB). Process: allocate new page tables, address space, PCB (~much higher).' },
+      { label: 'Max concurrent Running processes', formula: 'Equal to number of CPU cores (one per core at a time)' },
     ],
-
     freqTypes: [
       {
-        type: 'Process vs Thread — most asked OS question',
-        approach: 'Cover memory, creation cost, communication, isolation, crash impact.',
+        type: 'Difference between process and thread — with examples',
+        approach: 'Cover memory isolation, creation cost, communication speed, and crash behavior.',
         example: {
-          q: 'What is the difference between a process and a thread?',
+          q: 'A web server needs to handle 500 simultaneous connections. Processes or threads?',
           steps: [
-            'Process has its own memory space. Threads share parent process memory.',
-            'Process creation is heavy (full PCB + memory). Thread creation is lightweight.',
-            'Processes communicate via IPC (slow). Threads communicate via shared memory (fast).',
-            'Process crash is isolated. Thread crash can kill entire process.',
-            'Java uses kernel-level threads — each Thread object maps to an OS thread.',
+            'Multi-process: 500 separate processes. Complete isolation — one crash doesn\'t affect others. Heavy memory overhead (each process has own address space). IPC needed for shared data.',
+            'Multi-thread: 1 process, 500 threads. Shared memory — all threads access same connection pool, cache, config. Lightweight creation. One thread crash can take down all 500.',
+            'In practice: web servers use a thread pool — fixed number of threads serving a queue of requests.',
           ],
-          answer: 'Process = isolated, heavy, safe. Thread = shared, light, needs sync.',
+          answer: 'Threads preferred for web servers due to shared memory and lower overhead. Processes for safety-critical isolation (browser tabs).',
         },
       },
       {
-        type: 'What is a zombie process and how to prevent it?',
-        approach: 'Explain: child exits, parent not waiting, PCB stays. Fix: wait().',
+        type: 'What is a zombie process and how do you prevent it?',
+        approach: 'Explain why PCBs linger and the parent\'s wait() responsibility.',
         example: {
-          q: 'What is a zombie process? How does it differ from an orphan?',
+          q: 'Your server spawns child processes but after they finish, "ps aux" shows many Z status processes. Why?',
           steps: [
-            'Zombie: child process finished, parent not called wait() — PCB entry remains.',
-            'Orphan: parent finished before child — child adopted by init.',
-            'Zombie fix: parent calls wait()/waitpid() after forking.',
-            'Zombie danger: too many can exhaust process table — no new processes can be created.',
+            'Parent process spawns children but never calls wait() to collect their exit status',
+            'When children finish, they transition to Terminated but PCBs remain',
+            'Process table fills with zombie entries',
+            'Fix: parent must call waitpid() for each child, OR install a SIGCHLD handler that calls wait()',
+            'Alternative: double-fork — grandchild is orphaned, adopted by init which auto-reaps',
           ],
-          answer: 'Zombie = dead child, uncollected. Orphan = living child, dead parent. Both need init or wait() to resolve.',
+          answer: 'Parent isn\'t reaping children. Add wait()/waitpid() after child exits, or use SIGCHLD handler.',
         },
       },
     ],
   },
 
 
+  // ============================================================
+  // 3. CPU SCHEDULING
   // ============================================================
   cpu_scheduling: {
     title: 'CPU Scheduling',
-    why: 'Scheduling algorithms with Gantt charts, waiting time, and turnaround time calculations are a guaranteed question in OS interviews. Know all algorithms, their formulas, and edge cases cold.',
-
+    why: 'Scheduling is how the OS decides WHICH process runs next. Every algorithm — FCFS, SJF, Round Robin, Priority — is a standard interview question with Gantt charts, waiting time calculations, and starvation analysis.',
     concepts: [
       {
         name: 'Why CPU Scheduling?',
-        body: `When multiple processes are in the Ready queue, the OS must decide WHICH one gets the CPU next.
-This decision is made by the SHORT-TERM SCHEDULER (CPU Scheduler).
+        body: `On a single CPU, only ONE process runs at a time. But typically 50–200+ processes are "ready."
+The CPU scheduler decides which process in the Ready queue gets the CPU next.
 
-Goals of scheduling:
-  Maximum CPU utilization    : keep CPU as busy as possible
-  Maximum throughput         : maximize processes completed per unit time
-  Minimum turnaround time    : minimize time from submission to completion
-  Minimum waiting time       : minimize time spent in ready queue
-  Minimum response time      : minimize time from request to first response
-  Fairness                   : every process gets a fair share of CPU
+Goals of scheduling (often conflicting):
+  Maximize CPU utilization:    keep the CPU busy — never idle if work exists
+  Maximize throughput:         complete as many processes as possible per unit time
+  Minimize turnaround time:    time from process arrival to completion
+  Minimize waiting time:       time a process spends in the Ready queue
+  Minimize response time:      time from request submission to first response (important for interactive systems)
+  Fairness:                    each process gets its fair share of CPU over time
 
-Key terms:
-  Arrival Time (AT)    : when process enters ready queue
-  Burst Time (BT)      : CPU time needed by process
-  Completion Time (CT) : when process finishes
-  Turnaround Time (TAT): CT - AT
-  Waiting Time (WT)    : TAT - BT
-  Response Time        : first CPU allocation - AT`,
-        ascii: `Timeline: [P1 runs] [P2 runs] [P1 runs] [P3 runs]
-           0         4         6        10       14   ← time units (Gantt chart)
+Scheduling levels:
+  Long-term (job) scheduler:   decides which processes to ADMIT into memory from disk queue
+  Short-term (CPU) scheduler:  decides which ready process gets the CPU next (runs every ~10ms)
+  Medium-term scheduler:       decides which processes to swap to disk when memory is tight
 
-For P1 (AT=0, BT=6, CT=10):
-  TAT = CT - AT = 10 - 0 = 10
-  WT  = TAT - BT = 10 - 6 = 4`,
+Preemptive vs Non-Preemptive scheduling:
+  Non-preemptive: once a process gets the CPU, it keeps it until it VOLUNTARILY releases it
+                  (blocks on I/O or terminates). Simple but can cause long waits.
+  Preemptive:     OS can FORCIBLY take the CPU away from a running process.
+                  Required for real-time and interactive systems. Uses timer interrupts.`,
+        ascii: `CPU Scheduler's job:
+
+Ready Queue:  [P3] [P1] [P5] [P2] [P4]
+                    ↓  (scheduler picks one)
+CPU:                P1 running
+                    ↓  (time slice expires or I/O)
+I/O Wait Queue:     P1 waits here
+Ready Queue:  [P3] [P5] [P2] [P4] [P1 returned from I/O]
+
+Metrics defined:
+  Arrival time  (AT):  when process enters ready queue
+  Burst time    (BT):  how long process needs on CPU
+  Completion time(CT): when process finishes
+  Turnaround time(TAT): CT - AT
+  Waiting time  (WT):  TAT - BT
+  Response time (RT):  time from arrival to first CPU allocation`,
       },
-
-      {
-        name: 'Preemptive vs Non-Preemptive',
-        body: `Non-Preemptive: once a process gets the CPU, it runs until it FINISHES or voluntarily gives up (I/O wait).
-  CPU cannot be forcibly taken away mid-burst.
-  Simpler to implement. Can cause poor response time (convoy effect).
-
-Preemptive: CPU can be TAKEN AWAY from a running process and given to another.
-  Happens when: time slice expires, higher priority process arrives, or process blocks.
-  Better responsiveness. More complex (needs synchronization for shared data).
-
-Edge Case:
-  Preemption during a system call or kernel operation is tricky — most OS defer preemption until safe points.`,
-      },
-
       {
         name: 'FCFS — First Come First Served',
-        body: `Non-preemptive. Process that arrives first gets CPU first.
-Implemented with a simple FIFO queue.
-Easy to implement. Fair in arrival order.
+        body: `The simplest scheduling algorithm. Processes are executed IN ARRIVAL ORDER.
+Non-preemptive. Implementation: simple FIFO queue.
 
-Problem — Convoy Effect:
-  A long CPU-bound process arrives first → all shorter processes behind it wait.
-  Average waiting time is very high.
+Advantages:
+  Simple to implement. No starvation.
 
-Edge Case:
-  If all processes arrive at time 0, FCFS = order of submission.
-  FCFS can cause starvation-like behavior for short processes stuck behind long ones.`,
-        ascii: `Processes: P1(BT=10), P2(BT=4), P3(BT=3) — all arrive at 0
+Disadvantages:
+  Convoy effect: one long process blocks many short ones behind it.
+  Poor average waiting time when process lengths vary widely.
+  Not suitable for interactive systems.`,
+        ascii: `Processes: P1(AT=0,BT=24), P2(AT=1,BT=3), P3(AT=2,BT=3)
 
-Gantt: [───P1(10)───][──P2(4)──][─P3(3)─]
-        0            10          14       17
+Gantt Chart:
+┌──────────────────────┬─────┬─────┐
+│          P1          │ P2  │ P3  │
+└──────────────────────┴─────┴─────┘
+0                      24   27    30
 
-WT : P1=0, P2=10, P3=14
-TAT: P1=10, P2=14, P3=17
-Avg WT = (0+10+14)/3 = 8   ← high due to convoy effect`,
+Completion times: P1=24, P2=27, P3=30
+Turnaround times: P1=24-0=24, P2=27-1=26, P3=30-2=28
+Waiting times:    P1=0,        P2=23,       P3=25
+Average WT = (0+23+25)/3 = 16ms
+
+Convoy effect: P2 and P3 (BT=3 each) waited 23 and 25ms!
+If P2 had run first: average WT would be much lower.`,
       },
-
       {
         name: 'SJF — Shortest Job First',
-        body: `Non-preemptive. Process with the SMALLEST burst time is scheduled next.
-Optimal — gives minimum average waiting time for a given set of processes.
+        body: `Selects the process with the SMALLEST burst time next.
+Non-preemptive version: once started, process runs to completion.
+Preemptive version (SRTF — Shortest Remaining Time First): if a new process arrives with smaller remaining time than current process, preempt.
 
-Problem: requires knowing burst time in advance — not always possible.
-Practical approach: predict next burst using exponential averaging of past bursts.
+Advantage: Provably OPTIMAL average waiting time among all non-preemptive algorithms.
+Disadvantage: STARVATION — long processes may never execute if short processes keep arriving.
+Problem in practice: burst time is not known in advance. Must be ESTIMATED (often using exponential averaging).`,
+        ascii: `Processes: P1(AT=0,BT=6), P2(AT=1,BT=8), P3(AT=2,BT=7), P4(AT=3,BT=3)
 
-Preemptive version = SRTF (Shortest Remaining Time First):
-  If a new process arrives with shorter remaining time than current process → preempt.
+SJF Non-Preemptive:
+┌──────┬─────┬───────┬────────┐
+│  P1  │ P4  │  P3   │   P2   │
+└──────┴─────┴───────┴────────┘
+0      6     9       16       24
 
-Edge Case:
-  Starvation: long processes may NEVER get CPU if short processes keep arriving.
-  Fix: Aging — gradually increase priority of waiting processes over time.`,
-        ascii: `Processes: P1(BT=8,AT=0), P2(BT=4,AT=1), P3(BT=2,AT=2), P4(BT=1,AT=3)
+At t=0: only P1 available → runs P1
+At t=6: P2,P3,P4 all arrived → pick shortest: P4(3)
+At t=9: P2(8),P3(7) remain → pick P3
+At t=16: only P2 left → runs P2
 
-At t=0: only P1 ready → P1 starts (non-preemptive, runs fully)
-After P1: P2(4), P3(2), P4(1) ready → pick shortest → P4(1)
-Then P3(2), then P2(4)
-
-Gantt: [─P1(8)─][P4(1)][─P3(2)─][──P2(4)──]
-        0        8      9        11         15
-
-Avg WT = (0 + 6 + 7 + 8) / 4 = 5.25`,
+Waiting times: P1=0, P4=6-3=3, P3=9-2=7, P2=16-1=15
+Average WT = (0+3+7+15)/4 = 6.25ms (much better than FCFS = ~13ms)`,
       },
-
       {
         name: 'Round Robin (RR)',
-        body: `Preemptive. Each process gets a fixed TIME QUANTUM (time slice).
-After its quantum expires, it is preempted and moved to the back of the ready queue.
-Ensures fairness — every process gets regular CPU time.
+        body: `Each process gets a FIXED TIME SLICE (quantum), then is preempted and goes back to the end of the ready queue.
 
-Time quantum selection is critical:
-  Too large → degenerates to FCFS
-  Too small → too many context switches → high overhead
+Most widely used for time-sharing systems. Ensures fairness and responsiveness.
 
-Ideal quantum: slightly larger than average CPU burst interaction time.
-General rule: 80% of CPU bursts should be shorter than the quantum.
+Quantum choice matters critically:
+  Very small quantum (e.g., 1ms): excellent response time but HUGE context switch overhead.
+  Very large quantum (e.g., ∞): degenerates to FCFS.
+  Typical: 10–100ms in practice.
 
-Edge Case:
-  Context switch time adds to overhead — if quantum = 1ms and switch = 0.5ms, 33% overhead.
-  RR is best for time-sharing systems (interactive terminals, web servers).`,
-        ascii: `Processes: P1(BT=10), P2(BT=4), P3(BT=3) — all at t=0, quantum=3
+Rule of thumb: 80% of CPU bursts should be shorter than the quantum.
 
-Gantt: [P1:3][P2:3][P3:3][P1:3][P2:1][P1:4... wait]
-        0     3     6     9     12    13
+No starvation: every process gets CPU within (n-1) × quantum time.`,
+        ascii: `Processes: P1(BT=24), P2(BT=3), P3(BT=3)  Quantum=4
 
-Actually:
-[─P1─][─P2─][─P3─][─P1─][P2][─P1─]
- 0    3     6     9    12  13   16
+┌────┬────┬────┬────┬────┬────┬────┐
+│ P1 │ P2 │ P3 │ P1 │ P1 │ P1 │ P1 │
+└────┴────┴────┴────┴────┴────┴────┘
+0    4    7   10   14   18   22   26   30
 
-P1 CT=16, P2 CT=13, P3 CT=9
-WT: P1=16-10=6, P2=13-4=9-4=... (track each quantum)`,
+P1 runs 4ms, preempted → P2 runs 3ms (done!) → P3 runs 3ms (done!)
+P1 comes back, runs 4ms, preempted → ... (5 more times total)
+P1 total: 24ms spread over multiple time slices
+
+Completion: P2=7, P3=10, P1=30
+WT: P2=4, P3=7, P1=30-24=6
+Average WT = (4+7+6)/3 = 5.67ms`,
       },
-
       {
         name: 'Priority Scheduling',
-        body: `Each process has a priority number. Higher priority → scheduled first.
+        body: `Each process has a PRIORITY NUMBER. CPU always goes to the HIGHEST priority process.
 Can be preemptive or non-preemptive.
 
-Internal priority: set by OS (memory usage, burst time, I/O ratio).
-External priority: set by user/admin.
+Priority assignment:
+  External: importance to the user (admin process vs user process)
+  Internal: CPU burst estimate, memory requirements, time deadline
 
-Problem — Starvation:
-  Low priority processes may NEVER execute if high priority processes keep arriving.
+Problem: STARVATION (Indefinite Postponement)
+  Low-priority processes may NEVER execute if high-priority ones keep arriving.
 
-Fix — Aging:
-  Gradually increase the priority of a process the longer it waits.
-  Eventually even the lowest priority process will reach max priority and get CPU.
+Solution: AGING
+  Gradually INCREASE the priority of a process as it waits.
+  A process waiting for 10 minutes gets its priority boosted → eventually gets CPU.
+  
+Example: Unix/Linux "nice" values (-20 = highest priority, +19 = lowest).`,
+        ascii: `Processes: P1(AT=0,BT=10,Pri=3), P2(AT=0,BT=1,Pri=1), 
+          P3(AT=0,BT=2,Pri=4), P4(AT=0,BT=1,Pri=5), P5(AT=0,BT=5,Pri=2)
+(Lower number = higher priority)
 
-Edge Case:
-  Priority 0 = highest or lowest? Convention differs by OS — always clarify.
-  Linux uses nice values: -20 (highest priority) to +19 (lowest priority).`,
-        ascii: `Processes: P1(P=3,BT=10), P2(P=1,BT=4), P3(P=2,BT=3) — all at t=0
-(lower priority number = higher priority)
+Execution order (non-preemptive, Priority):
+P2(Pri=1) → P5(Pri=2) → P1(Pri=3) → P3(Pri=4) → P4(Pri=5)
 
-Order: P2(P=1) → P3(P=2) → P1(P=3)
-Gantt: [──P2──][─P3─][──────P1──────]
-        0       4     7             17
+┌──┬─────┬──────────┬────┬──┐
+│P2│ P5  │    P1    │ P3 │P4│
+└──┴─────┴──────────┴────┴──┘
+0  1     6          16   18  19
 
-WT: P2=0, P3=4, P1=7`,
+Starvation example: 
+  P4 (priority 5) arrives at t=0.
+  Every second, new high-priority processes arrive.
+  P4 never runs → starvation.
+  Fix: aging → after waiting 10 min, P4's priority bumps up.`,
       },
-
       {
-        name: 'Multilevel Queue Scheduling [EXTRA]',
-        body: `The ready queue is divided into MULTIPLE separate queues.
-Each queue has its own scheduling algorithm and priority.
+        name: 'Multilevel Queue & Multilevel Feedback Queue',
+        body: `Multilevel Queue Scheduling:
+  Processes permanently assigned to QUEUES based on type.
+  Each queue has its own algorithm.
+  Strict priority between queues: system processes > interactive > batch.
+  
+  Problem: starvation of lower queues if upper queues are always busy.
 
-Example partition:
-  Queue 1: System processes       → Priority: highest, algorithm: RR
-  Queue 2: Interactive processes  → Priority: medium,  algorithm: RR
-  Queue 3: Batch processes        → Priority: lowest,  algorithm: FCFS
+Multilevel Feedback Queue (MLFQ):
+  Processes can MOVE BETWEEN QUEUES based on behavior.
+  CPU-bound processes move DOWN (penalized for using full quantum without I/O).
+  I/O-bound and short processes stay UP (rewarded for doing I/O before quantum expires).
+  Aging: process waiting too long in lower queue moves UP.
+  
+  The most SOPHISTICATED and practical general-purpose scheduler.
+  Approximates SJF without knowing burst time in advance.
+  Used by: Windows (priority scheduling with feedback), Linux CFS (Completely Fair Scheduler).`,
+        ascii: `MLFQ with 3 queues (Q0 highest, Q2 lowest):
 
-Scheduling between queues:
-  Fixed priority: Queue 1 must be empty before Queue 2 runs — starvation possible.
-  Time-sliced: each queue gets a percentage of CPU time.
+  Q0: RR quantum=8ms  (new processes start here)
+  Q1: RR quantum=16ms
+  Q2: FCFS (lowest priority, CPU-bound)
 
-Edge Case:
-  A process is permanently assigned to a queue — cannot move between queues.
-  This is the limitation fixed by Multilevel Feedback Queue.`,
-        ascii: `┌─────────────────────────────────┐  Priority ▲
-│  Queue 1: System Processes  [RR]│  Highest  │
-├─────────────────────────────────┤           │
-│  Queue 2: Interactive       [RR]│           │
-├─────────────────────────────────┤           │
-│  Queue 3: Batch           [FCFS]│  Lowest   │
-└─────────────────────────────────┘`,
+  P1 arrives → Q0 → runs 8ms, doesn't finish → demoted to Q1
+                   → runs 16ms, doesn't finish → demoted to Q2
+                   → runs to completion in Q2
+
+  P2 arrives → Q0 → blocks for I/O at 4ms → comes back to Q0 (I/O-bound, stays high priority)
+  
+  Result: short/interactive processes naturally stay in Q0 (fast response).
+          CPU-bound processes sink to Q2 (high throughput, lower priority).`,
       },
-
       {
-        name: 'Multilevel Feedback Queue (MLFQ) [EXTRA]',
-        body: `Extension of Multilevel Queue — processes CAN MOVE between queues.
-Most practical and flexible scheduling algorithm. Used in most real OS.
+        name: 'Scheduling Metrics — Calculation',
+        body: `These are calculated in EVERY scheduling question:
 
-Rules:
-  New process enters highest priority queue.
-  If it uses its full quantum without finishing → demoted to lower queue.
-  If it doesn't use its full quantum (I/O bound) → stays or promoted.
-  Oldest processes in lower queues are periodically boosted (aging).
+  Arrival Time (AT):       when process enters ready queue
+  Burst Time (BT):         CPU time needed by the process
+  Completion Time (CT):    when process finishes
+  Turnaround Time (TAT):   CT - AT  (total time from arrival to completion)
+  Waiting Time (WT):       TAT - BT  (time spent waiting, not executing)
+  Response Time (RT):      time from arrival to FIRST time on CPU
 
-Effect:
-  CPU-bound (long) processes gradually sink to lower priority queues.
-  I/O-bound (short, interactive) processes stay at high priority.
-  Self-classifying: processes reveal their nature through behavior.
+For n processes:
+  Average TAT = Σ(TAT_i) / n
+  Average WT  = Σ(WT_i) / n`,
+        ascii: `Example: P1(AT=0,BT=5), P2(AT=1,BT=3), P3(AT=2,BT=8), P4(AT=3,BT=6)  FCFS
 
-Edge Case:
-  MLFQ is the basis for scheduling in Linux (Completely Fair Scheduler is a variation),
-  Windows, and macOS.`,
-        ascii: `Q1 (quantum=8):  P1 ──uses full 8ms──► demoted to Q2
-Q2 (quantum=16): P1 ──uses full 16ms──► demoted to Q3
-Q3 (FCFS):       P1 runs until completion
+Gantt: [P1:0-5][P2:5-8][P3:8-16][P4:16-22]
 
-P2 enters Q1, uses only 3ms (I/O wait) ──► stays in Q1 (interactive, high priority)`,
-      },
+        AT   BT   CT    TAT=CT-AT   WT=TAT-BT
+  P1:   0    5    5         5           0
+  P2:   1    3    8         7           4
+  P3:   2    8   16        14           6
+  P4:   3    6   22        19          13
 
-      {
-        name: 'Dispatcher & Dispatch Latency [EXTRA]',
-        body: `The DISPATCHER is the module that actually gives CPU control to the process selected by the scheduler.
-It handles:
-  - Context switching (save/restore registers)
-  - Switching to user mode
-  - Jumping to correct program counter in the new process
-
-Dispatch Latency:
-  Time taken by the dispatcher to stop one process and start another.
-  This is PURE OVERHEAD — no useful work is done.
-  Goal: keep dispatch latency as small as possible.
-
-Scheduler vs Dispatcher:
-  Scheduler: DECIDES which process runs next (policy).
-  Dispatcher: EXECUTES that decision (mechanism).
-
-Edge Case:
-  Dispatch latency must be measured carefully — high latency ruins real-time systems.
-  Linux dispatch latency target: < 1ms for real-time tasks.`,
-      },
-
-      {
-        name: 'Starvation & Aging [EXTRA]',
-        body: `Starvation: a process waits indefinitely because higher-priority processes keep preempting it.
-Occurs in: Priority Scheduling, SJF (short jobs always preempt long ones).
-
-Aging: solution to starvation.
-  Gradually increase the priority of a process based on how long it has waited.
-  Eventually its priority becomes high enough to get the CPU.
-
-Example:
-  Process P with priority 40 (low).
-  Every 15 minutes of waiting, priority increases by 1.
-  After 600 minutes → priority = 40 + 40 = 80 → now among highest priority → gets CPU.
-
-Edge Case:
-  Aging must be tuned carefully — too aggressive aging defeats priority scheduling purpose.
-  MLFQ implements aging via periodic priority boosting.`,
+  Avg TAT = (5+7+14+19)/4 = 11.25
+  Avg WT  = (0+4+6+13)/4  = 5.75`,
       },
     ],
-
     formulas: [
-      { label: 'Turnaround Time (TAT)',  formula: 'CT - AT' },
-      { label: 'Waiting Time (WT)',      formula: 'TAT - BT  OR  Start Time - AT' },
-      { label: 'Response Time',          formula: 'First CPU allocation time - AT' },
-      { label: 'Avg Waiting Time',       formula: 'Sum of all WT / number of processes' },
-      { label: 'Throughput',             formula: 'Number of processes completed / total time' },
-      { label: 'CPU Utilization',        formula: '(CPU busy time / total time) × 100%' },
-      { label: 'FCFS',                   formula: 'Non-preemptive. FIFO. Convoy effect.' },
-      { label: 'SJF',                    formula: 'Non-preemptive. Min avg WT. Needs burst time in advance.' },
-      { label: 'SRTF',                   formula: 'Preemptive SJF. Optimal avg WT.' },
-      { label: 'RR',                     formula: 'Preemptive. Time quantum. Fair. Good response time.' },
-      { label: 'Priority',               formula: 'Higher priority first. Starvation possible. Fix: Aging.' },
+      { label: 'Turnaround Time', formula: 'TAT = Completion Time − Arrival Time' },
+      { label: 'Waiting Time', formula: 'WT = Turnaround Time − Burst Time' },
+      { label: 'Response Time', formula: 'RT = First CPU allocation time − Arrival Time' },
+      { label: 'CPU Utilization', formula: 'CPU busy time / Total time × 100%' },
+      { label: 'Throughput', formula: 'Number of processes completed / unit time' },
     ],
-
     freqTypes: [
       {
-        type: 'Gantt Chart + WT/TAT calculation — FCFS',
-        approach: 'Arrange by arrival time. Calculate CT, then TAT = CT-AT, WT = TAT-BT.',
+        type: 'Calculate average waiting time for given processes',
+        approach: 'Draw the Gantt chart first, then fill TAT and WT for each process.',
         example: {
-          q: 'Processes: P1(AT=0,BT=5), P2(AT=1,BT=3), P3(AT=2,BT=8), P4(AT=3,BT=2). FCFS. Find avg WT.',
+          q: 'P1(AT=0,BT=4), P2(AT=1,BT=3), P3(AT=2,BT=1), P4(AT=3,BT=2). Find avg WT using SJF non-preemptive.',
           steps: [
-            'Gantt: [P1:0-5][P2:5-8][P3:8-16][P4:16-18]',
-            'CT:  P1=5, P2=8, P3=16, P4=18',
-            'TAT: P1=5-0=5, P2=8-1=7, P3=16-2=14, P4=18-3=15',
-            'WT:  P1=5-5=0, P2=7-3=4, P3=14-8=6, P4=15-2=13',
-            'Avg WT = (0+4+6+13)/4 = 23/4 = 5.75',
+            't=0: only P1 available → P1 runs 0-4',
+            't=4: P2(3), P3(1), P4(2) all arrived → pick shortest: P3(1)',
+            't=5: P2(3), P4(2) remain → pick P4(2)',
+            't=7: only P2 left → P2 runs 7-10',
+            'CTs: P1=4, P3=5, P4=7, P2=10',
+            'WTs: P1=0, P3=5-2-1=2, P4=7-3-2=2, P2=10-1-3=6',
           ],
-          answer: 'Average Waiting Time = 5.75 units',
-        },
-      },
-      {
-        type: 'Round Robin calculation',
-        approach: 'Simulate with queue. Track remaining burst. Process returns to queue after quantum.',
-        example: {
-          q: 'P1(BT=10), P2(BT=4), P3(BT=3), all AT=0. Quantum=3. Find avg TAT.',
-          steps: [
-            't=0: P1(rem=10), P2(rem=4), P3(rem=3). Run P1 for 3 → rem=7.',
-            't=3: Run P2 for 3 → rem=1.',
-            't=6: Run P3 for 3 → rem=0. P3 done. CT=9.',
-            't=9: Run P1 for 3 → rem=4.',
-            't=12: Run P2 for 1 → rem=0. P2 done. CT=13.',
-            't=13: Run P1 for 3 → rem=1.',
-            't=16: Run P1 for 1 → rem=0. P1 done. CT=17.',
-            'TAT: P1=17, P2=13, P3=9. Avg = (17+13+9)/3 = 13.',
-          ],
-          answer: 'Average TAT = 13 units',
+          answer: 'Average WT = (0+2+2+6)/4 = 2.5ms',
         },
       },
     ],
@@ -634,712 +930,1204 @@ Edge Case:
 
 
   // ============================================================
+  // 4. SYNCHRONIZATION
+  // ============================================================
   synchronization: {
-    title: 'Process Synchronization',
-    why: 'Synchronization prevents race conditions in concurrent programs. Critical section, mutex, semaphore, and classic problems are standard interview questions — understand the mechanism, not just the name.',
-
+    title: 'Synchronization',
+    why: 'When multiple threads/processes share data, race conditions corrupt it. Mutual exclusion, critical sections, mutex, and condition variables are heavily tested. You must understand the problem deeply before the solution.',
     concepts: [
       {
-        name: 'Race Condition & Critical Section',
-        body: `Race Condition: when two or more processes/threads access shared data concurrently
-and the outcome depends on the ORDER of execution — unpredictable behavior.
+        name: 'The Critical Section Problem',
+        body: `When multiple threads share data and at least one modifies it, a race condition can occur.
 
-Example:
-  Thread 1 reads counter = 5.
-  Thread 2 reads counter = 5.
-  Thread 1 writes counter = 6 (incremented).
-  Thread 2 writes counter = 6 (incremented).
-  Expected: counter = 7. Actual: counter = 6 → lost update.
+Race condition: the outcome depends on the ORDER of execution of threads — which is non-deterministic.
 
-Critical Section: the part of code that accesses shared resources.
-Only ONE process/thread should be in its critical section at a time.
+Critical Section: the part of code where a shared resource is accessed.
+Only ONE thread should be in the critical section at a time.
 
-Solution must satisfy 3 conditions:
-  1. Mutual Exclusion  : only one in critical section at a time.
-  2. Progress          : if no one in CS, a waiting process should get in (no deadlock).
-  3. Bounded Waiting   : a process waiting to enter CS must get in within bounded time (no starvation).
+Three requirements for solving the critical section problem:
 
-Edge Case:
-  A critical section can be as small as a single instruction (++counter in Java is NOT atomic — it's read+increment+write).
-  Java's volatile only ensures visibility, NOT atomicity for compound operations.`,
-        ascii: `Race Condition on counter (initial = 0):
-Thread 1                    Thread 2
-read counter (= 0)
-                            read counter (= 0)
-increment (= 1)
-                            increment (= 1)
-write counter = 1
-                            write counter = 1  ← LOST INCREMENT!
-Expected: 2. Got: 1.`,
+1. Mutual Exclusion: if thread T1 is in the critical section, NO other thread can enter.
+
+2. Progress: if no thread is in the critical section and some threads want to enter,
+   the decision of who enters next cannot be postponed indefinitely. Selection must happen.
+
+3. Bounded Waiting: after a thread requests entry, there is a BOUND on how many times
+   other threads can enter before this thread gets a turn. No starvation.`,
+        ascii: `Race condition example: Two threads incrementing a counter
+
+  Shared: counter = 0
+  Both T1 and T2 execute: counter = counter + 1
+
+  Expected result: counter = 2
+
+  Without synchronization:
+  T1: reads counter (gets 0)
+  T2: reads counter (gets 0)   ← T1 hasn't written back yet!
+  T1: writes counter = 0+1 = 1
+  T2: writes counter = 0+1 = 1  ← T2 overwrites T1's result!
+  
+  Actual result: counter = 1  ← WRONG! Lost update.
+
+  This happens because counter++ is NOT atomic:
+    1. LOAD counter into register
+    2. ADD 1 to register
+    3. STORE register back to counter
+  Any thread can be interrupted between these steps.`,
       },
-
       {
         name: 'Mutex (Mutual Exclusion Lock)',
-        body: `A mutex is a LOCK that ensures only ONE thread enters the critical section at a time.
-Binary — either locked or unlocked.
+        body: `A mutex is a lock that allows only ONE thread to be in the critical section at a time.
 
-acquire() / lock()   : if unlocked → lock it and enter. If locked → WAIT (block).
-release() / unlock() : unlock, wake up one waiting thread.
+Operations:
+  lock()   / acquire(): if the mutex is free, lock it and proceed. If locked, BLOCK until free.
+  unlock() / release(): release the mutex, allowing one blocked thread to proceed.
 
-Owner concept: the thread that locks a mutex MUST be the one to unlock it.
-Non-recursive by default — a thread that tries to re-lock a mutex it holds → DEADLOCK.
+Properties:
+  Binary: either locked or unlocked. Only the thread that locked it should unlock it.
+  Blocking: threads that cannot acquire the lock are put to SLEEP (not busy-waiting).
 
-Java: synchronized keyword / ReentrantLock class.
+When to use mutex:
+  Any time two or more threads share mutable data (write or read-while-write).`,
+        ascii: `Mutex protecting counter:
 
-Edge Case:
-  Priority Inversion: low-priority thread holds mutex, high-priority thread is blocked waiting.
-  Fix: Priority Inheritance — temporarily boost the mutex-holding thread's priority.
-  ReentrantLock in Java allows the SAME thread to lock again (reentrant) without deadlocking.`,
-        code: `import java.util.concurrent.locks.ReentrantLock;
+  mutex = UNLOCKED initially
 
+  T1: lock(mutex)    ← succeeds, mutex now LOCKED
+  T1: reads counter (0)
+  T1: counter = 1
+  T1: writes counter = 1
+  T1: unlock(mutex)  ← mutex UNLOCKED
+
+  T2: lock(mutex)    ← while T1 holds it: T2 BLOCKS here
+  (T1 unlocks → T2 wakes up)
+  T2: lock acquired, reads counter (1)
+  T2: counter = 2
+  T2: unlock(mutex)
+
+  Final: counter = 2  ✓ Correct!`,
+        code: `// Java synchronized block (built-in mutex)
 class Counter {
     private int count = 0;
-    private final ReentrantLock lock = new ReentrantLock();
+    private final Object lock = new Object();
 
     public void increment() {
-        lock.lock();                  // acquire mutex
-        try {
-            count++;                  // critical section
-        } finally {
-            lock.unlock();            // ALWAYS release in finally
-        }
+        synchronized (lock) {          // only one thread enters at a time
+            count++;                   // critical section
+        }                              // lock released automatically
     }
 
-    public int getCount() { return count; }
+    public int get() {
+        synchronized (lock) {
+            return count;
+        }
+    }
 }
 
-// Java synchronized (implicit mutex)
-class SyncCounter {
-    private int count = 0;
+// Java ReentrantLock (explicit mutex)
+import java.util.concurrent.locks.ReentrantLock;
+ReentrantLock mutex = new ReentrantLock();
 
-    public synchronized void increment() {
-        count++;                      // only one thread at a time
-    }
+mutex.lock();
+try {
+    // critical section
+    count++;
+} finally {
+    mutex.unlock();  // always unlock in finally!
 }`,
       },
-
       {
-        name: 'Semaphore',
-        body: `A semaphore is a synchronization variable with an INTEGER value.
-Two atomic operations:
-  wait(S)   / P(S): if S > 0 → decrement S. Else → BLOCK.
-  signal(S) / V(S): increment S. Wake up one blocked process if any.
+        name: 'The Producer-Consumer Problem',
+        body: `Classic synchronization problem. Basis for understanding bounded buffers and condition variables.
 
-Binary Semaphore (0 or 1): behaves like a mutex. Value is 0 (locked) or 1 (unlocked).
+Setup:
+  Shared bounded buffer (size N).
+  Producers add items to the buffer.
+  Consumers remove items from the buffer.
 
-Counting Semaphore: can be any non-negative integer.
-  Initialized to N → allows N processes to use the resource simultaneously.
-  Use case: database connection pool of size 10 → semaphore initialized to 10.
+Problems to solve:
+  1. Mutual exclusion: producer and consumer cannot access the buffer simultaneously.
+  2. Producer must WAIT if buffer is FULL.
+  3. Consumer must WAIT if buffer is EMPTY.
 
-Difference from Mutex:
-  Mutex: owner must release. Only locking thread can unlock.
-  Semaphore: any thread can signal — no ownership concept.
-  Semaphore can be used for SIGNALING between threads (one signals, another waits).
+Solution uses:
+  mutex: for mutual exclusion on the buffer
+  empty count semaphore (initialized to N): tracks available slots
+  full count semaphore (initialized to 0): tracks available items`,
+        ascii: `Buffer: [_][_][_][_][_]   (size=5, initially empty)
 
-Edge Case:
-  Semaphore does NOT prevent deadlock — incorrect usage can still deadlock.
-  Semaphore is more general than mutex — can signal across threads.`,
-        code: `import java.util.concurrent.Semaphore;
+Producer:                     Consumer:
+wait(empty) ← block if full  wait(full) ← block if empty
+wait(mutex)                   wait(mutex)
+add item to buffer             remove item from buffer
+signal(mutex)                  signal(mutex)
+signal(full) ← notify consumer signal(empty) ← notify producer
 
-class DatabasePool {
-    // Only 3 connections allowed simultaneously
-    private final Semaphore semaphore = new Semaphore(3);
-
-    public void useConnection(int threadId) throws InterruptedException {
-        semaphore.acquire();              // wait(S) — blocks if S=0
-        try {
-            System.out.println("Thread " + threadId + " using connection");
-            Thread.sleep(1000);           // simulate DB work
-        } finally {
-            semaphore.release();          // signal(S)
-            System.out.println("Thread " + threadId + " released connection");
-        }
-    }
-}`,
+Scenario:
+  empty=5, full=0
+  Producer adds item: empty=4, full=1
+  Producer adds item: empty=3, full=2
+  Consumer takes item: empty=4, full=1
+  Consumer takes item: empty=5, full=0
+  Consumer calls wait(full) when full=0 → BLOCKS until producer adds`,
       },
-
       {
-        name: 'Classic Problem 1 — Producer Consumer',
-        body: `Producer creates items and puts them in a BOUNDED BUFFER.
-Consumer takes items from the buffer.
+        name: 'Condition Variables',
+        body: `A condition variable allows a thread to SLEEP and WAIT for a specific condition to become true.
+Used together with a mutex.
 
-Problem: Producer must wait if buffer is FULL. Consumer must wait if buffer is EMPTY.
+Operations:
+  wait(condVar, mutex):   atomically releases the mutex and puts thread to sleep.
+                          When woken, re-acquires the mutex before returning.
+  signal(condVar):        wakes ONE sleeping thread waiting on this condition.
+  broadcast(condVar):     wakes ALL sleeping threads waiting on this condition.
 
-Solution using 3 semaphores:
-  mutex   = 1  : for mutual exclusion on buffer access
-  empty   = N  : counts empty slots (initially all N slots empty)
-  full    = 0  : counts filled slots (initially 0)
+Pattern:
+  Lock mutex
+  While condition is NOT met: wait(condVar, mutex)   ← check in a WHILE loop, not if!
+  Do work
+  Unlock mutex
+  Signal condVar (so other threads check condition)
 
-Producer: wait(empty) → wait(mutex) → add item → signal(mutex) → signal(full)
-Consumer: wait(full)  → wait(mutex) → remove item → signal(mutex) → signal(empty)
+Why while loop and not if?
+  Spurious wakeups: a thread can wake up even without a signal (OS-level phenomenon).
+  Multiple waiters: when signal() wakes one, by the time it runs, condition might be false again.`,
+        code: `// Java: wait/notify pattern (condition variable equivalent)
+class BoundedBuffer {
+    private int[] buffer;
+    private int count, in, out, N;
 
-Edge Case:
-  Order matters: wait(empty) BEFORE wait(mutex) in producer (and vice versa in consumer).
-  Reversing the order can cause DEADLOCK.`,
-        ascii: `Buffer: [_][_][_][_][_]  (N=5 slots)
-        empty=5, full=0
-
-Producer adds item:
-  wait(empty)=4, wait(mutex), [add item], signal(mutex), signal(full)=1
-
-Consumer removes item:
-  wait(full)=0, wait(mutex), [remove], signal(mutex), signal(empty)=5`,
-        code: `import java.util.concurrent.*;
-
-class ProducerConsumer {
-    private final int N = 5;
-    private final Semaphore mutex = new Semaphore(1);
-    private final Semaphore empty = new Semaphore(N);  // N empty slots
-    private final Semaphore full  = new Semaphore(0);  // 0 full slots
-    private final int[] buffer = new int[N];
-    private int in = 0, out = 0;
-
-    void produce(int item) throws InterruptedException {
-        empty.acquire();           // wait for empty slot
-        mutex.acquire();           // lock buffer
-        buffer[in] = item;
-        in = (in + 1) % N;
-        System.out.println("Produced: " + item);
-        mutex.release();
-        full.release();            // signal one more full slot
-    }
-
-    int consume() throws InterruptedException {
-        full.acquire();            // wait for filled slot
-        mutex.acquire();
-        int item = buffer[out];
-        out = (out + 1) % N;
-        System.out.println("Consumed: " + item);
-        mutex.release();
-        empty.release();           // signal one more empty slot
-        return item;
-    }
-}`,
-      },
-
-      {
-        name: 'Classic Problem 2 — Dining Philosophers',
-        body: `5 philosophers sit at a round table.
-Between each pair: one fork (5 forks total).
-To eat: philosopher needs BOTH left and right fork.
-To think: philosopher needs no forks.
-
-Deadlock scenario:
-  All 5 philosophers pick up their LEFT fork simultaneously.
-  All wait for RIGHT fork → circular wait → DEADLOCK.
-
-Solutions:
-  1. Allow at most 4 philosophers to sit at once (one always waits) → breaks circular wait.
-  2. Odd philosophers pick LEFT first, even pick RIGHT first → breaks symmetry.
-  3. Use a semaphore of value 4 to limit concurrent diners.
-  4. Pick up BOTH forks atomically (in mutex) → no partial state.
-
-Edge Case:
-  Solution 2 (asymmetry) is the most commonly cited.
-  Solution 4 (atomic pickup) is conceptually simplest but reduces concurrency.`,
-        ascii: `    P0
-   /  \\
-F0    F1
-|      |
-P4    P1
-|      |
-F4    F2
-   \\  /
-    P3──F3──P2
-
-Each Pi needs Fi and F(i+1)%5 to eat.
-If all pick Fi simultaneously → DEADLOCK.`,
-      },
-
-      {
-        name: 'Classic Problem 3 — Readers Writers',
-        body: `Multiple readers can read shared data simultaneously — no conflict.
-Writers need EXCLUSIVE access — no reader or writer can be present.
-
-Problem variants:
-  Readers preference: readers never wait as long as another reader is reading.
-    Risk: writers may starve.
-  Writers preference: writers get priority.
-    Risk: readers may starve.
-  Fair (no starvation): alternating access — neither starves.
-
-Solution (readers preference):
-  mutex     = 1  : protects readCount
-  readWrite = 1  : exclusive access for writers
-
-  Reader: lock(mutex), readCount++, if readCount==1 lock(readWrite), unlock(mutex)
-          ... read ...
-          lock(mutex), readCount--, if readCount==0 unlock(readWrite), unlock(mutex)
-
-  Writer: lock(readWrite) → write → unlock(readWrite)
-
-Edge Case:
-  Java's ReadWriteLock implements this pattern natively.
-  ReentrantReadWriteLock allows multiple concurrent readers, exclusive writer.`,
-        code: `import java.util.concurrent.locks.*;
-
-class SharedDatabase {
-    private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
-    private int data = 0;
-
-    public int read() {
-        rwLock.readLock().lock();        // multiple readers allowed
-        try {
-            System.out.println("Reading: " + data);
-            return data;
-        } finally {
-            rwLock.readLock().unlock();
-        }
-    }
-
-    public void write(int val) {
-        rwLock.writeLock().lock();       // exclusive — blocks all
-        try {
-            data = val;
-            System.out.println("Written: " + data);
-        } finally {
-            rwLock.writeLock().unlock();
-        }
-    }
-}`,
-      },
-
-      {
-        name: 'Monitor [EXTRA]',
-        body: `A monitor is a HIGH-LEVEL synchronization construct that wraps a class with:
-  - Mutual exclusion built-in (only one thread inside the monitor at a time)
-  - Condition variables for waiting and signaling
-
-Advantage over semaphores:
-  Semaphores require careful manual wait()/signal() placement — easy to get wrong.
-  Monitors enforce mutual exclusion automatically — programmer only defines entry methods.
-
-In Java: every object HAS a built-in monitor.
-  synchronized method/block → uses the object's monitor.
-  wait(), notify(), notifyAll() → condition variable operations inside monitor.
-
-Condition variables:
-  wait()      : release monitor lock and WAIT for condition.
-  notify()    : wake up ONE waiting thread.
-  notifyAll() : wake up ALL waiting threads.
-
-Edge Case:
-  Always call wait() inside a WHILE loop (not if) — spurious wakeups can occur.
-  Spurious wakeup: thread wakes up without being notified — recheck condition.`,
-        code: `class BoundedBuffer {
-    private final int[] buffer;
-    private int count, in, out;
-
-    BoundedBuffer(int size) {
-        buffer = new int[size];
+    BoundedBuffer(int N) {
+        this.N = N;
+        buffer = new int[N];
         count = in = out = 0;
     }
 
-    synchronized void produce(int item) throws InterruptedException {
-        while (count == buffer.length)   // WHILE not IF — spurious wakeup safe
-            wait();                       // release lock, wait for space
+    public synchronized void produce(int item) throws InterruptedException {
+        while (count == N) wait();     // WHILE loop: wait if full
         buffer[in] = item;
-        in = (in + 1) % buffer.length;
+        in = (in + 1) % N;
         count++;
-        notifyAll();                      // wake waiting consumers
+        notifyAll();                   // wake waiting consumers
     }
 
-    synchronized int consume() throws InterruptedException {
-        while (count == 0)
-            wait();                       // wait for items
+    public synchronized int consume() throws InterruptedException {
+        while (count == 0) wait();     // WHILE loop: wait if empty
         int item = buffer[out];
-        out = (out + 1) % buffer.length;
+        out = (out + 1) % N;
         count--;
-        notifyAll();                      // wake waiting producers
+        notifyAll();                   // wake waiting producers
         return item;
     }
 }`,
       },
-
       {
-        name: 'Spin Lock & Lock-Free Concepts [EXTRA]',
-        body: `Spin Lock: instead of blocking (going to sleep), a waiting thread SPINS in a loop checking if the lock is free.
-  while (lock == LOCKED) { }   ← busy waiting
-  lock = LOCKED;
+        name: 'The Readers-Writers Problem',
+        body: `Many readers can read data simultaneously (no conflict between readers).
+Only ONE writer can write at a time. No readers allowed while a writer writes.
 
-When to use spin locks:
-  When critical section is VERY SHORT — the spin time is less than the cost of context switch.
-  Used in OS kernel (interrupt handlers, CPU scheduling code).
+Three variants:
+  First Readers-Writers (Reader-preference): no reader waits unless a writer holds the lock.
+    Risk: writers can STARVE if readers keep coming.
+  
+  Second Readers-Writers (Writer-preference): once a writer is waiting, no new readers start.
+    Risk: readers can STARVE if writers keep coming.
+  
+  Third Readers-Writers (Fairness): no starvation for either. More complex.
 
-Disadvantage:
-  Wastes CPU cycles during spinning.
-  Bad for long waits — blocking mutex is better.
+Key variables:
+  readCount: number of active readers. If > 0, writer must wait.
+  read_mutex: protects readCount.
+  write_mutex: writer mutual exclusion (also used by first reader to lock out writers).`,
+        ascii: `Reader-preference solution:
 
-Lock-Free Programming:
-  Use atomic CPU instructions (Compare-And-Swap / CAS) instead of locks.
-  Java: AtomicInteger, AtomicReference, LongAdder.
+  readCount = 0
+  read_mutex = unlocked
+  write_mutex = unlocked
 
-CAS: compareAndSet(expected, newValue) — atomically: if current == expected, set to newValue, return true. Else return false.
+Reader enters:
+  lock(read_mutex)
+  readCount++
+  if readCount == 1: lock(write_mutex)  ← first reader locks writers out
+  unlock(read_mutex)
+  ← read data →
+  lock(read_mutex)
+  readCount--
+  if readCount == 0: unlock(write_mutex) ← last reader releases writers
+  unlock(read_mutex)
 
-Edge Case:
-  ABA Problem: value changes A→B→A — CAS sees A and thinks nothing changed, but it did.
-  Fix: AtomicStampedReference (adds a version stamp alongside value).`,
-        code: `import java.util.concurrent.atomic.AtomicInteger;
-
-class LockFreeCounter {
-    private final AtomicInteger count = new AtomicInteger(0);
-
-    public void increment() {
-        count.incrementAndGet();      // atomic — no lock needed
-    }
-
-    // Manual CAS loop
-    public void incrementCAS() {
-        int expected, updated;
-        do {
-            expected = count.get();
-            updated  = expected + 1;
-        } while (!count.compareAndSet(expected, updated));
-        // if another thread changed count between get() and CAS → retry
-    }
-
-    public int getCount() { return count.get(); }
-}`,
+Writer:
+  lock(write_mutex)  ← blocked until ALL readers leave
+  ← write data →
+  unlock(write_mutex)`,
       },
     ],
-
     formulas: [
-      { label: 'Mutual Exclusion',       formula: 'Only 1 process in critical section at a time.' },
-      { label: 'Progress',               formula: 'If CS empty, a waiting process must get in.' },
-      { label: 'Bounded Waiting',        formula: 'Waiting time for CS entry is finite.' },
-      { label: 'Mutex',                  formula: 'Binary lock. Owner must unlock. Blocks on contention.' },
-      { label: 'Semaphore wait(S)',       formula: 'S>0: S--. S==0: block.' },
-      { label: 'Semaphore signal(S)',     formula: 'S++. Wake one blocked process.' },
-      { label: 'Monitor',                formula: 'Implicit mutex + condition variables. Java: synchronized + wait/notify.' },
-      { label: 'Spin Lock',              formula: 'Busy wait. Good for very short CS. Wastes CPU on long waits.' },
-      { label: 'CAS (Compare-And-Swap)', formula: 'Atomic: if current==expected, swap. Lock-free.' },
+      { label: 'Critical section requirements', formula: 'Mutual Exclusion + Progress + Bounded Waiting' },
+      { label: 'Mutex guarantee', formula: 'Only one thread in critical section at any time' },
+      { label: 'Condition variable pattern', formula: 'while(!condition) wait(cond, mutex); — always use while, not if' },
     ],
-
     freqTypes: [
       {
-        type: 'Mutex vs Semaphore — difference',
-        approach: 'Ownership, type, use case.',
+        type: 'What is a race condition? Give a concrete example.',
+        approach: 'Show the exact instruction-level interleaving that causes incorrect behavior.',
         example: {
-          q: 'What is the difference between a mutex and a semaphore?',
+          q: 'Two threads both execute balance = balance + 100 on a shared balance=500. What can go wrong?',
           steps: [
-            'Mutex: binary (0/1). Only the OWNER thread can release. Used for mutual exclusion.',
-            'Semaphore: integer (0 to N). Any thread can signal. Used for resource counting or signaling.',
-            'Mutex = lock protecting a resource. Semaphore = counter controlling access slots.',
-            'Java mutex: synchronized / ReentrantLock. Java semaphore: java.util.concurrent.Semaphore.',
+            'T1: LOAD balance → register R1 = 500',
+            'T2: LOAD balance → register R2 = 500  (T1 hasn\'t written back!)',
+            'T1: ADD R1 + 100 = 600, STORE balance = 600',
+            'T2: ADD R2 + 100 = 600, STORE balance = 600  (overwrites T1!)',
+            'Expected: 700. Actual: 600. Lost update!',
           ],
-          answer: 'Mutex = ownership-based binary lock. Semaphore = general integer counter for resources/signaling.',
-        },
-      },
-      {
-        type: 'Dining Philosophers — explain deadlock and one solution',
-        approach: 'Describe circular wait. Give asymmetric solution.',
-        example: {
-          q: 'How does deadlock occur in Dining Philosophers and how do you solve it?',
-          steps: [
-            'All 5 pick left fork → all waiting for right fork → circular wait → deadlock.',
-            'Solution 1: Allow only 4 philosophers to attempt eating simultaneously.',
-            'Solution 2: Odd philosophers pick left first, even pick right first — breaks symmetry.',
-            'Solution 3: Pick up both forks inside a synchronized block — atomic pickup.',
-          ],
-          answer: 'Deadlock from circular wait. Fix: asymmetric pickup order or limit concurrent diners.',
+          answer: 'Race condition. Fix: synchronize balance access with a mutex so only one thread executes the full read-modify-write at a time.',
         },
       },
     ],
   },
 
 
+  // ============================================================
+  // 5. SEMAPHORES
+  // ============================================================
+  semaphores: {
+    title: 'Semaphores',
+    why: 'Semaphores are the classic OS synchronization primitive. They underlie mutexes, condition variables, and producer-consumer solutions. Dijkstra\'s P/V operations, counting vs binary, and all classic problems use them.',
+    concepts: [
+      {
+        name: 'What is a Semaphore?',
+        body: `A semaphore is a synchronization variable with an INTEGER VALUE and two atomic operations: wait (P) and signal (V).
+
+Invented by Edsger Dijkstra. P = "Proberen" (Dutch: to test). V = "Verhogen" (to increment).
+
+A semaphore with value:
+  > 0: that many threads can proceed without blocking
+  = 0: threads must wait
+  < 0: the absolute value = number of threads currently WAITING
+
+Atomic operations:
+  wait(S) / P(S) / down(S):
+    S = S - 1
+    if S < 0: block this thread (add to semaphore's wait queue)
+  
+  signal(S) / V(S) / up(S):
+    S = S + 1
+    if S <= 0: wake one blocked thread (remove from wait queue)
+
+CRITICAL: The check and modification of S are atomic — indivisible.
+
+Types:
+  Binary semaphore (value 0 or 1): equivalent to a mutex
+  Counting semaphore (any non-negative integer): used to control access to N resources`,
+        ascii: `Counting Semaphore: sem = 3 (3 parking spots)
+
+  Car 1 arrives: wait(sem) → sem=2, enters
+  Car 2 arrives: wait(sem) → sem=1, enters
+  Car 3 arrives: wait(sem) → sem=0, enters
+  Car 4 arrives: wait(sem) → sem=-1, BLOCKS (waiting)
+  Car 5 arrives: wait(sem) → sem=-2, BLOCKS (waiting)
+  
+  Car 1 leaves: signal(sem) → sem=-1, wakes Car 4
+  Car 4 enters parking spot (sem still -1, but Car 4 now running)
+  
+  sem value meaning:
+    sem > 0:  that many spots free
+    sem = 0:  all spots taken, no one waiting
+    sem < 0:  |sem| cars are waiting in queue`,
+      },
+      {
+        name: 'Binary Semaphore vs Counting Semaphore',
+        body: `Binary Semaphore:
+  Value restricted to 0 or 1.
+  0 = locked, 1 = unlocked.
+  Used exactly like a mutex: protects a critical section.
+  Difference from mutex: any thread can signal() a binary semaphore (not just the one that wait()'ed).
+  This makes it useful for signaling between threads (not just mutual exclusion).
+
+Counting Semaphore:
+  Value can be any non-negative integer (or negative when threads are waiting).
+  Initialized to N = number of available resources.
+  Use case: control access to N identical resources (database connections, buffer slots, thread pool).`,
+        ascii: `Binary Semaphore as mutex:
+  sem = 1 (unlocked)
+  
+  T1: wait(sem) → sem=0 (locked), enters CS
+  T2: wait(sem) → sem=-1, BLOCKS
+  T1: exits CS, signal(sem) → sem=0, wakes T2
+  T2: enters CS
+  T2: signal(sem) → sem=1 (unlocked)
+
+Counting Semaphore (3 DB connections):
+  sem = 3
+  
+  T1,T2,T3: each wait(sem) → sem=0, all enter
+  T4: wait(sem) → sem=-1, BLOCKS
+  T1 finishes: signal(sem) → sem=0, wakes T4
+  T4 gets its DB connection`,
+      },
+      {
+        name: 'Classic Problem: Producer-Consumer with Semaphores',
+        body: `Three semaphores are needed:
+  mutex: binary semaphore for mutual exclusion on buffer (initialized to 1)
+  empty: counting semaphore for empty buffer slots (initialized to N = buffer size)
+  full:  counting semaphore for filled buffer slots (initialized to 0)`,
+        ascii: `Buffer size N=5.  empty=5, full=0, mutex=1
+
+Producer                          Consumer
+────────────────                  ─────────────────
+wait(empty) ← block if 0          wait(full)  ← block if 0
+wait(mutex)                        wait(mutex)
+add item to buffer[in]             item = buffer[out]
+in = (in+1) % N                    out = (out+1) % N
+signal(mutex)                      signal(mutex)
+signal(full)  ← notify consumer    signal(empty) ← notify producer
+
+IMPORTANT ORDER:
+  Producer must wait(empty) BEFORE wait(mutex).
+  Consumer must wait(full) BEFORE wait(mutex).
+  Reversing this order causes DEADLOCK.`,
+        code: `// Semaphore operations conceptually
+// Java equivalent using Semaphore class
+import java.util.concurrent.Semaphore;
+
+Semaphore mutex = new Semaphore(1);   // binary — mutual exclusion
+Semaphore empty = new Semaphore(N);   // N empty slots
+Semaphore full  = new Semaphore(0);   // 0 full slots initially
+
+// Producer thread
+void produce(int item) throws InterruptedException {
+    empty.acquire();    // wait(empty) — block if buffer full
+    mutex.acquire();    // wait(mutex) — enter critical section
+    buffer[in] = item;
+    in = (in + 1) % N;
+    mutex.release();    // signal(mutex)
+    full.release();     // signal(full) — notify consumers
+}
+
+// Consumer thread
+int consume() throws InterruptedException {
+    full.acquire();     // wait(full) — block if buffer empty
+    mutex.acquire();    // wait(mutex)
+    int item = buffer[out];
+    out = (out + 1) % N;
+    mutex.release();    // signal(mutex)
+    empty.release();    // signal(empty) — notify producers
+    return item;
+}`,
+      },
+      {
+        name: 'Classic Problem: Dining Philosophers',
+        body: `5 philosophers sit at a round table. Between each pair: 1 chopstick (5 total).
+A philosopher NEEDS BOTH chopsticks (left and right) to eat.
+
+Naive solution (each picks up left then right):
+  All 5 pick up their LEFT chopstick simultaneously.
+  All 5 try to pick up RIGHT chopstick → all 5 BLOCK → DEADLOCK.
+
+Solution 1: Asymmetric — even philosophers pick left first, odd pick right first.
+Solution 2: Allow only 4 philosophers to try simultaneously (counting semaphore = 4).
+Solution 3: Pick up both chopsticks atomically or not at all (requires mutex on picking up).`,
+        ascii: `Table layout:
+          P0
+       c0    c4
+    P4          P1
+       c3    c1
+          P3--c2--P2
+
+Deadlock scenario:
+  P0 takes c0, waiting for c4
+  P1 takes c1, waiting for c0
+  P2 takes c2, waiting for c1
+  P3 takes c3, waiting for c2
+  P4 takes c4, waiting for c3
+  → Circular wait → DEADLOCK!`,
+      },
+      {
+        name: 'Semaphore vs Mutex — Key Differences',
+        body: `Feature              | Mutex                          | Semaphore
+─────────────────────|────────────────────────────────|─────────────────────────────
+Ownership            | Only locker can unlock it       | Any thread can signal()
+Purpose              | Mutual exclusion                | Mutual exclusion OR signaling
+Type                 | Binary only                     | Binary or counting
+Initial value        | 1 (unlocked)                   | 0 (for signaling) or N (counting)
+Typical use          | Protect shared variable         | Control resource count or signal events
+Deadlock prevention  | Priority inheritance possible   | Harder to prevent deadlocks
+Signaling            | Not meant for signaling         | Perfect for signaling (e.g., "item added")`,
+      },
+    ],
+    formulas: [
+      { label: 'wait(S) / P(S)', formula: 'S--; if S < 0: block thread' },
+      { label: 'signal(S) / V(S)', formula: 'S++; if S <= 0: wake one blocked thread' },
+      { label: 'Binary semaphore', formula: 'S ∈ {0, 1}. Equivalent to mutex.' },
+      { label: 'Counting semaphore init', formula: 'Initialize to N = number of available resources' },
+    ],
+    freqTypes: [
+      {
+        type: 'Using semaphores to ensure T2 always runs after T1',
+        approach: 'Use a binary semaphore initialized to 0 for signaling.',
+        example: {
+          q: 'How do you ensure thread T2 always executes AFTER thread T1, regardless of which starts first?',
+          steps: [
+            'sem = 0 (binary semaphore, initialized to 0)',
+            'T1: does its work → signal(sem)',
+            'T2: wait(sem) → blocks if T1 hasn\'t signaled yet',
+            'When T1 signals, T2 unblocks and proceeds',
+            'This enforces ordering regardless of scheduling',
+          ],
+          answer: 'sem=0 for signaling. T1 does work and signals. T2 waits before proceeding. Guaranteed order.',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 6. DEADLOCKS
+  // ============================================================
+  deadlocks: {
+    title: 'Deadlocks',
+    why: 'Deadlock is a classic OS and concurrency problem. Conditions, detection, prevention, avoidance (Banker\'s algorithm), and recovery are all standard interview topics. The Resource Allocation Graph is a must-know.',
+    concepts: [
+      {
+        name: 'What is a Deadlock?',
+        body: `A deadlock is a situation where a set of processes are ALL waiting for resources held by OTHER processes in the set.
+No process can proceed. The entire set is permanently blocked.
+
+Classic example:
+  T1 holds resource A, waits for B.
+  T2 holds resource B, waits for A.
+  Neither can proceed → deadlock.
+
+Real-world analogy:
+  Two cars facing each other on a narrow one-lane bridge.
+  Car 1 won't reverse until Car 2 moves.
+  Car 2 won't reverse until Car 1 moves.
+  Neither moves → gridlock (deadlock).
+
+Deadlock vs Starvation:
+  Starvation: a process COULD run but the scheduler never picks it.
+  Deadlock: a process CANNOT run — it's waiting for a resource that will NEVER become available.`,
+        ascii: `Deadlock — Circular Wait:
+
+  Process P1                    Resource R2
+  (holds R1)                    (held by P2)
+      │                              │
+      │ waiting for R2               │
+      ▼                              ▼
+  Resource R1  ◄──────────  Process P2
+  (held by P1)   waiting       (holds R2)
+                for R1
+
+  P1 → waits for R2 → held by P2 → waits for R1 → held by P1
+  Circular dependency → DEADLOCK`,
+      },
+      {
+        name: 'Four Necessary Conditions (Coffman Conditions)',
+        body: `ALL FOUR conditions must be simultaneously true for a deadlock to occur.
+Prevent ANY ONE → no deadlock possible.
+
+1. Mutual Exclusion:
+   At least one resource must be held in a non-sharable mode.
+   Only ONE process at a time can use the resource.
+   Example: a printer can only print one job at a time.
+
+2. Hold and Wait:
+   A process is holding at least one resource AND waiting to acquire additional resources
+   that are currently held by other processes.
+
+3. No Preemption:
+   A resource cannot be forcibly taken away from a process holding it.
+   The process must VOLUNTARILY release it when done.
+
+4. Circular Wait:
+   A set of processes {P1, P2, ..., Pn} exists such that:
+   P1 waits for P2, P2 waits for P3, ..., Pn waits for P1.
+   A cycle of waiting.
+
+Memory trick: Mutual Hold No-Circular (MHNC)`,
+        ascii: `All 4 conditions visualized:
+
+1. Mutual Exclusion: Printer used by P1 → P2 must wait
+   P1: [====printing====]   P2: [waiting...]
+
+2. Hold and Wait:
+   P1: holds Printer, WANTS Scanner
+   P2: holds Scanner, WANTS Printer
+
+3. No Preemption: OS cannot snatch Printer from P1
+
+4. Circular Wait: P1→needs Scanner→held by P2→needs Printer→held by P1
+   P1 ──► Scanner ◄── P2 ──► Printer ◄── P1 (cycle!)`,
+      },
+      {
+        name: 'Resource Allocation Graph (RAG)',
+        body: `A directed graph used to DETECT and VISUALIZE deadlocks.
+
+Nodes:
+  Circles: processes (P1, P2, ...)
+  Rectangles: resource types. Dots inside = number of instances.
+
+Edges:
+  Request edge: P → R  (process P is waiting for resource R)
+  Assignment edge: R → P  (instance of resource R is assigned to process P)
+
+Deadlock detection:
+  For single-instance resources: if the RAG has a CYCLE → deadlock.
+  For multi-instance resources: cycle is NECESSARY but not sufficient. Need Banker's algorithm.`,
+        ascii: `RAG Example — DEADLOCK:
+
+  P1 ──request──► R1 ──assign──► P2
+  P2 ──request──► R2 ──assign──► P1
+
+  Graph: P1 → R1 → P2 → R2 → P1  ← CYCLE = DEADLOCK
+
+RAG Example — NO DEADLOCK:
+
+  R1[●●] ──assign──► P1  (R1 has 2 instances)
+  R1[●●] ──assign──► P2
+  P3 ──request──► R1
+
+  P3 is waiting but P1 or P2 will eventually release R1.
+  No cycle involving P3 → not a deadlock, just waiting.`,
+      },
+      {
+        name: 'Deadlock Handling Strategies',
+        body: `There are four approaches:
+
+1. Prevention: Eliminate at least one of the 4 Coffman conditions at DESIGN TIME.
+2. Avoidance: Dynamically check every resource request — only grant if safe state guaranteed.
+3. Detection + Recovery: Allow deadlocks to happen, detect them, then break them.
+4. Ignore (Ostrich Algorithm): Pretend deadlocks don't happen. Used in most general-purpose OS (Windows, Linux).
+   Rationale: deadlocks are rare enough that the overhead of prevention/detection isn't worth it.
+   User simply restarts the hung program.`,
+      },
+      {
+        name: 'Deadlock Prevention — Break Each Condition',
+        body: `Strategy: eliminate at least one Coffman condition.
+
+1. Eliminate Mutual Exclusion:
+   Make resources sharable. Only possible for truly sharable resources (read-only files).
+   Cannot apply to inherently exclusive resources (printer, write-locked file).
+
+2. Eliminate Hold and Wait:
+   Option A: Process must request ALL needed resources at once BEFORE starting.
+     Problem: low resource utilization, starvation if many resources needed.
+   Option B: Process must release all held resources before requesting more.
+     Problem: data may be in inconsistent state during release.
+
+3. Allow Preemption:
+   If a process holding resources cannot get what it needs, FORCIBLY TAKE BACK all its resources.
+   Process restarts later.
+   Applicable to resources whose state can be saved/restored (CPU, memory pages).
+   NOT applicable to printer, database lock (partial print is useless).
+
+4. Eliminate Circular Wait:
+   Assign a GLOBAL ORDERING to all resources (R1, R2, ..., Rn).
+   Processes must ALWAYS request resources in INCREASING order.
+   No backward requests → no cycle → no deadlock.
+   
+   Example: all processes must lock mutex_A before mutex_B. If all follow this, no circular wait possible.`,
+      },
+      {
+        name: "Deadlock Avoidance — Banker's Algorithm",
+        body: `Avoidance: DYNAMICALLY check if granting a resource request leaves the system in a SAFE STATE.
+If safe: grant the request. If unsafe: make the process wait (even if resource is physically available).
+
+Safe State: there exists a SAFE SEQUENCE — an order to run all processes to completion without deadlock.
+  In a safe sequence, each process's remaining needs can be met by currently available resources
+  PLUS resources freed by previously completed processes in the sequence.
+
+Unsafe State: no safe sequence exists. Deadlock is POSSIBLE (not certain, but risky).
+Deadlocked State: processes are ALREADY deadlocked.
+
+Banker's Algorithm (multi-resource):
+  For each process i:
+    Allocation[i]: currently allocated resources
+    Max[i]: maximum resources it may ever need
+    Need[i]: remaining resources it may still request = Max[i] - Allocation[i]
+  Available: currently free resource instances`,
+        ascii: `Banker's Algorithm Safety Check:
+
+  Resources: 3 types (A, B, C)
+  Available: A=3, B=3, C=2
+
+  Process  Max      Alloc    Need (Max-Alloc)
+  P0       7,5,3    0,1,0    7,4,3
+  P1       3,2,2    2,0,0    1,2,2
+  P2       9,0,2    3,0,2    6,0,0
+  P3       2,2,2    2,1,1    0,1,1
+  P4       4,3,3    0,0,2    4,3,1
+
+  Safety check (find process whose Need ≤ Available):
+  Available = (3,3,2)
+  P1 needs (1,2,2) ≤ (3,3,2) → run P1, release (2,0,0)
+  Available = (5,3,2)
+  P3 needs (0,1,1) ≤ (5,3,2) → run P3, release (2,1,1)
+  Available = (7,4,3)
+  P4 needs (4,3,1) ≤ (7,4,3) → run P4, release (0,0,2)
+  Available = (7,4,5)
+  P0 needs (7,4,3) ≤ (7,4,5) → run P0, release (0,1,0)
+  Available = (7,5,5)
+  P2 needs (6,0,0) ≤ (7,5,5) → run P2
+
+  Safe sequence: P1→P3→P4→P0→P2 ✓ SAFE STATE`,
+      },
+      {
+        name: 'Deadlock Detection and Recovery',
+        body: `Detection: allow deadlocks to form, then periodically run a detection algorithm.
+  For single-instance: look for a cycle in the RAG.
+  For multi-instance: similar to Banker's safety algorithm but on current allocation state.
+
+Recovery options:
+
+1. Process Termination:
+   Option A: Kill ALL processes in the deadlock. Simple but loses all their work.
+   Option B: Kill ONE process at a time, run detection again. Slower but less waste.
+   Which process to kill? Lowest priority, shortest time run, most resources held, fewest resources needed.
+
+2. Resource Preemption:
+   Force a process to give up some resources. Three sub-issues:
+   Select a victim: which process to preempt from?
+   Rollback: preempted process must be rolled back to a safe earlier state (checkpoint).
+   Starvation: same process may keep getting preempted. Solution: count rollbacks and limit.`,
+      },
+    ],
+    formulas: [
+      { label: 'Coffman conditions (all 4 needed for deadlock)', formula: 'Mutual Exclusion + Hold & Wait + No Preemption + Circular Wait' },
+      { label: 'Need matrix', formula: 'Need[i] = Max[i] − Allocation[i]' },
+      { label: 'Safe state condition', formula: 'Safe sequence exists where every process can complete using available + freed resources' },
+    ],
+    freqTypes: [
+      {
+        type: 'How do you prevent deadlocks when using multiple locks?',
+        approach: 'Explain lock ordering — the most practical prevention technique.',
+        example: {
+          q: 'Thread T1 locks mutex_A then mutex_B. Thread T2 locks mutex_B then mutex_A. What happens?',
+          steps: [
+            'T1 locks A, T2 locks B',
+            'T1 tries to lock B → blocked (T2 holds B)',
+            'T2 tries to lock A → blocked (T1 holds A)',
+            'Deadlock! (Hold+Wait + Circular Wait + Mutual Exclusion + No Preemption)',
+            'Fix: enforce a global ordering. Both T1 and T2 must lock A before B.',
+            'With ordering: T2 also tries to lock A first → one succeeds, other waits → sequential, no deadlock',
+          ],
+          answer: 'Deadlock by circular wait. Fix: all threads must acquire locks in the same global order.',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 7. MEMORY MANAGEMENT
   // ============================================================
   memory_management: {
     title: 'Memory Management',
-    why: 'Memory management covers paging, segmentation, virtual memory, and page replacement algorithms — all with numerical questions. Expect Gantt-style page fault traces in interviews.',
-
+    why: 'Memory management is how the OS gives each process its own view of memory while physically sharing RAM. Fragmentation, allocation strategies, and the difference between contiguous and non-contiguous allocation appear frequently.',
     concepts: [
       {
-        name: 'Memory Hierarchy & Basics',
-        body: `Memory is organized in a hierarchy — faster = smaller = more expensive:
-  Registers → Cache (L1/L2/L3) → RAM (Main Memory) → SSD/HDD (Secondary)
+        name: 'Goals of Memory Management',
+        body: `The OS must manage physical RAM efficiently for multiple simultaneously running processes.
 
-Main memory (RAM) is what the CPU directly accesses for executing programs.
-OS manages RAM: decides which process gets how much, where, and handles conflicts.
+Goals:
+  Allocation:   give each process the memory it needs
+  Protection:   ensure process A cannot access process B's memory
+  Sharing:      allow controlled sharing (shared libraries, IPC shared memory)
+  Relocation:   a process can be loaded at any physical address
+  Efficiency:   minimize wasted memory (fragmentation)
+  Virtual memory: let programs use more memory than physically available
 
-Key concepts:
-  Logical address  : address generated by CPU (virtual address seen by process)
-  Physical address : actual address in RAM
-  MMU (Memory Management Unit): hardware that translates logical → physical addresses
+Physical address: the actual address on RAM hardware.
+Logical (virtual) address: the address a PROCESS sees. Translated to physical by hardware (MMU).
 
-Every process sees a large, contiguous virtual address space (e.g., 0 to 4GB on 32-bit).
-The OS + MMU map this virtual space to actual physical RAM frames.`,
-        ascii: `Process sees:          Physical RAM:
-[0x0000]               [Frame 0] ← OS kernel
-[0x1000] ──► MMU ──►  [Frame 5] ← P1 code
-[0x2000]               [Frame 2] ← P1 data
-[0xFFFF]               [Frame 8] ← P2 code`,
+Memory Management Unit (MMU):
+  Hardware component that translates virtual addresses to physical addresses.
+  Works with page tables maintained by the OS.`,
       },
-
       {
-        name: 'Contiguous Memory Allocation [EXTRA]',
-        body: `Each process is allocated a SINGLE contiguous block of memory.
-Simple but has serious fragmentation problems.
+        name: 'Contiguous Memory Allocation',
+        body: `Each process occupies a single contiguous (uninterrupted) block of physical memory.
 
-Fixed Partition:
-  Memory divided into fixed-size partitions at boot time.
-  Each process gets one partition.
-  Internal Fragmentation: process smaller than partition → wasted space inside partition.
+Fixed Partitioning:
+  Memory divided into fixed-size partitions at system startup.
+  One process per partition.
+  Problem: Internal Fragmentation — process is smaller than partition, space inside partition is wasted.
+  Example: partition=64KB, process=15KB → 49KB wasted INSIDE the partition.
 
-Variable Partition:
-  Partitions created dynamically to fit each process exactly.
-  External Fragmentation: free space exists but scattered in small non-contiguous chunks.
+Variable Partitioning:
+  Partitions sized to exactly fit each process.
+  Problem: External Fragmentation — free memory exists in total, but scattered in small non-contiguous chunks.
+  No single piece is large enough for the next process even though total free > needed.
 
-Allocation strategies for variable partition:
-  First Fit  : allocate first hole that is big enough. Fast.
-  Best Fit   : allocate smallest hole that fits. Minimum waste per allocation but creates tiny unusable holes.
-  Worst Fit  : allocate largest hole. Leaves large remaining holes. Poor in practice.
+Allocation strategies for variable partitioning:
+  First Fit:   allocate first hole large enough. Fast, may leave large holes intact.
+  Best Fit:    allocate smallest hole that fits. Minimal waste per allocation, but slow (scan all) and creates tiny leftover holes.
+  Worst Fit:   allocate largest hole. Leaves largest remainder. Often worst in practice.
 
-Edge Case:
-  External fragmentation is solved by COMPACTION (moving processes to create one large free block) — but expensive.
-  Paging eliminates external fragmentation entirely.`,
-        ascii: `External Fragmentation:
-│ P1(20KB) │ FREE(10KB) │ P2(30KB) │ FREE(15KB) │ P3(10KB) │
-Request for 20KB contiguous → FAILS (25KB free but scattered)
+Compaction:
+  Solution to external fragmentation: move all processes to one end, combine free space.
+  Very expensive — requires relocating all running processes.`,
+        ascii: `Memory before allocation (variable partitioning):
+┌──────────────────────────┐  64MB
+│  P3: 20MB                │
+├──────────────────────────┤
+│  FREE: 10MB              │  ← not enough for 15MB request
+├──────────────────────────┤
+│  P2: 8MB                 │
+├──────────────────────────┤
+│  FREE: 6MB               │  ← too small
+├──────────────────────────┤
+│  P1: 12MB                │
+├──────────────────────────┤
+│  FREE: 8MB               │  ← too small
+└──────────────────────────┘  0MB
 
-Internal Fragmentation (fixed partition of 50KB, process needs 35KB):
-│ P1(35KB used) │ 15KB wasted │  ← 15KB internal fragmentation`,
+Total free = 10+6+8 = 24MB. New process needs 15MB.
+But NO SINGLE hole is 15MB → External Fragmentation!`,
       },
-
       {
-        name: 'Paging',
-        body: `Paging eliminates external fragmentation by dividing:
-  Physical memory → fixed-size FRAMES
-  Process memory  → fixed-size PAGES (same size as frame)
-
-Page size = Frame size (typically 4KB).
-Pages of a process can be placed in ANY available frame — non-contiguous in physical memory.
-The process sees contiguous virtual memory — mapping is hidden by the OS.
-
-Page Table: maps page number → frame number.
-  Stored in kernel memory. Each process has its own page table.
-
-Address Translation:
-  Logical address = (page number, offset)
-  Physical address = (frame number, offset)
-
-Edge Case:
-  Large page tables themselves take memory — e.g., 32-bit address space with 4KB pages = 1M entries.
-  Solution: Multi-level paging, Inverted Page Table, or TLB.
-  Paging introduces INTERNAL fragmentation — last page may not be fully used.`,
-        ascii: `Logical Address: [Page#=2 | Offset=100]
-                        │
-                   Page Table
-                 ┌────────────────┐
-                 │ Page 0 → Frame 3│
-                 │ Page 1 → Frame 7│
-                 │ Page 2 → Frame 1│ ← look up page 2
-                 └────────────────┘
-                        │ frame = 1
-Physical Address: [Frame#=1 | Offset=100]
-→ Physical location = 1 × frame_size + 100`,
+        name: 'Internal vs External Fragmentation',
+        body: `Internal Fragmentation:
+  Wasted space INSIDE an allocated partition.
+  Caused by: fixed partitioning, page-based allocation.
+  Example: process needs 18KB, page size=4KB, so allocated 20KB (5 pages). 2KB wasted internally.
+  
+External Fragmentation:
+  Wasted space OUTSIDE allocated regions — free memory exists but is scattered in small pieces.
+  Caused by: variable partitioning, frequent allocations/deallocations.
+  Example: 20MB free total, but split as 3MB+7MB+10MB. Cannot allocate 18MB.
+  
+Solution to internal fragmentation: smaller allocation units (smaller page size).
+Solution to external fragmentation: paging (non-contiguous allocation — eliminates it completely) or compaction.`,
+        ascii: `Internal Fragmentation:        External Fragmentation:
+┌─────────────────────┐        ┌───────────────────────┐
+│ Partition: 20KB     │        │  Process A: 10MB      │
+│ Process:   18KB     │        ├───────────────────────┤
+│ WASTED:     2KB     │        │  FREE: 3MB            │
+│ (inside partition)  │        ├───────────────────────┤
+└─────────────────────┘        │  Process B: 8MB       │
+                               ├───────────────────────┤
+                               │  FREE: 2MB            │
+                               ├───────────────────────┤
+                               │  Process C: 6MB       │
+                               └───────────────────────┘
+                               New process needs 4MB.
+                               Total free=5MB but max
+                               chunk=3MB. Cannot allocate!`,
       },
-
+    ],
+    formulas: [
+      { label: 'Internal Fragmentation', formula: 'Allocated size − Process size (wasted inside partition)' },
+      { label: 'External Fragmentation', formula: 'Total free memory that cannot be used due to scattered non-contiguous chunks' },
+    ],
+    freqTypes: [
       {
-        name: 'TLB — Translation Lookaside Buffer [EXTRA]',
-        body: `The page table is in RAM. Every memory access requires:
-  1. Access page table in RAM (to find frame number) — 1 memory access
-  2. Access actual data in RAM — 1 memory access
-  = 2 memory accesses per instruction → too slow.
-
-TLB: a fast hardware CACHE for page table entries.
-  Hit ratio: ~99% of page table lookups are found in TLB.
-  TLB Hit  : frame found in TLB → 1 memory access total (TLB + data).
-  TLB Miss : not in TLB → access page table in RAM, update TLB → 2 memory accesses.
-
-Effective Access Time (EAT):
-  EAT = (TLB hit ratio × 1 memory access) + (TLB miss ratio × 2 memory accesses)
-  With 99% hit, 100ns memory:
-  EAT = 0.99 × 100 + 0.01 × 200 = 99 + 2 = 101ns ≈ 1% overhead
-
-Edge Case:
-  On context switch, TLB must be FLUSHED — otherwise old process's entries remain.
-  Modern CPUs use ASIDs (Address Space IDs) in TLB entries to avoid full flush.`,
-        ascii: `CPU generates logical address
-        │
-        ▼
-   ┌─────────┐    Hit → frame number
-   │   TLB   │ ─────────────────────► Physical RAM
-   └─────────┘
-        │ Miss
-        ▼
-   Page Table (in RAM) → frame number
-        │
-        ▼ (also update TLB)
-   Physical RAM`,
+        type: 'Compare First Fit, Best Fit, Worst Fit',
+        approach: 'Trace through a memory state and show which strategy picks which hole.',
+        example: {
+          q: 'Holes: 100KB, 500KB, 200KB, 300KB, 600KB. Process needs 212KB. Which hole does each strategy pick?',
+          steps: ['First Fit: scan left to right → first hole ≥ 212KB = 500KB → allocate there', 'Best Fit: smallest hole ≥ 212KB = 300KB → allocate there (212KB used, 88KB leftover)', 'Worst Fit: largest hole = 600KB → allocate there (212KB used, 388KB leftover)'],
+          answer: 'First Fit: 500KB hole. Best Fit: 300KB hole. Worst Fit: 600KB hole.',
+        },
       },
+    ],
+  },
 
+  // ============================================================
+  // 8. PAGING & SEGMENTATION
+  // ============================================================
+  paging: {
+    title: 'Paging & Segmentation',
+    why: 'Paging is the cornerstone of modern memory management. It eliminates external fragmentation completely. Page tables, TLB, and address translation calculation are asked in every OS interview.',
+    concepts: [
+      {
+        name: 'Paging — The Concept',
+        body: `Paging divides PHYSICAL memory into fixed-size blocks called FRAMES.
+Paging divides LOGICAL (virtual) memory into fixed-size blocks called PAGES.
+Page size = Frame size (typically 4KB today).
+
+The OS maintains a PAGE TABLE for each process, mapping page numbers to frame numbers.
+Pages of a process can be placed in ANY free frame — they do NOT need to be contiguous.
+
+Key benefits:
+  ✓ Eliminates external fragmentation completely (any frame works for any page)
+  ✓ Simple allocation (maintain a free-frame list)
+  ✓ Each process has its own page table → process isolation
+  ✓ Enables virtual memory (pages not in use can be swapped to disk)
+
+Drawback:
+  Internal fragmentation: last page may not be fully used.
+  Page table can be large for big address spaces (solution: multi-level page tables).`,
+        ascii: `Logical address space (16 pages):    Physical memory (32 frames):
+┌────┐                               ┌────┐ Frame 0: (OS)
+│ P0 │──page table──► Frame 5        │    │ Frame 1: P1's page 0
+│ P1 │                               │    │ Frame 2: (free)
+│ P2 │                               │    │ Frame 3: P2's page 1
+│ P3 │                               │    │ Frame 4: (free)
+└────┘                               │    │ Frame 5: P0's page 0 ← P0 here
+                                     │    │ Frame 6: P1's page 1
+                                     └────┘
+
+Pages scattered in frames — non-contiguous physically, but LOOKS contiguous to process!`,
+      },
+      {
+        name: 'Address Translation in Paging',
+        body: `Virtual (logical) address = page number + page offset
+Physical address = frame number + page offset
+
+Translation steps:
+  1. Split virtual address: page number = address / page size. Offset = address % page size.
+  2. Use page number to INDEX into the page table.
+  3. Page table entry gives the FRAME number.
+  4. Physical address = frame number × page size + offset.
+
+Address bits:
+  If virtual address space = 2^m bytes, page size = 2^n bytes:
+  Page number needs (m-n) bits.
+  Offset needs n bits.
+  Page table has 2^(m-n) entries.`,
+        ascii: `Example: Page size=4KB=2^12. Virtual address = 0x3A4B (14-bit system for simplicity)
+
+Binary: 0011 1010 0100 1011
+        ────── ──────────
+        page=  offset=
+        0011   1010 0100 1011
+        = 3    = 0x24B (587)
+
+Page table: page 3 → frame 7
+
+Physical address = frame 7 × 4096 + 587
+                 = 28672 + 587
+                 = 29259 = 0x724B`,
+      },
+      {
+        name: 'Page Table Entries and Protection',
+        body: `Each page table entry (PTE) contains:
+  Frame number:     which physical frame holds this page
+  Valid/Present bit: 1=page in physical memory, 0=page on disk (triggers page fault)
+  Dirty bit:         1=page modified since loaded from disk (must write back on eviction)
+  Reference bit:     1=page recently accessed (used by replacement algorithms)
+  Protection bits:   Read/Write/Execute permissions
+  
+Protection via paging:
+  Each process has its OWN page table → process A's page 5 maps to a DIFFERENT frame than B's page 5.
+  Processes cannot access each other's frames without explicit sharing.`,
+      },
+      {
+        name: 'TLB — Translation Lookaside Buffer',
+        body: `Problem: every memory access requires TWO memory accesses:
+  1. Access page table in memory to get frame number
+  2. Access actual data in physical memory
+  This DOUBLES memory access time!
+
+Solution: TLB (Translation Lookaside Buffer)
+  A small, ultra-fast hardware cache inside the MMU.
+  Caches recently used page-number → frame-number translations.
+  Typical size: 32–1024 entries.
+
+TLB Hit: page number found in TLB → frame number retrieved immediately. No page table access.
+TLB Miss: page number NOT in TLB → must access page table in memory (slow). Then store result in TLB.
+
+Hit Ratio (h): fraction of accesses served by TLB.
+Effective Memory Access Time (EMAT):
+  EMAT = h × (TLB time + memory time) + (1-h) × (TLB time + 2 × memory time)
+
+Example: TLB time=10ns, memory=100ns, hit ratio=95%:
+  EMAT = 0.95 × (10+100) + 0.05 × (10+200) = 0.95×110 + 0.05×210 = 104.5 + 10.5 = 115ns
+  (vs 200ns without TLB — significant speedup)`,
+        ascii: `Address translation with TLB:
+
+  Virtual address → page number
+         ↓
+   ┌─────────────┐
+   │    TLB      │ ← checked FIRST (fast, in CPU)
+   │ P3 → F7    │
+   │ P5 → F2    │
+   │ P8 → F11   │
+   └──────┬──────┘
+    hit ↗ │ miss
+         ↓
+   ┌─────────────────┐
+   │   Page Table    │ ← in main memory (slow)
+   │   (full table)  │
+   └────────┬────────┘
+            │ frame number
+            ↓
+   Physical address = frame × page_size + offset`,
+      },
       {
         name: 'Segmentation',
-        body: `Segmentation divides a process into LOGICAL segments based on program structure:
-  Code segment, Data segment, Stack segment, Heap segment.
+        body: `Segmentation divides the logical address space into variable-size SEGMENTS based on LOGICAL MEANING.
+Each segment corresponds to a logical unit of a program: code, stack, heap, data, each procedure.
 
-Each segment has: base address (start in physical memory) + limit (size).
-Segment Table: maps segment number → (base, limit).
+A logical address = <segment number, offset>
+Segment table: maps segment number → {base address, limit (size)}
 
-Logical address = (segment number, offset)
-Physical address = base[segment] + offset (if offset < limit)
+Address translation:
+  Physical address = segment base + offset
+  Must check: offset < limit (otherwise → segmentation fault)
 
-Advantages:
-  Matches programmer's view of memory.
-  Protection: different permissions per segment (code=read-only, data=read-write).
+Advantages over paging:
+  Segments match programmer's view (code segment, data segment)
+  No internal fragmentation (segments are exactly the right size)
+  Sharing: two processes can share a segment (e.g., shared library code segment)
 
 Disadvantages:
-  External fragmentation (variable-sized segments).
-  OS must manage free memory dynamically.
+  External fragmentation (variable-size segments create holes)
+  Segment table access overhead
 
-Edge Case:
-  If offset >= limit → SEGMENTATION FAULT (memory access violation).
-  Combined Segmentation + Paging (Intel x86): each segment is divided into pages.`,
-        ascii: `Segment Table:
-Seg 0 (code):  base=1000, limit=400
-Seg 1 (data):  base=3000, limit=600
-Seg 2 (stack): base=5000, limit=200
+Most modern systems use PAGING or a combination (segmented paging).`,
+        ascii: `Segmentation example:
 
-Logical: (seg=1, offset=100) → 3000+100=3100 ✓
-Logical: (seg=0, offset=500) → offset 500 > limit 400 → SEGFAULT ✗`,
+  Program segments:
+  Segment 0: Code    (1000 bytes)
+  Segment 1: Data    (2000 bytes)
+  Segment 2: Stack   (1500 bytes)
+
+  Segment table:
+  ┌─────┬──────────────┬───────┐
+  │ Seg │ Base Address │ Limit │
+  ├─────┼──────────────┼───────┤
+  │  0  │   1400       │ 1000  │
+  │  1  │   6300       │ 2000  │
+  │  2  │   4300       │ 1500  │
+  └─────┴──────────────┴───────┘
+
+  Logical address (1, 53) → Segment 1, offset 53
+  Base = 6300, Limit = 2000
+  53 < 2000 ✓
+  Physical = 6300 + 53 = 6353`,
       },
-
+    ],
+    formulas: [
+      { label: 'Page number', formula: 'p = logical_address / page_size' },
+      { label: 'Page offset', formula: 'd = logical_address mod page_size' },
+      { label: 'Physical address', formula: 'frame_number × page_size + offset' },
+      { label: 'EMAT with TLB', formula: 'h×(TLB_time + mem_time) + (1-h)×(TLB_time + 2×mem_time)' },
+      { label: 'Number of page table entries', formula: '2^(m-n) where m=virtual address bits, n=page offset bits' },
+    ],
+    freqTypes: [
       {
-        name: 'Virtual Memory & Demand Paging',
-        body: `Virtual Memory allows a process to use MORE memory than physically available RAM.
-Not all pages need to be in RAM — only pages currently needed are loaded.
-
-Demand Paging: pages are loaded into RAM only when ACCESSED (on demand).
-  If page is in RAM → page table entry marked valid → normal access.
-  If page is NOT in RAM → PAGE FAULT occurs.
-
-Page Fault handling:
-  1. CPU raises page fault exception.
-  2. OS finds the page on disk.
-  3. OS finds a free frame (or evicts a page using page replacement).
-  4. Loads page from disk to frame.
-  5. Updates page table entry.
-  6. Restarts the interrupted instruction.
-
-Edge Case:
-  Page fault is EXPENSIVE — disk access takes milliseconds vs nanoseconds for RAM.
-  If page fault rate is high → thrashing (process spends more time paging than executing).`,
-        ascii: `Page Table entry:
-┌──────────┬──────────────┬──────┐
-│ Frame No │ Valid/Invalid│ Dirty│
-├──────────┼──────────────┼──────┤
-│    5     │    Valid     │  No  │  ← in RAM, can access
-│    -     │   Invalid    │  -   │  ← NOT in RAM → PAGE FAULT on access
-└──────────┴──────────────┴──────┘`,
+        type: 'Translate a virtual address to physical address',
+        approach: 'Split address into page number and offset, look up frame, compute physical address.',
+        example: {
+          q: 'Page size=1KB. Virtual address=2500. Page table: [0→3, 1→7, 2→1, 3→5]. Find physical address.',
+          steps: [
+            '1KB = 1024 bytes. Page number = 2500 / 1024 = 2 (integer division). Offset = 2500 % 1024 = 452.',
+            'Page table[2] = 1. Frame = 1.',
+            'Physical address = 1 × 1024 + 452 = 1476.',
+          ],
+          answer: 'Physical address = 1476.',
+        },
       },
+    ],
+  },
 
+
+  // ============================================================
+  // 9. VIRTUAL MEMORY
+  // ============================================================
+  virtual_memory: {
+    title: 'Virtual Memory',
+    why: 'Virtual memory lets programs use more memory than physically available. Page faults, demand paging, page replacement algorithms (FIFO, LRU, Optimal), and Belady\'s anomaly are standard exam and interview questions.',
+    concepts: [
+      {
+        name: 'What is Virtual Memory?',
+        body: `Virtual memory is a technique that gives each process the ILLUSION of having more memory than physically exists.
+Only the ACTIVE portions of a process need to be in physical RAM.
+Inactive parts are kept on DISK (swap space / page file) and brought in only when needed.
+
+Benefits:
+  Programs larger than physical RAM can run.
+  More processes can run simultaneously (each partially resident).
+  Process isolation: each process has its own virtual address space.
+
+How it works:
+  Each page has a VALID/PRESENT bit in the page table entry.
+  Valid=1: page is in physical memory → normal access.
+  Valid=0: page is on disk → accessing it triggers a PAGE FAULT.
+
+Page fault handling:
+  1. Process tries to access a page with Valid=0
+  2. MMU raises a page fault interrupt
+  3. OS takes over (page fault handler)
+  4. OS locates the page on disk
+  5. OS finds a free frame (or evicts a page if no free frame)
+  6. OS reads the page from disk into the frame (slow — disk I/O)
+  7. OS updates the page table: Valid=1, frame number set
+  8. Faulting instruction restarts — this time it succeeds
+
+Working Set: the set of pages a process is actively using at any given time.
+Thrashing: process spends more time handling page faults than doing actual work.
+  Happens when too many processes compete for too few frames.`,
+        ascii: `Virtual Memory layout:
+
+  Physical RAM (say 8 frames)     Disk (swap space)
+  ┌────────────────────────┐     ┌────────────────────────┐
+  │ Frame 0: P1 page 0    │     │ P1 page 3 (swapped out)│
+  │ Frame 1: P2 page 0    │     │ P2 page 2 (swapped out)│
+  │ Frame 2: P1 page 1    │     │ P3 page 0 (swapped out)│
+  │ Frame 3: P2 page 1    │     │ P3 page 1 (swapped out)│
+  │ Frame 4: P3 page 2    │     └────────────────────────┘
+  │ Frame 5: OS           │
+  │ Frame 6: (free)       │     When P1 accesses page 3:
+  │ Frame 7: (free)       │     → page fault → load from disk
+  └────────────────────────┘     → put in Frame 6 or 7`,
+      },
+      {
+        name: 'Demand Paging',
+        body: `Demand paging: pages are brought into memory ONLY WHEN DEMANDED (accessed), not in advance.
+
+At program start: NO pages are loaded. Process starts with an empty page table.
+First instruction fetch: page fault → load code page.
+First data access: page fault → load data page.
+... and so on.
+
+Pure demand paging: never bring a page until it's referenced.
+Pre-paging: load multiple pages at startup or based on prediction (working set prefetch).
+
+Advantage: fast process startup (no loading entire program).
+Disadvantage: many page faults at startup ("warming up" the working set).
+
+Free Frame List:
+  OS maintains a list of free frames.
+  When a page fault occurs and free frames exist: easy — just use one.
+  When NO free frames: must EVICT a page (page replacement).`,
+      },
       {
         name: 'Page Replacement Algorithms',
-        body: `When RAM is full and a new page is needed, OS must EVICT an existing page.
+        body: `When all frames are full and a new page is needed, OS must evict (replace) a page.
 Goal: minimize page faults.
 
-FIFO (First In First Out):
-  Evict the page that has been in memory the LONGEST.
-  Simple. May evict a heavily used page — poor performance.
-  Belady's Anomaly: MORE frames can cause MORE page faults with FIFO.
+We evaluate algorithms by counting PAGE FAULTS for a reference string with a given number of frames.`,
+        ascii: `Reference string: 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2
+Frames = 3
 
-Optimal (OPT):
-  Evict the page that will NOT be used for the LONGEST future time.
-  Theoretical best — minimum page faults.
-  Cannot be implemented in practice (requires future knowledge).
-  Used as benchmark.
-
-LRU (Least Recently Used):
-  Evict the page that was used LEAST RECENTLY (longest time since last access).
-  Approximates Optimal using past behavior.
-  Best practical algorithm.
-  Implementation: use a linked list or hardware counter.
-
-Edge Case:
-  Belady's Anomaly occurs ONLY in FIFO — LRU and OPT are STACK algorithms (no anomaly).
-  LRU requires tracking access time — expensive. Approximations used in practice (clock algorithm).`,
-        ascii: `Reference String: 7,0,1,2,0,3,0,4,2,3 — Frames=3
-
-FIFO trace:
-  7: [7,-,-] fault   0: [7,0,-] fault   1: [7,0,1] fault
-  2: [2,0,1] fault(evict 7)  0: hit     3: [2,3,1] fault(evict 0)
-  0: [2,3,0] fault   4: [4,3,0] fault(evict 2) ...
-  Total faults: 7
-
-LRU trace (same string):
-  Usually fewer faults — evicts least recently used each time.`,
+We need to trace through each algorithm on this string and count faults.`,
       },
-
       {
-        name: 'Thrashing [EXTRA]',
-        body: `Thrashing: a process spends MORE time swapping pages in/out than actually executing.
-Occurs when a process does not have enough frames for its working set.
+        name: 'FIFO Page Replacement',
+        body: `Evict the page that has been in memory the LONGEST (first in, first out).
+Simple to implement with a queue.
 
-Cause: too many processes in memory → each gets too few frames → high page fault rate
-→ OS spends all time doing page replacements → CPU utilization drops → OS loads more processes
-→ makes thrashing worse (vicious cycle).
+Problem: Belady's Anomaly — INCREASING the number of frames can INCREASE page faults!
+  (Counterintuitive. Only FIFO suffers from this. LRU and Optimal do not.)`,
+        ascii: `Reference: 1 2 3 4 1 2 5 1 2 3 4 5   Frames=3
 
-Detection: CPU utilization drops despite high page fault rate.
+        1  2  3  4  1  2  5  1  2  3  4  5
+Frames: 1  1  1  4  4  4  5  5  5  5  4  4
+        -  2  2  2  1  1  1  1  1  3  3  3
+        -  -  3  3  3  2  2  2  2  2  2  5
+Fault:  F  F  F  F  F  F  F  -  -  F  F  F
+Count:  1  2  3  4  5  6  7  7  7  8  9  10
+
+Total page faults = 9 out of 12 references
+
+Eviction order: oldest page (by arrival time)
+Frame 4 arrives → evicts 1 (which arrived earliest: frame 1,2,3 → 1 is oldest)`,
+      },
+      {
+        name: 'LRU — Least Recently Used',
+        body: `Evict the page that was used LEAST RECENTLY (longest time since last access).
+Based on principle of temporal locality: recently used pages likely needed again soon.
+
+Not stack-based anomaly: more frames NEVER increases faults.
+Approximations used in practice (pure LRU needs hardware timestamps):
+  Counter-based: CPU adds timestamp on every access — compare on eviction.
+  Stack-based: maintain a stack of page numbers, recently used at top.
+  Clock algorithm: circular list with reference bits — cheap hardware approximation.`,
+        ascii: `Reference: 1 2 3 4 1 2 5 1 2 3 4 5   Frames=3
+
+        1  2  3  4  1  2  5  1  2  3  4  5
+Frames: 1  1  1  4  4  4  5  5  5  5  4  4
+        -  2  2  2  1  1  1  1  1  3  3  3
+        -  -  3  3  3  2  2  2  2  2  2  5
+Fault:  F  F  F  F  F  F  F  -  -  F  F  F
+Count:  1  2  3  4  5  6  7  7  7  8  9  10
+
+Hmm — same count for this string. Let's show LRU eviction decision at step 4:
+  Frames have: 1, 2, 3. New page=4 needed.
+  LRU asks: which of 1,2,3 was least recently used?
+  Access history: 1,2,3 → 3 is most recent, 1 is least recent → evict 1.`,
+      },
+      {
+        name: 'Optimal Page Replacement (OPT / Belady\'s Optimal)',
+        body: `Evict the page that will NOT BE USED for the LONGEST TIME in the future.
+
+Cannot be implemented in practice (requires knowing future references — impossible in real systems).
+Used as a BENCHMARK to compare other algorithms.
+
+Provides the MINIMUM possible page faults for any algorithm with the given frames.`,
+        ascii: `Reference: 7 0 1 2 0 3 0 4 2 3 0 3   Frames=3
+
+Step 1: 7 → fault, load 7.         Frames: [7,-,-]
+Step 2: 0 → fault, load 0.         Frames: [7,0,-]
+Step 3: 1 → fault, load 1.         Frames: [7,0,1]
+Step 4: 2 → fault. Must evict. 
+  Future uses: 7 never used, 0 at step 5, 1 at step... not for a while
+  Evict 7 (used farthest in future / never)
+  Frames: [2,0,1]
+Step 5: 0 → hit. Frames: [2,0,1]
+Step 6: 3 → fault. Evict 1 (next use is farthest away). Frames: [2,0,3]
+Step 7: 0 → hit.
+Step 8: 4 → fault. Evict 2 (not needed for longest). Frames: [4,0,3]
+Step 9: 2 → fault. Evict 4. Frames: [2,0,3]
+Step 10: 3 → hit.
+Step 11: 0 → hit.
+Step 12: 3 → hit.
+
+OPT page faults = 6 (compare to FIFO=9 — optimal is much better)`,
+      },
+      {
+        name: "Thrashing",
+        body: `Thrashing occurs when a process (or system) spends more time HANDLING PAGE FAULTS than doing useful work.
+
+Cause:
+  Too many processes competing for too few frames.
+  Each process gets fewer frames than its working set needs.
+  Every memory access triggers a page fault → page fault handling triggers I/O → CPU waits.
+  CPU utilization drops toward 0% even though system is "busy" (busy with I/O, not computation).
+
+Detection: CPU utilization drops while page fault rate is very high.
 
 Solutions:
-  Working Set Model: give each process enough frames for its WORKING SET (pages actively used).
-  Page Fault Frequency (PFF): monitor fault rate.
-    Too high → give more frames.
-    Too low  → take frames away.
-  Reduce degree of multiprogramming: suspend some processes.
+  Working Set Model: give each process at least its WORKING SET size in frames.
+  Page Fault Frequency: monitor fault rate per process. Too high? Give more frames. Too low? Take frames away.
+  Reduce Multiprogramming: admit fewer processes so each gets adequate frames.
+  Swap out entire processes to free up frames for remaining processes.`,
+        ascii: `CPU Utilization vs Degree of Multiprogramming:
 
-Edge Case:
-  Thrashing is a system-wide condition — even a single process starved of frames can cause it.
-  SSDs vs HDDs: thrashing is less painful on SSD but still significant.`,
-      },
+CPU util%
+  │
+  │          ●
+  │        ●   ●
+  │      ●       ●
+  │    ●           ●
+  │  ●               ●●●● thrashing
+  │●                        (CPU util plummets)
+  └─────────────────────────► # processes
+  low    optimal    too many
 
-      {
-        name: "Belady's Anomaly [EXTRA]",
-        body: `Belady's Anomaly: for FIFO page replacement, giving a process MORE frames can result in MORE page faults.
-Counterintuitive — more memory = worse performance.
-
-Why does it happen?
-  FIFO doesn't track usage frequency — it blindly evicts oldest page.
-  More frames can change WHICH page gets evicted, sometimes evicting a more critical one.
-
-Algorithms immune to Belady's Anomaly:
-  OPT and LRU — because they are STACK algorithms.
-  Stack property: pages in memory with n frames ⊆ pages with n+1 frames.
-  FIFO does NOT have the stack property.
-
-Edge Case:
-  Knowing that FIFO has Belady's Anomaly is a standard interview question.
-  LRU, OPT: more frames = fewer or equal page faults. Always.`,
+Adding more processes past the peak causes thrashing.
+Each process gets so few frames it spends all time in page fault handling.`,
       },
     ],
-
     formulas: [
-      { label: 'Logical address (paging)',   formula: '(page number, offset). Page = logical / page_size.' },
-      { label: 'Physical address',           formula: 'frame_number × frame_size + offset' },
-      { label: 'Number of pages',            formula: 'process size / page size (round up)' },
-      { label: 'Page table size',            formula: 'number of pages × entry size' },
-      { label: 'EAT with TLB',              formula: 'hit_ratio × 1 + (1-hit_ratio) × 2 (memory accesses)' },
-      { label: 'Internal fragmentation',     formula: 'partition size - process size (paging, fixed partition)' },
-      { label: 'FIFO',                       formula: 'Evict oldest. Subject to Belady\'s Anomaly.' },
-      { label: 'OPT',                        formula: 'Evict furthest future use. Optimal. Not implementable.' },
-      { label: 'LRU',                        formula: 'Evict least recently used. Best practical. No Belady\'s.' },
+      { label: 'Effective Access Time (with page faults)', formula: 'EAT = (1-p) × memory_access + p × (page_fault_time)' },
+      { label: 'p = page fault rate', formula: 'fraction of accesses that cause a page fault' },
+      { label: 'OPT is optimal', formula: 'Minimum page faults for any reference string with n frames' },
     ],
-
     freqTypes: [
       {
-        type: 'Page fault trace — FIFO',
-        approach: 'Simulate frame slots. On miss, evict oldest (FIFO). Count faults.',
+        type: 'Trace FIFO and LRU for a reference string',
+        approach: 'Draw the frame table step by step, mark hits and faults, count total faults.',
         example: {
-          q: 'Reference string: 1,2,3,4,1,2,5,1,2,3,4,5. Frames=3. FIFO. Count page faults.',
+          q: 'Reference string: 1 2 3 1 2 4 1 2 3 4. Frames=3. Compare FIFO and LRU page faults.',
           steps: [
-            '1: [1,-,-] FAULT  2: [1,2,-] FAULT  3: [1,2,3] FAULT',
-            '4: [4,2,3] FAULT (evict 1)  1: [4,1,3] FAULT (evict 2)  2: [4,1,2] FAULT (evict 3)',
-            '5: [5,1,2] FAULT (evict 4)  1: HIT  2: HIT',
-            '3: [5,3,2] FAULT (evict 1)  4: [5,3,4] FAULT (evict 2)  5: HIT',
-            'Total faults: 9',
+            'FIFO: 1(F)→2(F)→3(F)→1(hit)→2(hit)→4(F,evict 1)→1(F,evict 2)→2(F,evict 3)→3(F,evict 4)→4(F,evict 1) = 7 faults',
+            'LRU:  1(F)→2(F)→3(F)→1(hit)→2(hit)→4(F,evict 3)→1(hit)→2(hit)→3(F,evict 4)→4(F,evict 3) = 6 faults',
           ],
-          answer: '9 page faults with FIFO, 3 frames.',
+          answer: 'FIFO=7 faults. LRU=6 faults. LRU is better for this string.',
         },
       },
     ],
@@ -1347,487 +2135,348 @@ Edge Case:
 
 
   // ============================================================
-  deadlock: {
-    title: 'Deadlock',
-    why: 'Deadlock is tested with the four conditions, Resource Allocation Graph, Banker\'s Algorithm, and handling strategies. Know all four — interviews ask you to detect and resolve deadlocks.',
-
+  // 10. DISK SCHEDULING
+  // ============================================================
+  disk_scheduling: {
+    title: 'Disk Scheduling',
+    why: 'Disk I/O is the biggest performance bottleneck in computing. Disk scheduling algorithms minimize seek time. FCFS, SSTF, SCAN, C-SCAN, LOOK are all exam topics with seek calculation problems.',
     concepts: [
       {
-        name: 'What is Deadlock?',
-        body: `Deadlock is a situation where a SET OF PROCESSES are ALL waiting for resources
-held by OTHER processes in the set — none can proceed.
+        name: 'How a Hard Disk Works',
+        body: `A hard disk drive (HDD) stores data on spinning magnetic platters.
 
-Classic example:
-  P1 holds Resource A, waits for Resource B.
-  P2 holds Resource B, waits for Resource A.
-  → Circular wait → neither can proceed → DEADLOCK.
+Components:
+  Platter:     spinning disk coated with magnetic material
+  Track:       concentric circle on platter
+  Sector:      smallest unit of storage (typically 512B or 4KB) — arc of a track
+  Cylinder:    same track on all platters (stacked vertically)
+  Read/Write head: reads/writes magnetic patterns
+  Arm:         moves heads across tracks (mechanical movement = slow)
 
-Real-world analogy:
-  Two cars on a narrow one-lane bridge from opposite directions.
-  Each waits for the other to reverse. Neither moves → deadlock.`,
-        ascii: `P1 ──holds──► R1        R2 ──held by──► P2
-P1 ──wants──► R2        P2 ──wants──► R1
+Time components for a disk access:
+  Seek time:       time to move the arm to the correct TRACK. Largest component. ~3–15ms.
+  Rotational latency: time for the correct sector to rotate under the head. ~4ms average (7200 RPM disk).
+  Transfer time:   time to read/write the data once under the head. Smallest. ~0.5ms.
 
-Circular: P1 → R2 → P2 → R1 → P1 → DEADLOCK`,
+Total access time = Seek time + Rotational latency + Transfer time
+
+Disk scheduling targets: MINIMIZE TOTAL SEEK TIME (arm movement).
+The head's current position determines which requests are fast to serve next.`,
+        ascii: `Disk tracks (numbered 0–199):
+
+       0  20  40  60  80  100 120 140 160 180 200
+       |   |   |   |   |   |   |   |   |   |   |
+Track: ├───┼───┼───┼───┼───┼───┼───┼───┼───┼───┤
+       
+Head currently at track 50.
+Requests waiting: [98, 183, 37, 122, 14, 124, 65, 67]
+Which order to service them → that's the scheduling algorithm's job.`,
       },
-
       {
-        name: 'Four Necessary Conditions (Coffman Conditions)',
-        body: `ALL FOUR must hold simultaneously for deadlock to occur.
-Removing ANY ONE prevents deadlock.
+        name: 'FCFS — First Come First Served',
+        body: `Service disk requests in ARRIVAL ORDER. No optimization for seek distance.
 
-1. Mutual Exclusion:
-   At least one resource must be held in non-sharable mode.
-   Only one process at a time can use it.
-   Example: printer, mutex lock.
+Advantage: simple, fair (no starvation).
+Disadvantage: wild arm movement, very high total seek distance.`,
+        ascii: `Head at 53. Requests: [98, 183, 37, 122, 14, 124, 65, 67]
 
-2. Hold and Wait:
-   A process is holding at least one resource AND waiting to acquire more.
-   Example: P1 holds A, waits for B.
+Order: 53→98→183→37→122→14→124→65→67
 
-3. No Preemption:
-   Resources cannot be forcibly taken from a process.
-   A process only releases voluntarily.
+Movement: |98-53|+|183-98|+|37-183|+|122-37|+|14-122|+|124-14|+|65-124|+|67-65|
+        =    45  +   85   +   146  +   85   +   108   +   110  +   59   +   2
+        = 640 tracks total movement
 
-4. Circular Wait:
-   A circular chain of processes where each holds a resource
-   needed by the next process in the chain.
-   P1→R2→P2→R3→P3→R1→P1.
-
-Edge Case:
-  Circular wait is the NECESSARY condition that ties the others together.
-  Deadlock prevention targets eliminating at least one condition.`,
-        ascii: `All 4 present → DEADLOCK:
-Mutual Exclusion: Printer used exclusively ✓
-Hold and Wait: P1 holds Printer, wants Scanner ✓
-No Preemption: Cannot snatch Printer from P1 ✓
-Circular Wait: P1→Scanner→P2→Printer→P1 ✓`,
+Arm moves wildly back and forth — very inefficient.`,
       },
-
       {
-        name: 'Resource Allocation Graph (RAG) [EXTRA]',
-        body: `A directed graph that represents the state of resource allocation.
+        name: 'SSTF — Shortest Seek Time First',
+        body: `Always service the request CLOSEST to the current head position.
+Greedy algorithm — locally optimal at each step.
 
-Nodes:
-  Circles  : processes (P1, P2, ...)
-  Squares  : resource types (R1, R2, ...)
-  Dots inside squares: resource instances
+Advantage: significantly reduces average seek time vs FCFS.
+Disadvantage: STARVATION — requests far from current head may wait indefinitely if closer requests keep arriving.`,
+        ascii: `Head at 53. Requests: [98, 183, 37, 122, 14, 124, 65, 67]
 
-Edges:
-  Request edge  : Pi → Rj  (process Pi is WAITING for resource Rj)
-  Assignment edge: Rj → Pi  (resource Rj is HELD by process Pi)
+From 53: closest = 65 (dist=12)
+From 65: closest = 67 (dist=2)
+From 67: closest = 37 (dist=30)
+From 37: closest = 14 (dist=23)
+From 14: closest = 98 (dist=84)
+From 98: closest = 122 (dist=24)
+From 122: closest = 124 (dist=2)
+From 124: closest = 183 (dist=59)
 
-Deadlock detection using RAG:
-  If graph has NO CYCLE → NO deadlock.
-  If graph has a CYCLE:
-    Single instance per resource type → CYCLE = DEADLOCK.
-    Multiple instances per resource type → CYCLE may or may not mean deadlock.
-
-Edge Case:
-  A cycle with multiple instances: need further analysis (like reduction/Banker's).
-  Removing all nodes that CAN complete (not in cycle) — if remaining has cycle → deadlock.`,
-        ascii: `RAG with deadlock:
-  P1 ──request──► R1 ──assigned──► P2
-  P2 ──request──► R2 ──assigned──► P1
-  Cycle: P1→R1→P2→R2→P1 → DEADLOCK (single instance each)
-
-RAG without deadlock:
-  P1 ──request──► R1 (2 instances) ──one assigned──► P2
-  P3 ──holds──► R1 (will release)
-  Cycle exists but P3 can complete → release → P1 gets resource → no deadlock`,
+Order: 53→65→67→37→14→98→122→124→183
+Total: 12+2+30+23+84+24+2+59 = 236 tracks (vs 640 for FCFS!)`,
       },
-
       {
-        name: 'Deadlock Prevention',
-        body: `Prevent deadlock by ensuring at least one Coffman condition NEVER holds.
+        name: 'SCAN (Elevator Algorithm)',
+        body: `The head moves in ONE DIRECTION, servicing all requests along the way.
+When it reaches the END, it REVERSES direction.
+Like an elevator: goes up servicing floors, reaches top, goes down servicing floors.
 
-1. Prevent Mutual Exclusion:
-   Make resources sharable if possible (read-only files).
-   Cannot always be done — some resources are inherently non-sharable.
+Advantage: more uniform distribution of wait times. No starvation.
+Disadvantage: requests just behind the current position wait for a full round trip.`,
+        ascii: `Head at 53, moving toward higher tracks.
+Requests: [98, 183, 37, 122, 14, 124, 65, 67]
+Max track = 199
 
-2. Prevent Hold and Wait:
-   Process must request ALL resources before starting — atomic request.
-   Or: process must release all held resources before requesting new ones.
-   Downside: low resource utilization, starvation possible.
+Upward pass: 53→65→67→98→122→124→183→199
+Reverse:    199→37→14
 
-3. Allow Preemption:
-   If process can't get all resources → preempt its held resources.
-   Saves preempted resources → given to waiting process.
-   Downside: rollback of partially completed work.
+Order: 53→65→67→98→122→124→183→199→37→14
+Total: 12+2+31+24+2+59+16+162+23 = 331 tracks
 
-4. Prevent Circular Wait:
-   Impose a TOTAL ORDERING on resource types.
-   Processes must request resources in INCREASING order of type number.
-   Example: always acquire R1 before R2 before R3.
-   If P1 needs R3 and R1, it must acquire R1 first.
-
-Edge Case:
-   Preventing circular wait (method 4) is most practical — imposes ordering discipline.
-   Method 2 (request all upfront) leads to poor utilization — process holds R5 for hours even if it needs it only at the end.`,
+(Better than FCFS, slightly worse than SSTF but no starvation)`,
       },
-
       {
-        name: 'Deadlock Avoidance — Banker\'s Algorithm',
-        body: `Avoidance: dynamically check if granting a resource request leads to an UNSAFE state.
-Only grant request if resulting state is SAFE.
+        name: 'C-SCAN — Circular SCAN',
+        body: `Head moves in ONE DIRECTION only (say, always toward higher tracks).
+After reaching the highest requested track, it JUMPS BACK to track 0 (without servicing on the return) and continues.
 
-Safe State: an ordering of all processes exists such that each can complete using available resources + resources released by processes that finish before it.
+Advantage: more uniform wait time than SCAN. Track 0 always waits the same maximum time.
+Disadvantage: wasted jump-back time (though jump is usually fast with no service stops).`,
+        ascii: `Head at 53. Requests: [98, 183, 37, 122, 14, 124, 65, 67]
 
-Banker's Algorithm (Dijkstra):
-  Data structures:
-    Available[m]       : available instances of each resource type
-    Max[n][m]          : max demand of each process
-    Allocation[n][m]   : currently allocated
-    Need[n][m]         : remaining need = Max - Allocation
+Upward: 53→65→67→98→122→124→183→(199 end)
+Jump back to 0 without servicing
+Then: 0→14→37
 
-  Safety Algorithm:
-    Work = Available. Finish[i] = false for all i.
-    Find process Pi where: Finish[i]=false AND Need[i] <= Work.
-    If found: Work = Work + Allocation[i]. Finish[i] = true. Repeat.
-    If all Finish[i]=true → SAFE STATE.
+Order: 53→65→67→98→122→124→183→199→0→14→37
+Seek:   12+2+31+24+2+59+16  +199+14+23 = 382
 
-  Resource Request Algorithm:
-    If Request[i] <= Need[i] AND Request[i] <= Available:
-      Tentatively allocate. Run safety algorithm.
-      If safe → grant. Else → rollback, make process wait.
-
-Edge Case:
-  Banker's is conservative — may deny requests even if deadlock wouldn't actually occur.
-  Requires knowing maximum demand in advance — not always practical.
-  O(n²×m) per request — expensive for large systems.`,
-        ascii: `State (n=3 processes, m=2 resources A,B):
-         Max    Alloc   Need    Available
-P0:     [7,5]  [0,1]  [7,4]   A=3, B=3
-P1:     [3,2]  [2,0]  [1,2]
-P2:     [9,0]  [3,0]  [6,0]
-
-Safety check:
-  Work=[3,3]. P1 needs [1,2] ≤ [3,3] → run P1. Work=[3,3]+[2,0]=[5,3].
-  P0 needs [7,4] > [5,3] → skip.
-  P2 needs [6,0] > [5,3] → skip.
-  No more processes can run → UNSAFE STATE → no process can complete → DEADLOCK risk.
-
-  (In this example, the initial allocation leads to unsafe state.)`,
+C-SCAN gives more uniform wait times — good for real-time disk access.`,
       },
-
       {
-        name: 'Deadlock Detection & Recovery',
-        body: `Allow deadlock to occur, then DETECT and RECOVER.
+        name: 'LOOK and C-LOOK',
+        body: `LOOK: like SCAN, but head only goes as far as the LAST request in each direction. Doesn't travel to the physical end of disk.
+C-LOOK: like C-SCAN, but jumps back to the FIRST request (not track 0) on the return.
 
-Detection:
-  Maintain RAG or Wait-for Graph (only processes — edges show P waiting for P).
-  Periodically run cycle detection algorithm.
-  If cycle found → deadlock detected.
+More efficient than SCAN/C-SCAN in practice — no wasted movement beyond last request.
 
-Wait-for Graph: derived from RAG by collapsing resource nodes.
-  Edge Pi → Pj means Pi is waiting for a resource held by Pj.
-  Cycle in wait-for graph → deadlock.
-
-Recovery options:
-  1. Process Termination:
-     Abort all deadlocked processes (drastic).
-     Abort one process at a time until cycle broken (costly — each abort requires rerunning detection).
-     Selection criteria: priority, resources held, time executed, amount left.
-
-  2. Resource Preemption:
-     Select a victim process. Take its resources. Roll it back to a safe state.
-     Starvation risk: same process may always be selected as victim → add rollback count to selection criteria.
-
-Ostrich Algorithm [EXTRA]:
-  Pretend deadlock doesn't exist. Do nothing.
-  Used by UNIX and Windows for certain deadlocks — recovery is left to the user (kill the program).
-  Justified when deadlock is very rare and prevention/avoidance cost is too high.
-
-Edge Case:
-  Most general-purpose OS use the Ostrich algorithm — deadlocks in user space are the application's problem.
-  Database systems use deadlock detection + victim selection (transaction rollback) actively.`,
-        ascii: `Wait-for Graph:
-P1 ──► P2 ──► P3
-              │
-              ▼
-              P1   ← cycle: P1→P2→P3→P1 → DEADLOCK
-
-Recovery: abort P2 (lowest priority) → cycle broken → P1 and P3 can proceed`,
+Comparison Summary:
+  Algorithm | Starvation | Seek Efficiency | Implementation
+  FCFS      | No         | Worst           | Simple
+  SSTF      | Yes        | Better          | Simple
+  SCAN      | No         | Good            | Moderate
+  C-SCAN    | No         | Good            | Moderate
+  LOOK      | No         | Best            | Moderate
+  C-LOOK    | No         | Best            | Moderate`,
       },
     ],
-
     formulas: [
-      { label: 'Coffman Condition 1',    formula: 'Mutual Exclusion — resource non-sharable' },
-      { label: 'Coffman Condition 2',    formula: 'Hold and Wait — holds one, waits for more' },
-      { label: 'Coffman Condition 3',    formula: 'No Preemption — cannot take resource forcibly' },
-      { label: 'Coffman Condition 4',    formula: 'Circular Wait — circular chain of waiting' },
-      { label: 'RAG cycle (1 instance)', formula: 'Cycle = Deadlock' },
-      { label: 'RAG cycle (N instances)',formula: 'Cycle = Possible deadlock, need Banker\'s check' },
-      { label: 'Banker\'s Need',         formula: 'Need[i] = Max[i] - Allocation[i]' },
-      { label: 'Safe state',             formula: 'Exists ordering where all processes can complete' },
+      { label: 'Total access time', formula: 'Seek time + Rotational latency + Transfer time' },
+      { label: 'Average rotational latency', formula: '(1 / (2 × RPM)) × 60,000 ms  (half rotation)' },
+      { label: 'Total seek distance', formula: 'Sum of |head_position changes| across all movements' },
     ],
-
     freqTypes: [
       {
-        type: 'Banker\'s Algorithm — safety check',
-        approach: 'Compute Need. Simulate with Work = Available. Find safe sequence.',
+        type: 'Calculate total seek movement for SCAN',
+        approach: 'Sort requests, determine direction, trace movement including end-of-disk reversal.',
         example: {
-          q: 'Is the state safe? Processes P0-P2, resources A,B,C. Available=[3,3,2]. Alloc: P0[0,1,0],P1[2,0,0],P2[3,0,2]. Max: P0[7,5,3],P1[3,2,2],P2[9,0,2].',
+          q: 'Head at 100, moving toward high numbers. Requests: [55, 58, 39, 18, 90, 160, 150, 38, 184]. Max=200. Calculate SCAN total seek distance.',
           steps: [
-            'Need: P0=[7,4,3], P1=[1,2,2], P2=[6,0,0]. Work=[3,3,2].',
-            'P1 needs [1,2,2] ≤ [3,3,2] ✓ → run P1. Work=[3,3,2]+[2,0,0]=[5,3,2].',
-            'P0 needs [7,4,3] > [5,3,2] → skip. P2 needs [6,0,0] > [5,3,2] → skip.',
-            'No more can run. Not all finished → UNSAFE. (Or with different numbers — trace through to safe sequence P1→P0→P2.)',
+            'Sort: 18,38,39,55,58,90,100(head),150,160,184',
+            'Moving up: 100→150→160→184→200 (end)',
+            'Reverse, moving down: 200→90→58→55→39→38→18',
+            'Distances: 50+10+24+16 + 110+32+3+16+1+20 = 282 tracks',
           ],
-          answer: 'Run safety algorithm step by step. If all finish → SAFE. Else UNSAFE.',
+          answer: 'Total = 282 tracks seek movement',
         },
       },
     ],
   },
 
-
   // ============================================================
-  file_system: {
-    title: 'File System',
-    why: 'File systems are not in the basic roadmap but appear in advanced OS interviews. File allocation methods, directory structures, inodes, and free space management are frequently tested at product companies.',
-
+  // 11. FILE SYSTEMS
+  // ============================================================
+  file_systems: {
+    title: 'File Systems',
+    why: 'File systems organize persistent storage. Inodes, directory structures, file allocation methods, and journaling are standard OS interview topics. Every developer works with files daily — understanding how they\'re stored is essential.',
     concepts: [
       {
-        name: 'What is a File System? [EXTRA — fully added]',
-        body: `A file system is the OS component that manages how data is stored, organized, and retrieved on storage devices.
+        name: 'What is a File System?',
+        body: `A file system is the OS component that manages how data is organized, stored, and retrieved on persistent storage (disk, SSD, flash).
 
-It provides:
-  - Naming: human-readable names for files
-  - Organization: directories, subdirectories
-  - Access control: permissions (read, write, execute)
-  - Space management: track used and free blocks
-  - Data integrity: consistency on crash/power failure
+Without a file system:
+  Disk is just raw blocks numbered 0,1,2,3,...,N.
+  You'd need to manually track which blocks hold which data.
+  No names, no directories, no permissions, no metadata.
+
+What a file system provides:
+  Files:           named containers for data (byte sequences or records)
+  Directories:     hierarchical organization of files and other directories
+  Metadata:        file name, size, permissions, timestamps, owner
+  Allocation:      which disk blocks belong to which file
+  Free space:      track which blocks are unallocated
+  Protection:      read/write/execute permissions per user/group
 
 Common file systems:
-  Windows : NTFS (primary), FAT32 (USB drives)
-  Linux   : ext4 (primary), XFS, Btrfs
-  macOS   : APFS
-
-File attributes (metadata):
-  Name, type, size, permissions, owner, timestamps (created/modified/accessed), location on disk.
-
-Edge Case:
-  The file system is a software abstraction — the actual storage is raw blocks on disk.
-  Mounting: attaching a file system to a directory in the existing tree.`,
+  FAT32:  simple, universal compatibility, no journaling, 4GB file size limit
+  NTFS:   Windows standard. Journaling, large files, encryption, compression
+  ext4:   Linux standard. Journaling, large files, backward compatibility with ext3
+  APFS:   Apple File System. Optimized for SSDs, snapshots, encryption
+  ZFS:    Sun/Oracle. Copy-on-write, built-in RAID, checksums, snapshots`,
       },
-
       {
-        name: 'Directory Structure [EXTRA — fully added]',
-        body: `A directory maps file names to file metadata (or file control blocks).
+        name: 'Inode (Index Node)',
+        body: `An inode is the data structure that stores ALL METADATA about a file — EXCEPT the file name.
 
-Types of directory structures:
+An inode contains:
+  File size
+  Owner (user ID, group ID)
+  File type (regular file, directory, symlink, device)
+  Permissions (read/write/execute for owner/group/others)
+  Timestamps (created, last modified, last accessed)
+  Link count (how many directory entries point to this inode)
+  Pointers to data blocks (where the actual file content lives on disk)
 
-Single-Level: one directory for all files on the system.
-  Problem: naming conflicts (two users can't have file named "resume.pdf").
+What an inode does NOT contain:
+  The file NAME — file names are stored in DIRECTORY ENTRIES.
+  A directory maps: "filename" → inode number.
 
-Two-Level: separate directory per user.
-  Solves naming conflict. Users isolated.
-  Problem: no sharing between users.
+This separation allows HARD LINKS: multiple filenames pointing to the SAME inode (same file data).
+File is truly deleted only when link count = 0 AND no process has it open.`,
+        ascii: `Directory: /home/alice/
+┌────────────────────────────────┐
+│ Filename        │ Inode number │
+├─────────────────┼──────────────┤
+│ notes.txt       │    1024      │
+│ photo.jpg       │    2048      │
+│ resume.pdf      │    3096      │
+└────────────────────────────────┘
 
-Tree-Structured: hierarchical — directories contain files and subdirectories.
-  Most common — used by Windows, Linux, macOS.
-  Absolute path: /home/vishnu/projects/app.java
-  Relative path: ../projects/app.java
+Inode 1024 (notes.txt):
+┌─────────────────────────────────┐
+│ Size:        2048 bytes         │
+│ Owner:       alice (UID=1001)   │
+│ Permissions: rw-r--r--          │
+│ Modified:    2024-01-15 14:32   │
+│ Link count:  1                  │
+│ Direct blocks:  [5,8,12]        │
+│ Indirect block: [100 → blocks]  │
+└─────────────────────────────────┘
 
-Acyclic Graph Directory: allows SHARING — a file can appear in multiple directories.
-  Implemented via hard links (same inode) or soft links (symbolic links).
-  Problem: when original file deleted, dangling link remains (for soft links).
-
-General Graph Directory: allows cycles.
-  Risk: infinite loops during traversal. Must detect cycles.
-  Rare — avoided in practice.
-
-Edge Case:
-  Hard link: same file (same inode), different name. File deleted only when ALL hard links removed.
-  Soft link (symlink): a file that points to another file by path. Breaks if target is deleted.`,
-        ascii: `Tree-Structured Directory:
-/
-├── home/
-│   ├── vishnu/
-│   │   ├── projects/
-│   │   │   └── app.java
-│   │   └── resume.pdf
-│   └── alice/
-│       └── notes.txt
-├── etc/
-└── var/`,
+Actual data is in disk blocks 5, 8, 12 (and more via indirect)`,
       },
-
       {
-        name: 'File Allocation Methods [EXTRA — fully added]',
-        body: `How file data is stored in disk blocks.
+        name: 'File Allocation Methods',
+        body: `How does the file system decide which disk blocks to assign to a file?
 
 1. Contiguous Allocation:
-   File occupies contiguous blocks on disk.
-   Pros: simple, fast sequential access, fast random access (block N = start + N).
-   Cons: external fragmentation. File size must be known at creation. Difficult to grow.
-   Used by: early file systems, CD-ROM.
+   File occupies consecutive blocks on disk.
+   Directory entry: start block + length.
+   
+   Pros: simple, sequential reads are FAST (no seeking between blocks).
+   Cons: external fragmentation over time. File cannot grow easily.
+   Example: CD-ROM file systems, older DOS.
 
 2. Linked Allocation:
-   File = linked list of disk blocks. Each block has a pointer to the next block.
+   Each block contains data AND a pointer to the NEXT block.
+   Directory entry: just the first block number.
+   Last block has pointer = NULL.
+   
    Pros: no external fragmentation. File can grow easily.
-   Cons: SLOW random access (must traverse links). Pointer space overhead. One bad block → entire file lost.
-   FAT (File Allocation Table): keeps the linked list in a separate table in memory → fast traversal.
+   Cons: random access is SLOW (must follow chain). Pointer overhead. One broken pointer = data loss.
+   Example: FAT (File Allocation Table) stores the "next block" links in a separate table.
 
 3. Indexed Allocation:
-   One INDEX BLOCK per file — stores pointers to all data blocks of the file.
-   Pros: fast random access (go directly to index block, then to data block). No external fragmentation.
-   Cons: index block overhead. For small files, index block wastes space. For large files, one index block may not be enough.
-   UNIX inode: multi-level indexed allocation.
+   One index block holds pointers to ALL data blocks.
+   Directory entry: pointer to the index block.
+   
+   Pros: no external fragmentation. Direct access possible (jump to block i using index[i]).
+   Cons: overhead of index block. For large files, index block may not fit one disk block.
+   Solution: multi-level indexing (indirect blocks in inodes).`,
+        ascii: `Contiguous:    [D1][D2][D3][D4][D5] ← consecutive blocks for one file
+Linked:        [D1]→[D3]→[D7]→[D2]→NULL  (scattered but linked)
+Indexed:       Index block: [D1,D3,D7,D2]
+               Data at: block D1, block D3, block D7, block D2
 
-Edge Case:
-  Large file in indexed allocation → use multi-level index (indirect blocks).
-  inode: direct blocks (12) + single indirect + double indirect + triple indirect → supports huge files.`,
-        ascii: `Contiguous:  [D][D][D][D] ← 4 consecutive blocks
+Inode multi-level indexing (ext4 style):
+  Direct pointers (12):      → point directly to data blocks
+  Single indirect:           → points to a block of pointers → each points to data block
+  Double indirect:           → pointer → block of pointers → each block of pointers → data
+  Triple indirect:           → 3 levels of indirection (handles very large files)
 
-Linked:      [D|•] → [D|•] → [D|•] → [D|NULL]
-             Random access = O(n)
-
-Indexed:     Index Block: [ptr1][ptr2][ptr3]
-                              │      │      │
-                             [D]    [D]    [D]
-             Random access = O(1) — go to index, then data`,
+  With 4KB blocks and 4-byte pointers:
+    Each indirect block holds 4096/4 = 1024 pointers
+    Double indirect: 1024 × 1024 × 4KB = 4GB of data
+    Triple indirect: 1024³ × 4KB = 4TB of data`,
       },
-
       {
-        name: 'Free Space Management [EXTRA — fully added]',
-        body: `OS must track which disk blocks are FREE so it can allocate them to new files.
+        name: 'Directory Structure',
+        body: `A directory is a special file that maps FILE NAMES to INODE NUMBERS.
 
-1. Bit Vector (Bitmap):
-   One bit per block. 0 = free, 1 = used.
-   Simple, efficient to find contiguous free blocks.
-   Problem: large disk → large bitmap (1TB disk with 4KB blocks = 256MB bitmap).
+Directory structures:
+  Single-level: one directory for all files. No organization. Name conflicts between users.
+  Two-level: one directory per user. No sharing between users.
+  Tree-structured: hierarchical directories (Unix, Windows standard). Full path = /home/user/docs/file.txt
+  Acyclic-graph: allows sharing (hard links and symlinks) without cycles.
+  General graph: allows cycles — must handle infinite loops in directory traversal (uncommon).
 
-2. Linked List (Free List):
-   Link all free blocks together.
-   Traverse to find free block.
-   Simple but slow — traversal required.
+Path types:
+  Absolute path: from root. /home/alice/notes.txt
+  Relative path: from current directory. ../alice/notes.txt
 
-3. Grouping:
-   First free block stores addresses of n free blocks.
-   Last of those stores addresses of next n free blocks. Chain of groups.
-   Faster than pure linked list.
-
-4. Counting:
-   Store (first_free_block, count) pairs.
-   Efficient when free blocks are contiguous (after file deletion).
-
-Edge Case:
-  Bitmap is standard in modern file systems (ext4, NTFS).
-  Bitmap is cached in memory for fast access — written to disk periodically and on unmount.`,
-        ascii: `Bitmap (8 blocks):
-Block:  0  1  2  3  4  5  6  7
-Bit:    1  1  0  1  0  0  1  0
-        used  free  used  free free  used  free
-Free blocks: 2, 4, 5, 7`,
+Hard link: creates another directory entry pointing to the SAME inode.
+  Both names are equal — deleting one doesn't delete the file.
+  
+Symbolic link (symlink): a special file containing a PATH to another file.
+  If the target is deleted, symlink is broken (dangling pointer).`,
       },
-
       {
-        name: 'Inode (Index Node) [EXTRA — fully added]',
-        body: `An inode is the data structure that represents a file in UNIX/Linux file systems (ext4).
-Every file has exactly ONE inode. Directories are just files mapping names to inode numbers.
+        name: 'Journaling',
+        body: `Problem: if power fails mid-write, the file system can be in an INCONSISTENT state.
+  Example: file metadata updated (inode says 2 blocks) but second block not yet written.
+  
+Journaling: before making changes, LOG the intended changes to a JOURNAL (write-ahead log).
+  If crash occurs: replay or undo the journal on reboot → file system returns to consistent state.
 
-Inode stores (file METADATA):
-  File type (regular, directory, symlink)
-  Permissions (rwxrwxrwx)
-  Owner UID, Group GID
-  File size
-  Timestamps (access, modify, change)
-  Link count (number of hard links)
-  Pointers to data blocks (not the file name!)
+Three journaling modes:
+  Writeback: only metadata journaled. Fast but data may be inconsistent after crash.
+  Ordered (default in ext3/ext4): data written BEFORE metadata journaled. Good balance.
+  Journal: both data and metadata journaled. Safest but most write overhead.
 
-File name is stored in the DIRECTORY — not in the inode.
-Directory entry: (filename → inode number).
+Journaling is why your Linux/Windows file system survives power loss without corruption.`,
+        ascii: `Journaling — write a file:
 
-Multi-level block pointers in inode:
-  12 direct block pointers        → small files
-  1 single indirect pointer       → points to block of pointers
-  1 double indirect pointer       → pointer → pointers → data
-  1 triple indirect pointer       → pointer → pointer → pointers → data
+  Without journaling:
+    1. Write data blocks         ← power fails here
+    2. Update inode              ← not done!
+    Result: inode says file exists but data is garbage
 
-Edge Case:
-  Deleting a file: removes directory entry (name→inode), decrements inode link count.
-  Inode (and data blocks) freed only when link count reaches ZERO.
-  This is why you can have a file open in a process while its directory entry is deleted — it stays until closed.`,
-        ascii: `Directory entry: "app.java" → inode #1042
-
-Inode #1042:
-┌──────────────────────────────────────┐
-│ size: 4096                           │
-│ permissions: rw-r--r--              │
-│ owner: vishnu                        │
-│ blocks: [direct: 5,7,9], [indir: 12]│
-└──────────────────────────────────────┘
-       │          │    │
-    block 5    block 7  block 9  ← actual file data`,
+  With journaling (ordered mode):
+    1. Write data blocks         ← power fails here
+    2. Write journal entry: "about to update inode to point to these blocks"
+    3. Apply the change (update inode)
+    4. Mark journal entry as committed
+    
+    On reboot: journal shows uncommitted entry → redo step 3 safely`,
       },
     ],
-
     formulas: [
-      { label: 'Contiguous allocation random access', formula: 'O(1): start_block + block_number' },
-      { label: 'Linked allocation random access',     formula: 'O(n): must traverse n pointers' },
-      { label: 'Indexed allocation random access',    formula: 'O(1): index_block → data_block' },
-      { label: 'Bitmap size',                         formula: 'total_blocks / 8 bytes' },
-      { label: 'Inode direct blocks (ext4)',          formula: '12 direct + 1 indirect + 1 double + 1 triple' },
-      { label: 'Hard link',                           formula: 'Same inode, different name. File lives until all links gone.' },
-      { label: 'Soft link (symlink)',                 formula: 'Points to path. Breaks if target deleted.' },
+      { label: 'Max file size with direct pointers only', formula: '12 × block_size (typically 12 × 4KB = 48KB)' },
+      { label: 'Max file size with single indirect', formula: '(block_size/pointer_size) × block_size' },
+      { label: 'Hard link deletion condition', formula: 'File data deleted only when: link_count == 0 AND no process has it open' },
     ],
-
     freqTypes: [
       {
-        type: 'File allocation method comparison',
-        approach: 'Compare contiguous/linked/indexed on sequential access, random access, fragmentation, growth.',
+        type: 'What happens internally when you delete a file on Linux?',
+        approach: 'Trace the unlink() system call through directory, inode, and data block management.',
         example: {
-          q: 'Which file allocation method is best for random access? Which for sequential? Why?',
+          q: 'You call rm notes.txt. What does the OS actually do?',
           steps: [
-            'Random access: Indexed wins — go directly to index block, then data. O(1).',
-            'Sequential access: Contiguous wins — blocks are adjacent on disk. Minimal seek time.',
-            'Linked is worst for random — O(n) traversal. FAT partially fixes this with in-memory table.',
-            'Growth flexibility: Linked > Indexed > Contiguous.',
-            'Fragmentation: Contiguous → external. Linked/Indexed → none (but internal possible).',
+            'OS looks up "notes.txt" in the current directory → finds inode number 1024',
+            'OS removes the directory entry for "notes.txt"',
+            'OS decrements link count of inode 1024',
+            'If link count reaches 0 AND no process has the file open: inode and data blocks are freed',
+            'If a process still has the file open: inode persists until last process closes it',
+            'Free blocks are returned to the free block list for reuse',
           ],
-          answer: 'Random → Indexed. Sequential → Contiguous. Growth → Linked/Indexed. Modern OS: indexed (inode).',
-        },
-      },
-      {
-        type: 'What is an inode? What does it NOT contain?',
-        approach: 'Inode = metadata + block pointers. Does NOT contain filename.',
-        example: {
-          q: 'What information is stored in an inode? What is NOT stored?',
-          steps: [
-            'Stored: size, permissions, owner, timestamps, link count, block pointers.',
-            'NOT stored: filename. The filename is in the directory entry, not the inode.',
-            'This allows hard links — multiple directory entries (names) pointing to same inode.',
-          ],
-          answer: 'Inode stores all metadata + data block pointers. Filename is in the directory, not the inode.',
+          answer: 'rm removes the directory entry and decrements link count. Data freed only when count=0 and no open handles.',
         },
       },
     ],
   },
-
-
-
-// ============================================================
-// ADD INSIDE SUBJECT_CONTENT = { ... }
-// CN keys: osi_tcpip | transport_layer | application_layer |
-//          ip_addressing | routing
-//
-// EXTRAS ADDED (beyond the roadmap txt):
-//   osi_tcpip         → Encapsulation/Decapsulation detail,
-//                       PDU names per layer, OSI vs TCP/IP comparison
-//   transport_layer   → Port numbers, Socket concept,
-//                       Multiplexing/Demultiplexing,
-//                       TCP congestion control (slow start, AIMD),
-//                       UDP use cases in depth
-//   application_layer → SSL/TLS (how HTTPS works step by step),
-//                       ARP, ICMP, Ping, Traceroute
-//   ip_addressing     → IPv4 vs IPv6, Classful vs CIDR,
-//                       Subnetting with worked example,
-//                       Private vs Public IP, Loopback
-//   routing           → Distance Vector vs Link State detail,
-//                       RIP, OSPF, BGP overview,
-//                       ARP in routing context,
-//                       Switching vs Routing distinction
-// ============================================================
 
 };

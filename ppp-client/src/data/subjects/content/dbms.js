@@ -1,67 +1,137 @@
 export const DBMS_CONTENT = {
-  dbms_vs_rdbms: {
-    title: 'DBMS vs RDBMS',
-    why: 'First question in almost every DBMS interview. You must know the difference clearly and give examples.',
 
+  // ============================================================
+  // 1. DBMS BASICS
+  // ============================================================
+  dbms_basics: {
+    title: 'DBMS Basics',
+    why: 'Every database interview starts here. You need to clearly explain what a DBMS is, why it exists, the difference from a file system, and the three-level architecture.',
     concepts: [
       {
         name: 'What is a DBMS?',
-        body: `A Database Management System (DBMS) is software that manages, stores, and retrieves data.
-It provides an interface between users and the database.
+        body: `A Database Management System (DBMS) is software that provides an organized way to store, manage, and retrieve data.
 
-Examples: MS Access, XML-based databases, file systems managed by software.
+Without a DBMS, data would be stored in plain files — leading to:
+  • Data redundancy: same data stored in multiple places
+  • Data inconsistency: different versions of the same data
+  • No concurrent access control
+  • No security or recovery mechanisms
 
-Key features:
-  - Data storage and retrieval
-  - Data security and access control
-  - Backup and recovery
-  - Concurrent access management
+A DBMS solves all of this by acting as an intermediary between users/applications and the actual stored data.
 
-Does NOT necessarily enforce relationships between tables.
-Does NOT require a strict schema in all cases.`,
+Examples:
+  • Relational DBMS: MySQL, PostgreSQL, Oracle, SQL Server
+  • NoSQL DBMS: MongoDB, Cassandra, Redis
+  • Embedded: SQLite`,
+        ascii: `Without DBMS:                 With DBMS:
+  App 1 → file1.txt          App 1 ─┐
+  App 2 → file2.txt          App 2 ─┤→ DBMS → Database
+  App 3 → duplicate data     App 3 ─┘
+
+Problems:                     Solutions:
+  Redundancy, no sharing        Single source of truth
+  Inconsistency                 Integrity constraints
+  No security                   Access control
+  No recovery                   Backup and recovery`,
       },
       {
-        name: 'What is an RDBMS?',
-        body: `A Relational DBMS stores data in tables (relations) with rows and columns.
-Enforces relationships between tables using keys (Primary Key, Foreign Key).
-Based on E.F. Codd's relational model (1970).
+        name: 'DBMS vs RDBMS',
+        body: `DBMS: manages data — not necessarily in table form. Does not enforce relationships.
+RDBMS: stores data in TABLES (relations). Enforces relationships using keys. Supports SQL. Guarantees ACID.
 
-Examples: MySQL, PostgreSQL, Oracle, SQL Server, SQLite.
-
-Key features over DBMS:
-  - Data stored in structured tables
-  - Relationships enforced between tables
-  - Supports SQL (Structured Query Language)
-  - ACID properties guaranteed
-  - Normalization supported`,
+Feature         | DBMS                  | RDBMS
+────────────────|───────────────────────|──────────────────────
+Data model      | Hierarchical / Files  | Tables (rows, columns)
+Relationships   | Not enforced          | Enforced via keys
+Normalization   | Not supported         | Supported
+ACID            | Partial / none        | Full guarantee
+Query language  | Proprietary           | SQL (standardized)
+Examples        | MS Access, XML DB     | MySQL, PostgreSQL, Oracle`,
       },
       {
-        name: 'Key Differences',
-        body: `Feature              DBMS                      RDBMS
-─────────────────────────────────────────────────────────────
-Data storage         Files / hierarchical       Tables (rows & columns)
-Relationships        Not enforced               Enforced via keys
-Normalization        Not supported              Supported
-ACID compliance      Partial / none             Full
-Query language       Proprietary / none         SQL (standardized)
-Data redundancy      High                       Minimized
-Examples             MS Access, XML DB          MySQL, Oracle, PostgreSQL
-Suitable for         Small applications         Large, complex systems`,
+        name: 'Three-Level Architecture (ANSI/SPARC)',
+        body: `The three-level architecture separates HOW data is stored from HOW users see it.
+
+Level 1 — External Level (View Level):
+  What individual users SEE. Each user can have a different view.
+  A bank teller sees customer account details. A manager sees summaries.
+
+Level 2 — Conceptual Level (Logical Level):
+  The COMPLETE logical structure of the entire database.
+  All tables, relationships, constraints — the schema.
+  DBA works at this level.
+
+Level 3 — Internal Level (Physical Level):
+  How data is ACTUALLY stored on disk.
+  File organization, indexes, storage blocks.
+  Handled by the DBMS itself.
+
+Why this matters:
+  Physical Independence: change how data is stored (Level 3) without affecting the logical schema (Level 2).
+  Logical Independence: change the logical schema (Level 2) without affecting user views (Level 1).`,
+        ascii: `┌─────────────────────────────────────────────┐
+│         External Level (View Level)         │
+│  View 1 (Teller) | View 2 (Manager) | ...  │
+├─────────────────────────────────────────────┤
+│        Conceptual Level (Logical)           │
+│   Complete schema: tables, relationships    │
+├─────────────────────────────────────────────┤
+│         Internal Level (Physical)           │
+│   Files, indexes, storage blocks on disk    │
+└─────────────────────────────────────────────┘`,
+      },
+      {
+        name: 'Data Models',
+        body: `A data model defines HOW data is organized and related.
+
+Hierarchical Model:
+  Data organized as a tree. Parent-child relationships only.
+  Problem: can't represent many-to-many relationships easily.
+  Example: old IBM IMS system.
+
+Network Model:
+  Data as a graph. Records can have multiple parents.
+  More flexible than hierarchical but complex to navigate.
+
+Relational Model (most used):
+  Data in tables (relations). Rows = tuples. Columns = attributes.
+  Relationships via shared keys. Based on set theory.
+  Example: MySQL, Oracle.
+
+Object-Oriented Model:
+  Data as objects with attributes and methods.
+  Used in OODBs. Not widely adopted for general use.
+
+NoSQL Models:
+  Document: JSON-like documents (MongoDB)
+  Key-Value: Redis
+  Column-family: Cassandra
+  Graph: Neo4j`,
+      },
+      {
+        name: 'Data Abstraction',
+        body: `DBMS hides complexity through three levels of abstraction:
+
+Physical Abstraction: HOW data is actually stored (B+ trees, hash files, extents). Hidden from users.
+Logical Abstraction: WHAT data exists and its relationships. Tables, columns, constraints. Seen by developers/DBAs.
+View Abstraction: WHAT a particular user needs to see. Customized views hiding irrelevant data.
+
+This abstraction makes the database portable and maintainable.
+You can change the physical storage without rewriting queries.`,
       },
     ],
-
+    formulas: [
+      { label: 'DBMS Levels', formula: 'External → Conceptual → Internal' },
+      { label: 'Abstraction Levels', formula: 'View → Logical → Physical' },
+    ],
     freqTypes: [
       {
-        type: 'Interview: Difference between DBMS and RDBMS?',
-        approach: 'Give 3 clear points: data model, relationship enforcement, ACID compliance.',
+        type: 'What is the purpose of a DBMS?',
+        approach: 'Explain the problems of file-based systems and how DBMS solves each.',
         example: {
-          q: 'What is the main difference between DBMS and RDBMS?',
-          steps: [
-            'DBMS stores data as files or hierarchies; RDBMS stores in tables with rows and columns.',
-            'RDBMS enforces relationships between tables via primary and foreign keys; DBMS does not.',
-            'RDBMS guarantees ACID properties; DBMS may not.',
-          ],
-          answer: 'RDBMS is a DBMS with relational data model, SQL support, and ACID guarantee.',
+          q: 'Why use a DBMS over file-based storage?',
+          steps: ['Eliminates redundancy and inconsistency', 'Provides concurrent access control', 'Enforces integrity constraints', 'Supports backup and recovery', 'Provides security and access control'],
+          answer: 'DBMS provides a reliable, consistent, secure, and efficient way to manage large amounts of data.',
         },
       },
     ],
@@ -69,215 +139,211 @@ Suitable for         Small applications         Large, complex systems`,
 
 
   // ============================================================
-  // 2. SCHEMA & DATA MODELS
-  // ============================================================
-  schema: {
-    title: 'Schema & Data Models',
-    why: 'Schema defines the structure of the database. Interviews test whether you understand the three-level architecture and what a schema actually means.',
-
-    concepts: [
-      {
-        name: 'What is a Schema?',
-        body: `A schema is the logical structure (blueprint) of a database.
-It defines: tables, columns, data types, constraints, and relationships.
-
-Three-Level ANSI/SPARC Architecture:
-
-1. External Level (View Level):
-   - What individual users see
-   - Different users may see different views of same data
-   - E.g., a student sees only their own grades
-
-2. Conceptual Level (Logical Level):
-   - The overall logical structure of the entire database
-   - Defines all tables, relationships, constraints
-   - Hidden from end users
-
-3. Internal Level (Physical Level):
-   - How data is physically stored on disk
-   - Indexes, file organization, storage blocks
-   - Hidden from most users`,
-        ascii: `┌─────────────────────────────────────┐
-│  External Level (User Views)         │
-│  View1    View2    View3             │
-├─────────────────────────────────────┤
-│  Conceptual Level (Logical Schema)   │
-│  Tables, Relationships, Constraints  │
-├─────────────────────────────────────┤
-│  Internal Level (Physical Storage)   │
-│  Files, Indexes, Blocks              │
-└─────────────────────────────────────┘`,
-      },
-      {
-        name: 'Data Independence',
-        body: `Data independence means changing one level does not affect the level above it.
-
-Logical Data Independence:
-  - Change conceptual schema without affecting external views
-  - Example: adding a new column to a table doesn't break existing user views
-
-Physical Data Independence:
-  - Change physical storage without affecting logical schema
-  - Example: changing index type or file organization doesn't change table definitions
-
-Edge Case:
-  Physical independence is easier to achieve than logical independence.
-  Most modern RDBMS provide good physical independence via abstraction layers.`,
-      },
-    ],
-  },
-
-
-  // ============================================================
-  // 3. KEYS
+  // 2. KEYS & CONSTRAINTS
   // ============================================================
   keys: {
-    title: 'Keys in RDBMS',
-    why: 'Keys are the foundation of relational databases. Every question about normalization, joins, and integrity involves keys. Know all types and their differences cold.',
-
+    title: 'Keys & Constraints',
+    why: 'Keys are the foundation of relational databases. Every table design question in an interview revolves around choosing the right keys. Constraints enforce data integrity — critical for any production system.',
     concepts: [
       {
-        name: 'Primary Key',
-        body: `A Primary Key (PK) uniquely identifies each row in a table.
-Rules:
-  - Must be UNIQUE — no two rows can have the same PK value
-  - Must be NOT NULL — cannot be empty
-  - Each table can have only ONE primary key
-  - Can be single column or composite (multiple columns together)
+        name: 'What is a Key?',
+        body: `A key is an attribute (or set of attributes) that uniquely identifies a row in a table.
 
-Example:
-  In Student(RollNo, Name, Email), RollNo is the primary key.
+Without keys:
+  • Two rows could be identical — no way to distinguish them
+  • Relationships between tables would be ambiguous
+  • Data integrity cannot be maintained
 
-Edge Case:
-  Auto-increment integers are commonly used as PKs (1, 2, 3...) to ensure uniqueness without manual management.
-  Using a mutable attribute (like email) as PK is risky — if email changes, all foreign key references break.`,
+Keys solve these problems by guaranteeing uniqueness and enabling relationships.`,
         ascii: `Student Table:
-┌────────┬────────────┬────────────────────┐
-│ RollNo │ Name       │ Email              │
-│  (PK)  │            │                    │
-├────────┼────────────┼────────────────────┤
-│   1    │ Alice      │ alice@mail.com      │
-│   2    │ Bob        │ bob@mail.com        │
-│   3    │ Charlie    │ charlie@mail.com    │
-└────────┴────────────┴────────────────────┘
-RollNo: unique, not null → valid PK`,
-      },
-      {
-        name: 'Foreign Key',
-        body: `A Foreign Key (FK) in one table references the Primary Key of another table.
-Enforces REFERENTIAL INTEGRITY — you cannot insert a FK value that doesn't exist in the referenced table.
+┌──────────┬────────────┬─────┬──────────────┐
+│ Roll_No  │ Name       │ Age │ Email        │
+├──────────┼────────────┼─────┼──────────────┤
+│ 101      │ Alice      │ 20  │ a@mail.com   │
+│ 102      │ Bob        │ 21  │ b@mail.com   │
+│ 103      │ Alice      │ 20  │ c@mail.com   │
+└──────────┴────────────┴─────┴──────────────┘
 
-Example:
-  Enrollment(StudentID, CourseID)
-  StudentID is a FK referencing Student(RollNo)
-  CourseID is a FK referencing Course(CourseID)
-
-Edge Case:
-  Cascade operations: what happens to FK rows when the referenced PK row is deleted?
-    ON DELETE CASCADE    : delete child rows automatically
-    ON DELETE SET NULL   : set FK column to NULL
-    ON DELETE RESTRICT   : prevent deletion if children exist (default in most DBs)
-
-  Circular FK references are possible but dangerous — handle carefully.`,
-        ascii: `Student              Enrollment
-┌────────┬──────┐    ┌───────────┬──────────┐
-│ RollNo │ Name │    │ StudentID │ CourseID │
-│  (PK)  │      │    │   (FK)    │   (FK)   │
-├────────┼──────┤    ├───────────┼──────────┤
-│   1    │Alice │◄───│     1     │   CS101  │
-│   2    │Bob   │◄───│     2     │   CS101  │
-└────────┴──────┘    │     1     │   MA201  │
-                     └───────────┴──────────┘`,
-      },
-      {
-        name: 'Candidate Key',
-        body: `A Candidate Key is any column (or set of columns) that can qualify as a primary key.
-Properties: unique + not null.
-
-A table can have MULTIPLE candidate keys.
-One is chosen as the Primary Key; the rest become Alternate Keys.
-
-Example:
-  Employee(EmpID, AadharNo, Email, Name)
-  Candidate keys: {EmpID}, {AadharNo}, {Email} — all three are unique and not null.
-  If EmpID is chosen as PK → AadharNo and Email are alternate keys.
-
-Edge Case:
-  A composite candidate key: (FirstName, LastName) might be unique together even if neither is unique alone.
-  However, composite candidate keys are fragile in practice — prefer surrogate keys.`,
-      },
-      {
-        name: 'Composite Key',
-        body: `A key made of TWO or MORE columns together that uniquely identify a row.
-No single column alone is sufficient.
-
-Example:
-  Enrollment(StudentID, CourseID, EnrollDate)
-  PK = (StudentID, CourseID) — a student can enroll in multiple courses, a course has multiple students,
-  but the COMBINATION is unique.
-
-Edge Case:
-  Composite keys as foreign keys: the child table must reference ALL columns of the composite PK.
-  Composite keys make joins verbose — often replaced by a surrogate auto-increment ID in practice.`,
-        ascii: `Enrollment Table:
-┌───────────┬──────────┬────────────┐
-│ StudentID │ CourseID │ EnrollDate │
-│    (PK)   │   (PK)   │            │  ← composite PK
-├───────────┼──────────┼────────────┤
-│     1     │  CS101   │ 2024-01-10 │
-│     1     │  MA201   │ 2024-01-11 │  ← same student, different course ✓
-│     2     │  CS101   │ 2024-01-10 │  ← same course, different student ✓
-│     1     │  CS101   │  (ERROR)   │  ← duplicate PK combination ✗
-└───────────┴──────────┴────────────┘`,
+Roll_No uniquely identifies each row → it's a KEY.
+Name alone cannot — two Alices exist.`,
       },
       {
         name: 'Super Key',
-        body: `A Super Key is ANY set of columns that can uniquely identify a row.
-A super key may have extra columns beyond the minimum needed.
+        body: `A Super Key is any set of attributes that can UNIQUELY identify a row.
 
-All primary keys and candidate keys are super keys.
-Not all super keys are candidate keys.
+It may contain extra (unnecessary) attributes.
 
-Example:
-  Student(RollNo, Name, Email)
-  Super keys: {RollNo}, {Email}, {RollNo, Name}, {RollNo, Email}, {RollNo, Name, Email}, ...
-  Candidate keys: {RollNo}, {Email}  ← minimal super keys`,
+Example (Student table with Roll_No, Name, Email):
+  {Roll_No} → super key
+  {Email} → super key
+  {Roll_No, Name} → super key (but Name is redundant)
+  {Roll_No, Name, Email} → super key (lots of redundancy)
+
+Super key = any combination that ensures uniqueness, even with extras.`,
       },
       {
-        name: 'Unique Key',
-        body: `Similar to Primary Key — enforces uniqueness.
-Differences from PK:
-  - Can contain NULL values (one NULL allowed per column in most databases)
-  - A table can have MULTIPLE unique keys
-  - Not used for foreign key references by convention
+        name: 'Candidate Key',
+        body: `A Candidate Key is a MINIMAL super key — no attribute can be removed while maintaining uniqueness.
 
-Example:
-  Employee(EmpID PK, AadharNo UNIQUE, Email UNIQUE, Name)
-  AadharNo and Email are unique keys — no two employees share them, but they can be NULL.`,
+From the super keys above:
+  {Roll_No} → candidate key (minimal, can't remove Roll_No)
+  {Email} → candidate key (minimal)
+  {Roll_No, Name} → NOT candidate (Name is redundant — {Roll_No} alone works)
+
+Multiple candidate keys can exist in a table.
+We choose ONE of them to be the Primary Key.`,
+        ascii: `Super Keys:                   Candidate Keys:
+{Roll_No}           ← ✓     {Roll_No}
+{Email}             ← ✓     {Email}
+{Roll_No, Name}       ✗     (Name is redundant)
+{Roll_No, Email}      ✗     (either alone works)
+{Roll_No,Name,Email}  ✗     (many redundant attrs)`,
+      },
+      {
+        name: 'Primary Key',
+        body: `A Primary Key is the CHOSEN candidate key used to uniquely identify every row.
+
+Rules:
+  • UNIQUE: no two rows can have the same PK value
+  • NOT NULL: PK column cannot have null values
+  • Only ONE primary key per table (can be composite)
+  • Immutable ideally — shouldn't change after creation
+
+Best practice: use a surrogate key (auto-increment integer) rather than natural data.
+  Natural: Roll_No, Email — meaningful but may change
+  Surrogate: id = 1, 2, 3... — meaningless but stable`,
+        ascii: `Student Table:
+┌──────────┬────────────┬──────────────┐
+│ id (PK)  │ Name       │ Email        │
+├──────────┼────────────┼──────────────┤
+│ 1        │ Alice      │ a@mail.com   │  ← PK=1 (unique, not null)
+│ 2        │ Bob        │ b@mail.com   │  ← PK=2
+│ NULL     │ Charlie    │ c@mail.com   │  ← INVALID! PK cannot be null
+│ 1        │ Dave       │ d@mail.com   │  ← INVALID! PK must be unique
+└──────────┴────────────┴──────────────┘`,
+        code: `CREATE TABLE Student (
+    id       INT          NOT NULL AUTO_INCREMENT,
+    name     VARCHAR(50)  NOT NULL,
+    email    VARCHAR(100) UNIQUE,
+    PRIMARY KEY (id)
+);`,
+      },
+      {
+        name: 'Foreign Key',
+        body: `A Foreign Key is an attribute in one table that REFERENCES the Primary Key of another table.
+
+It establishes a RELATIONSHIP between two tables and enforces REFERENTIAL INTEGRITY.
+
+Rules:
+  • FK value must either be null OR exist in the referenced table's PK
+  • Prevents orphan records (a student enrolled in a non-existent course)
+
+On Delete behaviors:
+  CASCADE: deleting parent row deletes all child rows
+  SET NULL: child FK becomes null
+  RESTRICT: delete blocked if child rows exist
+  NO ACTION: same as RESTRICT in most databases`,
+        ascii: `Student Table:                   Enrollment Table:
+┌────┬───────┐                  ┌────┬────────────┬──────────┐
+│ id │ Name  │                  │ id │ Student_id │ Course   │
+├────┼───────┤                  ├────┼────────────┼──────────┤
+│ 1  │ Alice │◄─────────────────┤ 1  │  1 (FK)    │ Math     │
+│ 2  │ Bob   │◄─────────────────┤ 2  │  1 (FK)    │ Physics  │
+└────┴───────┘                  │ 3  │  2 (FK)    │ Math     │
+                                │ 4  │  99 (FK)   │ CS       │ ← ERROR!
+                                └────┴────────────┴──────────┘
+                                  Student 99 doesn't exist → FK violation`,
+        code: `CREATE TABLE Enrollment (
+    id         INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    course     VARCHAR(50),
+    FOREIGN KEY (student_id) REFERENCES Student(id)
+        ON DELETE CASCADE
+);`,
+      },
+      {
+        name: 'Composite Key',
+        body: `A Composite Key uses TWO or more attributes together as a primary key.
+
+Used when no single attribute is unique, but their combination is.
+
+Example: Enrollment table
+  Student_id alone → not unique (one student can enroll in many courses)
+  Course_id alone → not unique (many students in same course)
+  (Student_id, Course_id) together → unique! One student can only enroll in a course once.`,
+        ascii: `Enrollment Table:
+┌────────────┬───────────┬────────────────────┐
+│ student_id │ course_id │ grade              │
+├────────────┼───────────┼────────────────────┤
+│     1      │    101    │ A                  │ ← (1,101) unique ✓
+│     1      │    102    │ B                  │ ← (1,102) unique ✓
+│     2      │    101    │ A                  │ ← (2,101) unique ✓
+│     1      │    101    │ A+                 │ ← (1,101) DUPLICATE! ✗
+└────────────┴───────────┴────────────────────┘
+
+PRIMARY KEY (student_id, course_id)  ← composite`,
+      },
+      {
+        name: 'Alternate Key',
+        body: `An Alternate Key is a candidate key that was NOT chosen as the primary key.
+
+Example: If both Roll_No and Email are candidate keys, and we choose Roll_No as PK:
+  Email becomes the Alternate Key.
+
+Alternate keys are often enforced with UNIQUE constraints.`,
+        code: `CREATE TABLE Student (
+    roll_no  INT  PRIMARY KEY,        -- chosen as PK
+    email    VARCHAR(100) UNIQUE,      -- alternate key (unique but not PK)
+    name     VARCHAR(50)
+);`,
+      },
+      {
+        name: 'Constraints',
+        body: `Constraints are rules that enforce data integrity in a table.
+
+NOT NULL: column cannot have a null value.
+UNIQUE: all values in column must be distinct (allows one null in most DBs).
+PRIMARY KEY: NOT NULL + UNIQUE combined.
+FOREIGN KEY: value must exist in referenced table or be null.
+CHECK: custom condition that values must satisfy.
+DEFAULT: provides a default value when none is specified.
+
+These constraints are checked on every INSERT and UPDATE.
+Violating any constraint causes the operation to FAIL.`,
+        code: `CREATE TABLE Employee (
+    emp_id   INT          PRIMARY KEY,
+    name     VARCHAR(50)  NOT NULL,
+    email    VARCHAR(100) UNIQUE,
+    salary   DECIMAL(10,2) CHECK (salary > 0),
+    dept     VARCHAR(30)  DEFAULT 'General',
+    dept_id  INT,
+    FOREIGN KEY (dept_id) REFERENCES Department(id)
+);`,
       },
     ],
-
     formulas: [
-      { label: 'Primary Key',   formula: 'Unique + Not Null + One per table' },
-      { label: 'Foreign Key',   formula: 'References PK of another table — enforces referential integrity' },
-      { label: 'Candidate Key', formula: 'Minimal Super Key — could be PK' },
-      { label: 'Composite Key', formula: 'Two or more columns together form the key' },
-      { label: 'Super Key',     formula: 'Any set of columns that uniquely identifies a row (may have extras)' },
-      { label: 'Unique Key',    formula: 'Like PK but allows NULL, multiple per table' },
+      { label: 'Super Key', formula: 'Any attribute set ensuring uniqueness (may have extras)' },
+      { label: 'Candidate Key', formula: 'Minimal super key (no redundant attributes)' },
+      { label: 'Primary Key', formula: 'Chosen candidate key: UNIQUE + NOT NULL' },
+      { label: 'Foreign Key', formula: 'References PK of another table — enforces referential integrity' },
     ],
-
     freqTypes: [
       {
-        type: 'Primary Key vs Unique Key',
-        approach: 'Three differences: NULL allowed, count per table, FK reference.',
+        type: 'Difference between Primary Key and Unique Key',
+        approach: 'Three clear differences: null handling, number per table, indexing.',
         example: {
-          q: 'What is the difference between Primary Key and Unique Key?',
-          steps: [
-            'Primary Key: NOT NULL enforced. Unique Key: allows NULL.',
-            'Only one Primary Key per table. Multiple Unique Keys allowed.',
-            'Foreign Keys typically reference Primary Keys, not Unique Keys.',
-          ],
-          answer: 'PK = unique + not null + one per table. Unique Key = unique + nullable + many per table.',
+          q: 'How does PRIMARY KEY differ from UNIQUE?',
+          steps: ['PRIMARY KEY: cannot be null. UNIQUE: can have one null (in most databases).', 'Only ONE primary key per table. Multiple UNIQUE constraints allowed.', 'PK automatically creates a clustered index. UNIQUE creates a non-clustered index.'],
+          answer: 'PK = identity of a row. UNIQUE = alternate uniqueness constraint allowing nulls.',
+        },
+      },
+      {
+        type: 'What is referential integrity?',
+        approach: 'Explain FK constraint — child row cannot have a value not present in parent table.',
+        example: {
+          q: 'Student table has id=1,2. Enrollment has student_id=3. Is this valid?',
+          steps: ['Enrollment.student_id is a FK referencing Student.id', 'Value 3 does not exist in Student.id', 'FK constraint violation — INSERT would fail'],
+          answer: 'No. Referential integrity prevents orphan records.',
         },
       },
     ],
@@ -285,99 +351,144 @@ Example:
 
 
   // ============================================================
-  // 4. ER DIAGRAM
+  // 3. ER DIAGRAMS
   // ============================================================
   er_diagram: {
-    title: 'ER Diagram (Entity-Relationship Diagram)',
-    why: 'ER diagrams are how you design a database before writing SQL. Interviewers ask you to draw ER diagrams for real-world scenarios — library, hospital, college, e-commerce.',
-
+    title: 'ER Diagrams',
+    why: 'ER diagrams are the first step in database design. You model the real world before writing a single line of SQL. Interviewers ask you to draw ER diagrams for systems like a library, hospital, or e-commerce platform.',
     concepts: [
       {
-        name: 'Components of ER Diagram',
-        body: `Entity: A real-world object about which data is stored.
-  Strong Entity: exists independently. E.g., Student, Product.
-  Weak Entity: depends on another entity for existence. E.g., Dependent (depends on Employee).
-  Represented as: Rectangle (strong), Double Rectangle (weak)
+        name: 'What is an ER Diagram?',
+        body: `An Entity-Relationship (ER) Diagram is a visual blueprint of a database.
 
-Attribute: Property of an entity.
-  Simple: cannot be divided. E.g., Age, Name.
-  Composite: can be divided. E.g., Name → {FirstName, LastName}.
-  Multivalued: can have multiple values. E.g., PhoneNumbers.
-  Derived: computed from other attributes. E.g., Age from DateOfBirth.
-  Represented as: Oval (simple), Double Oval (multivalued), Dashed Oval (derived)
+It shows:
+  • What things (entities) exist in the system
+  • What information (attributes) those things have
+  • How those things relate to each other (relationships)
 
-Relationship: Association between entities.
-  Represented as: Diamond
+Created before writing SQL. Translates directly into tables.
 
-Cardinality: How many instances relate to each other.
-  1:1   — One-to-One
-  1:N   — One-to-Many
-  M:N   — Many-to-Many`,
-        ascii: `Entity:       [ Student ]
-Attribute:    Student → (RollNo), (Name), (Age)
-Relationship: [ Student ] ──<Enrolls>── [ Course ]
+Three main components:
+  1. Entity: a real-world object or concept (Student, Course, Employee)
+  2. Attribute: property of an entity (Name, Age, Salary)
+  3. Relationship: association between entities (Student ENROLLS IN Course)`,
+        ascii: `ER Diagram Symbols:
+┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ╱─────────────╲
+│  Rectangle  │  │   Ellipse   │  │  Diamond    │  │  Double      │
+│  = Entity   │  │ = Attribute │  │=Relationship│  │  Rectangle   │
+└─────────────┘  └─────────────┘  └─────────────┘  ╲= Weak Entity╱
 
-ER Diagram for Student-Course:
-
-(RollNo)  (Name)        (CourseID) (CourseName)
-   │        │                │         │
- [Student] ──── <Enrolls> ──── [Course]
-                  M        N
-(Many students can enroll in many courses)`,
+Attribute types:
+  (Name)         → Simple attribute
+  (Full_Name)    → Composite: subdivides into First, Last
+  (Phone_Numbers)→ Multivalued: person can have multiple phones
+  ((Age))        → Derived: calculated from DOB
+  (__SSN__)      → Key attribute: underlined = uniquely identifies entity`,
       },
       {
-        name: 'Cardinality — Explained with Examples',
-        body: `One-to-One (1:1):
-  Each entity in A relates to at most one in B, and vice versa.
-  Example: Person ←→ Passport (one person has one passport)
+        name: 'Entities and Attributes',
+        body: `Strong Entity: has its own primary key. Exists independently.
+  Example: Student (has Roll_No), Employee (has Emp_ID)
+
+Weak Entity: cannot exist without another entity. Has no PK of its own.
+  Example: Dependent (of Employee) — a child depends on the employee existing.
+  Identified by: Partial key + Parent's PK combined.
+  Drawn with double rectangle in ER diagram.
+
+Attribute types:
+  Simple: single indivisible value (Age, Salary)
+  Composite: can be divided further (Address → Street, City, Zip)
+  Multivalued: can have multiple values (Phone numbers, Skills)
+  Derived: computed from other data (Age derived from DOB)
+  Key: uniquely identifies entity (underlined in diagram)`,
+        ascii: `Entity: EMPLOYEE (strong)
+  ┌───────────────────────────────────┐
+  │          EMPLOYEE                 │
+  │  __ __ __ __    ──────           │
+  │  |   Emp_ID  |  (  Name )        │  Emp_ID = key attribute
+  │  |__(PK)__ __|  ──────           │
+  │                 (  Salary )       │
+  │                 ( (Exp_Years) )   │  Derived from hire date
+  └───────────────────────────────────┘
+
+Weak Entity: DEPENDENT
+  ══════════════════
+  ║  DEPENDENT     ║   Has no PK of its own
+  ║  (Dep_Name)    ║   Identified by (Emp_ID + Dep_Name)
+  ╚════════════════╝`,
+      },
+      {
+        name: 'Relationships and Cardinality',
+        body: `A Relationship defines HOW two entities are associated.
+
+Cardinality describes HOW MANY instances of one entity relate to how many of another.
+
+One-to-One (1:1):
+  One person has one passport. One passport belongs to one person.
+  Example: Person ─── Has ─── Passport
 
 One-to-Many (1:N):
-  One entity in A relates to many in B, but each B relates to only one A.
-  Example: Department ←→ Employee (one department has many employees)
+  One department has many employees. Each employee belongs to one department.
+  Example: Department ─── Has ──< Employee
 
 Many-to-Many (M:N):
-  Many in A relate to many in B.
-  Example: Student ←→ Course (students take many courses, courses have many students)
-  Implementation: requires a junction/bridge table.
+  One student enrolls in many courses. One course has many students.
+  Example: Student >──── Enrolls ────< Course
+  In SQL, implemented with a JOIN table.
 
-Edge Case:
-  M:N relationships CANNOT be directly represented in a relational table.
-  You must create a bridge table: Enrollment(StudentID, CourseID) with both as composite PK.`,
-        ascii: `1:1  Person ──────────── Passport
-1:N  Department ──────── Employee (many on right)
-               ─────── Employee
-               ─────── Employee
-M:N  Student ──────────── Course
-     Student ──────────── Course
-     Student ──────────── Course`,
+Participation Constraints:
+  Total (mandatory): double line — every entity MUST participate.
+    Every Employee MUST work in some Department.
+  Partial (optional): single line — entity may or may not participate.
+    Not every Employee MUST manage a project.`,
+        ascii: `1:1 Relationship:
+  ┌─────────┐        ┌───────────┐        ┌──────────┐
+  │ Person  │───────◆│   Has     │◆───────│ Passport │
+  └─────────┘   1    └───────────┘    1   └──────────┘
+
+1:N Relationship:
+  ┌────────────┐     ┌──────────┐     ┌──────────┐
+  │ Department │─────│  Has     │─────│ Employee │
+  └────────────┘  1  └──────────┘  N  └──────────┘
+
+M:N Relationship:
+  ┌─────────┐     ┌──────────┐     ┌────────┐
+  │ Student │─────│ Enrolls  │─────│ Course │
+  └─────────┘  M  └──────────┘  N  └────────┘
+  (Needs a junction table: Enrollment(student_id, course_id))`,
       },
       {
-        name: 'Participation Constraints',
-        body: `Total Participation (mandatory):
-  Every entity in the set MUST participate in at least one relationship.
-  Represented by double line.
-  Example: Every employee MUST belong to a department.
+        name: 'ER to Table Mapping',
+        body: `Converting an ER diagram to relational tables:
 
-Partial Participation (optional):
-  Some entities may not participate.
-  Represented by single line.
-  Example: Some employees may not manage a project.`,
+Rule 1 — Strong Entity: becomes a table. Attributes become columns. Key = PK.
+Rule 2 — Weak Entity: becomes a table. Composite PK = (Parent PK + Partial Key).
+Rule 3 — 1:1 Relationship: merge both entities into one table, or add FK to one side.
+Rule 4 — 1:N Relationship: add FK on the "many" side table pointing to "one" side.
+Rule 5 — M:N Relationship: create a new junction table with FKs from both entities.
+Rule 6 — Multivalued Attribute: create a separate table for that attribute.`,
+        ascii: `ER: Student ──(M:N)── Enrolls ──(M:N)── Course
+
+Tables:
+  Student(student_id PK, name, age)
+  Course(course_id PK, title, credits)
+  Enrollment(student_id FK, course_id FK, grade)  ← junction table
+            └─── Composite PK: (student_id, course_id) ───┘`,
       },
     ],
-
     freqTypes: [
       {
-        type: 'Design ER Diagram for a Library System',
-        approach: 'Identify entities, attributes, relationships, cardinality.',
+        type: 'Design ER diagram for a Library Management System',
+        approach: 'Identify entities, attributes, relationships, and cardinalities systematically.',
         example: {
-          q: 'Design an ER diagram for a Library Management System.',
+          q: 'Draw ER diagram for Library: Books, Members, Loans',
           steps: [
-            'Entities: Book, Member, Author, Branch.',
-            'Attributes: Book(ISBN, Title, Genre), Member(MemberID, Name, Email), Author(AuthorID, Name).',
-            'Relationships: Member –<Borrows>– Book (M:N), Author –<Writes>– Book (M:N), Book –<Stored_In>– Branch (M:N).',
-            'Bridge tables needed: Borrow(MemberID, ISBN, BorrowDate, ReturnDate), BookAuthor(ISBN, AuthorID).',
+            'Entities: Book (isbn, title, author), Member (member_id, name), Loan (loan_id, date)',
+            'Relationships: Member BORROWS Book (M:N through Loan)',
+            'Cardinality: One member can borrow many books. One book can be borrowed by many members (over time)',
+            'Loan table: (loan_id, member_id FK, isbn FK, borrow_date, return_date)',
           ],
-          answer: '4 entities, 3 M:N relationships, 2 bridge tables needed.',
+          answer: 'Three tables: Book, Member, Loan (junction)',
         },
       },
     ],
@@ -385,572 +496,379 @@ Partial Participation (optional):
 
 
   // ============================================================
-  // 5. SQL — ALL COMMANDS
+  // 4. DDL
   // ============================================================
-  sql: {
-    title: 'SQL — Structured Query Language',
-    why: 'SQL is tested in every technical interview. From startups to FAANG. You must write queries fluently — not just know syntax, but understand what each clause does and in what order they execute.',
-
+  ddl: {
+    title: 'DDL — Data Definition Language',
+    why: 'DDL commands define and modify the structure of database objects. Every project starts with CREATE TABLE. Interviews test whether you can design tables with proper constraints.',
     concepts: [
       {
-        name: 'SQL Command Categories',
-        body: `DDL — Data Definition Language: defines structure.
-  CREATE, ALTER, DROP, TRUNCATE, RENAME
+        name: 'What is DDL?',
+        body: `DDL (Data Definition Language) consists of SQL commands that define, modify, or drop DATABASE STRUCTURES — tables, indexes, views, schemas.
 
-DML — Data Manipulation Language: manipulates data.
-  SELECT, INSERT, UPDATE, DELETE
+DDL commands are auto-committed — they cannot be rolled back in most databases.
 
-DCL — Data Control Language: access control.
-  GRANT, REVOKE
-
-TCL — Transaction Control Language: manages transactions.
-  COMMIT, ROLLBACK, SAVEPOINT
-
-DQL — Data Query Language (subset of DML):
-  SELECT (sometimes classified separately)`,
+Commands: CREATE, ALTER, DROP, TRUNCATE, RENAME`,
       },
       {
-        name: 'SELECT — Basic Querying',
-        body: `The most used SQL command. Retrieves data from one or more tables.
+        name: 'CREATE',
+        body: `Creates a new database, table, view, or index.
 
-Clause execution ORDER (not writing order):
-  FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+CREATE TABLE syntax:
+  CREATE TABLE table_name (
+    column_name datatype constraints,
+    ...
+    table_constraints
+  );
 
-Writing order vs Execution order is a common interview trick.
-You write SELECT first, but the DB executes FROM first.
+Common data types:
+  INT / BIGINT: whole numbers
+  VARCHAR(n): variable-length string up to n chars
+  CHAR(n): fixed-length string
+  DECIMAL(p,s): exact decimal (p=total digits, s=decimal places)
+  DATE: YYYY-MM-DD
+  DATETIME / TIMESTAMP: date and time
+  BOOLEAN: true/false
+  TEXT: long strings`,
+        code: `-- Create database
+CREATE DATABASE university;
+USE university;
 
-Edge Case:
-  SELECT * is fine for exploration but bad in production — fetches unnecessary columns, slows query.
-  Column aliases (AS) defined in SELECT are NOT available in WHERE clause — because WHERE runs before SELECT.`,
-        code: `-- Basic select
-SELECT Name, Age FROM Student;
+-- Create table with constraints
+CREATE TABLE Student (
+    student_id  INT           NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(100)  NOT NULL,
+    email       VARCHAR(150)  UNIQUE NOT NULL,
+    age         INT           CHECK (age >= 17 AND age <= 60),
+    branch      VARCHAR(50)   DEFAULT 'CSE',
+    enrolled_on DATE,
+    PRIMARY KEY (student_id)
+);
 
--- All columns
-SELECT * FROM Student;
-
--- With alias
-SELECT Name AS StudentName, Age AS StudentAge FROM Student;
-
--- Distinct values
-SELECT DISTINCT Department FROM Employee;
-
--- With condition
-SELECT * FROM Employee WHERE Salary > 50000;
-
--- Sorted
-SELECT * FROM Employee ORDER BY Salary DESC;
-
--- Limit results
-SELECT * FROM Employee ORDER BY Salary DESC LIMIT 5;`,
+-- Create table with composite PK and FK
+CREATE TABLE Enrollment (
+    student_id  INT NOT NULL,
+    course_id   INT NOT NULL,
+    grade       CHAR(2),
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id) REFERENCES Student(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id)  REFERENCES Course(course_id)
+);`,
       },
       {
-        name: 'WHERE Clause',
-        body: `Filters rows BEFORE grouping or aggregation.
-Supports: =, !=, <, >, <=, >=, BETWEEN, IN, NOT IN, LIKE, IS NULL, IS NOT NULL, AND, OR, NOT.
+        name: 'ALTER',
+        body: `Modifies an existing table structure — add/drop columns, modify data types, add/remove constraints.`,
+        code: `-- Add a new column
+ALTER TABLE Student ADD COLUMN phone VARCHAR(15);
 
-LIKE patterns:
-  % → zero or more characters
-  _ → exactly one character
+-- Drop a column
+ALTER TABLE Student DROP COLUMN phone;
 
-Edge Case:
-  NULL comparisons: WHERE col = NULL is WRONG — always use IS NULL or IS NOT NULL.
-  BETWEEN is inclusive on both ends: BETWEEN 10 AND 20 includes 10 and 20.`,
-        code: `-- Comparison
-SELECT * FROM Employee WHERE Department = 'IT';
+-- Modify data type of a column
+ALTER TABLE Student MODIFY COLUMN age TINYINT;
 
--- Range
-SELECT * FROM Employee WHERE Salary BETWEEN 30000 AND 70000;
+-- Rename a column (MySQL 8+)
+ALTER TABLE Student RENAME COLUMN enrolled_on TO join_date;
 
--- List membership
-SELECT * FROM Employee WHERE Department IN ('IT', 'HR', 'Finance');
+-- Add a constraint after table creation
+ALTER TABLE Student ADD CONSTRAINT chk_age CHECK (age >= 17);
 
--- Pattern matching
-SELECT * FROM Student WHERE Name LIKE 'A%';      -- starts with A
-SELECT * FROM Student WHERE Name LIKE '_o%';     -- second letter is 'o'
-
--- NULL check
-SELECT * FROM Employee WHERE ManagerID IS NULL;  -- top-level employees
-
--- Compound conditions
-SELECT * FROM Employee WHERE Department = 'IT' AND Salary > 60000;`,
+-- Drop a constraint
+ALTER TABLE Student DROP CHECK chk_age;`,
       },
       {
-        name: 'GROUP BY & HAVING',
-        body: `GROUP BY: groups rows with the same column value. Used with aggregate functions.
-Aggregate functions: COUNT(), SUM(), AVG(), MIN(), MAX().
+        name: 'DROP vs TRUNCATE',
+        body: `DROP TABLE: removes the entire table — structure AND all data. Cannot be rolled back.
+TRUNCATE TABLE: removes ALL rows from a table but KEEPS the table structure. Faster than DELETE.
 
-HAVING: filters GROUPS (like WHERE but for groups, runs AFTER GROUP BY).
+Key differences:
+  Feature          | DROP            | TRUNCATE            | DELETE
+  ─────────────────|─────────────────|─────────────────────|──────────────
+  Removes          | Table + data    | All rows only       | Specific rows
+  Structure kept   | No              | Yes                 | Yes
+  Rollback         | No (auto-commit)| No (auto-commit)    | Yes
+  Triggers fired   | No              | No                  | Yes
+  WHERE clause     | N/A             | Not supported       | Supported
+  Speed            | Fast            | Very fast           | Slow (logged)`,
+        code: `-- Drop the entire table
+DROP TABLE Enrollment;
 
-Key difference:
-  WHERE  → filters individual rows (before grouping)
-  HAVING → filters groups (after grouping)
+-- Remove all rows but keep table
+TRUNCATE TABLE TempLogs;
 
-Edge Case:
-  Every column in SELECT must either be in GROUP BY or inside an aggregate function.
-  Violating this rule causes an error in strict SQL mode.`,
-        code: `-- Count employees per department
-SELECT Department, COUNT(*) AS EmpCount
-FROM Employee
-GROUP BY Department;
-
--- Average salary per department
-SELECT Department, AVG(Salary) AS AvgSal
-FROM Employee
-GROUP BY Department;
-
--- Departments with more than 5 employees (HAVING)
-SELECT Department, COUNT(*) AS EmpCount
-FROM Employee
-GROUP BY Department
-HAVING COUNT(*) > 5;
-
--- WHERE vs HAVING together
-SELECT Department, AVG(Salary)
-FROM Employee
-WHERE Salary > 20000           -- filter rows first
-GROUP BY Department
-HAVING AVG(Salary) > 50000;   -- then filter groups`,
+-- DROP with IF EXISTS (avoids error if table doesn't exist)
+DROP TABLE IF EXISTS OldBackup;`,
       },
+    ],
+    freqTypes: [
       {
-        name: 'ORDER BY',
-        body: `Sorts the result set. Runs after SELECT.
-  ASC  → ascending (default)
-  DESC → descending
+        type: 'Difference between DROP, TRUNCATE, DELETE',
+        approach: 'Focus on: what is removed, rollback, performance, triggers.',
+        example: {
+          q: 'Which is faster — TRUNCATE or DELETE for removing all rows?',
+          steps: ['TRUNCATE deallocates entire data pages — minimal logging', 'DELETE logs each row deletion — much slower for large tables', 'TRUNCATE does not fire row-level triggers', 'TRUNCATE cannot be rolled back in most databases'],
+          answer: 'TRUNCATE is significantly faster but irreversible and does not fire triggers.',
+        },
+      },
+    ],
+  },
 
-Can sort by multiple columns: primary sort, then secondary sort for ties.
+  // ============================================================
+  // 5. DML
+  // ============================================================
+  dml: {
+    title: 'DML — Data Manipulation Language',
+    why: 'DML is what you use every day. INSERT, UPDATE, DELETE, SELECT are the four most-used SQL operations in any application. Interviews test edge cases, NULL handling, and correct WHERE clause usage.',
+    concepts: [
+      {
+        name: 'What is DML?',
+        body: `DML (Data Manipulation Language) commands manipulate the DATA inside tables.
 
-Edge Case:
-  NULLs sort FIRST in ASC order in PostgreSQL, LAST in MySQL — behavior varies by database.
-  ORDER BY column alias works (because ORDER BY runs after SELECT).`,
-        code: `-- Sort by salary descending
-SELECT Name, Salary FROM Employee ORDER BY Salary DESC;
+Commands: INSERT, UPDATE, DELETE, SELECT
+(SELECT is sometimes classified separately as DQL — Data Query Language)
 
--- Sort by department ascending, then salary descending
-SELECT Name, Department, Salary
-FROM Employee
-ORDER BY Department ASC, Salary DESC;
-
--- Sort by column position (1-indexed)
-SELECT Name, Salary FROM Employee ORDER BY 2 DESC;  -- 2 = Salary column`,
+Unlike DDL, DML operations CAN be rolled back within a transaction.`,
       },
       {
         name: 'INSERT',
-        body: `Adds new rows to a table.
+        body: `Adds new rows into a table.`,
+        code: `-- Insert a single row (explicit column names — recommended)
+INSERT INTO Student (name, email, age, branch)
+VALUES ('Alice', 'alice@mail.com', 20, 'CSE');
 
-Edge Case:
-  Inserting without specifying column names relies on column order — dangerous if table schema changes.
-  Always specify column names explicitly.
-  Inserting a PK that already exists → DUPLICATE KEY error.
-  Inserting NULL into a NOT NULL column → constraint violation error.`,
-        code: `-- Insert with column names (recommended)
-INSERT INTO Student (RollNo, Name, Email, Age)
-VALUES (1, 'Alice', 'alice@mail.com', 20);
+-- Insert multiple rows at once
+INSERT INTO Student (name, email, age, branch)
+VALUES
+  ('Bob',   'bob@mail.com',   22, 'ECE'),
+  ('Carol', 'carol@mail.com', 21, 'MECH');
 
--- Insert multiple rows
-INSERT INTO Student (RollNo, Name, Age)
-VALUES (2, 'Bob', 21),
-       (3, 'Charlie', 19);
-
--- Insert from another table
-INSERT INTO ArchivedStudents
-SELECT * FROM Student WHERE GraduationYear < 2020;`,
+-- Insert using values from another table
+INSERT INTO ArchivedStudents (name, email)
+SELECT name, email FROM Student WHERE age > 25;`,
       },
       {
         name: 'UPDATE',
-        body: `Modifies existing rows.
+        body: `Modifies existing rows. ALWAYS use a WHERE clause — without it, ALL rows get updated!`,
+        code: `-- Update a specific row
+UPDATE Student
+SET branch = 'IT', age = 21
+WHERE student_id = 3;
 
-Edge Case:
-  UPDATE without WHERE updates ALL rows in the table — very dangerous.
-  Always double-check WHERE condition before running UPDATE in production.
-  Use a SELECT with the same WHERE first to preview which rows will be affected.`,
-        code: `-- Update specific row
-UPDATE Employee SET Salary = 75000 WHERE EmpID = 101;
+-- Update based on a condition
+UPDATE Student
+SET grade = 'Pass'
+WHERE marks >= 40;
 
--- Update multiple columns
-UPDATE Employee
-SET Salary = 80000, Department = 'IT'
-WHERE EmpID = 102;
-
--- Update based on condition
-UPDATE Employee SET Salary = Salary * 1.10
-WHERE Department = 'IT';    -- 10% raise for IT
-
--- DANGEROUS (no WHERE — updates all rows)
-UPDATE Employee SET Salary = 0;   -- DO NOT DO THIS`,
+-- DANGEROUS: no WHERE — updates EVERY row!
+UPDATE Student SET branch = 'CSE';  -- Don't do this accidentally`,
       },
       {
         name: 'DELETE',
-        body: `Removes rows from a table.
-
-DELETE vs TRUNCATE:
-  DELETE: removes rows one by one, fires triggers, can be rolled back, can have WHERE.
-  TRUNCATE: removes ALL rows at once, faster, cannot be rolled back in most DBs, no triggers.
-
-Edge Case:
-  DELETE without WHERE → deletes ALL rows (table remains, just empty).
-  Deleting a row that is referenced by a FK in another table → FK constraint error (unless CASCADE set).`,
-        code: `-- Delete specific row
-DELETE FROM Student WHERE RollNo = 3;
+        body: `Removes specific rows. Always use WHERE unless you intentionally want to empty the table.`,
+        code: `-- Delete a specific row
+DELETE FROM Student WHERE student_id = 5;
 
 -- Delete based on condition
-DELETE FROM Employee WHERE Department = 'HR' AND Salary < 20000;
+DELETE FROM Student WHERE age < 18;
 
--- Delete all rows (dangerous — no WHERE)
-DELETE FROM TempTable;
-
--- Truncate (faster delete all, no rollback)
-TRUNCATE TABLE TempTable;`,
+-- Delete all rows (but table remains)
+DELETE FROM Student;
+-- (use TRUNCATE instead for this — much faster)`,
       },
       {
-        name: 'DDL — CREATE, ALTER, DROP',
-        body: `CREATE TABLE: defines a new table with columns, types, and constraints.
-ALTER TABLE: modifies existing table — add/drop/modify columns, add constraints.
-DROP TABLE: permanently deletes the table and all its data.
+        name: 'NULL Handling',
+        body: `NULL means "unknown" or "not applicable" — it is NOT zero or empty string.
 
-Edge Case:
-  DROP TABLE cannot be rolled back in most databases (DDL is auto-committed).
-  ALTER TABLE on a large table can be slow — it may lock the table during modification.`,
-        code: `-- CREATE TABLE
-CREATE TABLE Student (
-    RollNo    INT PRIMARY KEY,
-    Name      VARCHAR(100) NOT NULL,
-    Email     VARCHAR(150) UNIQUE,
-    Age       INT CHECK (Age >= 18),
-    Dept      VARCHAR(50) DEFAULT 'Undecided'
-);
+Rules:
+  • Any arithmetic with NULL = NULL  (NULL + 5 = NULL)
+  • Any comparison with NULL = UNKNOWN  (NULL = NULL is UNKNOWN, not TRUE)
+  • Use IS NULL or IS NOT NULL — never = NULL
 
--- ALTER: add column
-ALTER TABLE Student ADD COLUMN PhoneNo VARCHAR(15);
+Functions:
+  IFNULL(col, default): returns default if col is NULL
+  COALESCE(a, b, c): returns first non-null value`,
+        code: `-- Find students with no email recorded
+SELECT name FROM Student WHERE email IS NULL;
 
--- ALTER: modify column type
-ALTER TABLE Student MODIFY COLUMN Name VARCHAR(200);
+-- Replace NULL with a default in output
+SELECT name, IFNULL(phone, 'Not provided') AS phone FROM Student;
 
--- ALTER: drop column
-ALTER TABLE Student DROP COLUMN PhoneNo;
+-- COALESCE: first non-null wins
+SELECT COALESCE(mobile, phone, 'No contact') AS contact FROM Student;
 
--- ALTER: add constraint
-ALTER TABLE Student ADD CONSTRAINT chk_age CHECK (Age < 100);
+-- NULL in arithmetic
+SELECT 5 + NULL;  -- Result: NULL
+SELECT 5 = NULL;  -- Result: NULL (not TRUE or FALSE!)`,
+      },
+    ],
+    freqTypes: [
+      {
+        type: 'Update without WHERE — what happens?',
+        approach: 'Explain that ALL rows get updated — common dangerous mistake.',
+        example: {
+          q: 'What does UPDATE Employee SET salary = 50000; do?',
+          steps: ['No WHERE clause is specified', 'ALL rows in Employee table are updated', 'Every employee now has salary = 50000', 'This cannot be undone unless inside an explicit transaction'],
+          answer: 'Sets salary = 50000 for every employee. Always add WHERE clause.',
+        },
+      },
+    ],
+  },
 
--- DROP TABLE
-DROP TABLE Student;
 
--- DROP only if it exists (safe)
-DROP TABLE IF EXISTS Student;`,
+  // ============================================================
+  // 6. QUERIES (SELECT)
+  // ============================================================
+  queries: {
+    title: 'Queries — SELECT',
+    why: 'SELECT is the most-used SQL command. Interviewers test filtering, ordering, grouping, aggregate functions, and HAVING vs WHERE. You must write correct queries quickly.',
+    concepts: [
+      {
+        name: 'Basic SELECT',
+        body: `The SELECT statement retrieves data from one or more tables.
+
+SELECT clause order (mandatory — must be in this order):
+  SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT
+
+Logical processing order (how database actually executes):
+  FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`,
+        code: `-- Select all columns
+SELECT * FROM Student;
+
+-- Select specific columns
+SELECT name, email, branch FROM Student;
+
+-- Select with alias (rename column in output)
+SELECT name AS student_name, age AS student_age FROM Student;
+
+-- Select with expression
+SELECT name, salary * 1.10 AS increased_salary FROM Employee;
+
+-- Select distinct values (remove duplicates)
+SELECT DISTINCT branch FROM Student;`,
       },
       {
-        name: 'JOINS — All Types',
-        body: `Joins combine rows from two or more tables based on a related column.
+        name: 'WHERE Clause',
+        body: `WHERE filters rows BEFORE grouping. It uses boolean conditions.
 
-INNER JOIN : returns rows where there is a MATCH in BOTH tables.
-LEFT JOIN  : returns ALL rows from left table + matched rows from right. Non-matches → NULL on right.
-RIGHT JOIN : returns ALL rows from right table + matched rows from left. Non-matches → NULL on left.
-FULL JOIN  : returns ALL rows from BOTH tables. Non-matches → NULL on the other side.
-SELF JOIN  : joins a table with ITSELF. Used for hierarchical data.
-CROSS JOIN : Cartesian product — every row of A with every row of B. O(n×m) rows.
+Operators:
+  =, !=, <>, <, >, <=, >=
+  BETWEEN x AND y: inclusive range
+  IN (a, b, c): matches any value in list
+  LIKE: pattern matching ('A%' = starts with A, '%a' = ends with a, '%ab%' = contains ab)
+  IS NULL / IS NOT NULL
+  AND, OR, NOT`,
+        code: `-- Simple filter
+SELECT name FROM Student WHERE branch = 'CSE';
 
-Edge Case:
-  INNER JOIN is the most common and most performant.
-  LEFT JOIN with WHERE right.col IS NULL → finds rows in left table that have NO match in right table (anti-join).
-  FULL OUTER JOIN is not supported in MySQL — simulate with UNION of LEFT and RIGHT JOIN.`,
-        ascii: `Tables:
-Employee              Department
-┌───┬──────┬───────┐  ┌───────┬──────────┐
-│ID │Name  │DeptID │  │DeptID │DeptName  │
-├───┼──────┼───────┤  ├───────┼──────────┤
-│ 1 │Alice │  10   │  │  10   │IT        │
-│ 2 │Bob   │  20   │  │  20   │HR        │
-│ 3 │Charlie│ 30   │  │  40   │Finance   │ ← no employee
-│ 4 │Dave  │ NULL  │
-└───┴──────┴───────┘
+-- Range filter
+SELECT name, salary FROM Employee WHERE salary BETWEEN 30000 AND 60000;
 
-INNER JOIN: Alice-IT, Bob-HR       (Charlie and Finance excluded — no match)
-LEFT JOIN:  Alice-IT, Bob-HR, Charlie-NULL, Dave-NULL
-RIGHT JOIN: Alice-IT, Bob-HR, NULL-Finance
-FULL JOIN:  Alice-IT, Bob-HR, Charlie-NULL, Dave-NULL, NULL-Finance`,
-        code: `-- INNER JOIN
-SELECT E.Name, D.DeptName
-FROM Employee E
-INNER JOIN Department D ON E.DeptID = D.DeptID;
+-- Multiple values
+SELECT name FROM Student WHERE branch IN ('CSE', 'IT', 'ECE');
 
--- LEFT JOIN
-SELECT E.Name, D.DeptName
-FROM Employee E
-LEFT JOIN Department D ON E.DeptID = D.DeptID;
+-- Pattern match
+SELECT name FROM Student WHERE name LIKE 'A%';      -- starts with A
+SELECT name FROM Student WHERE email LIKE '%@gmail.com'; -- gmail users
 
--- RIGHT JOIN
-SELECT E.Name, D.DeptName
-FROM Employee E
-RIGHT JOIN Department D ON E.DeptID = D.DeptID;
-
--- FULL OUTER JOIN (MySQL workaround)
-SELECT E.Name, D.DeptName
-FROM Employee E
-LEFT JOIN Department D ON E.DeptID = D.DeptID
-UNION
-SELECT E.Name, D.DeptName
-FROM Employee E
-RIGHT JOIN Department D ON E.DeptID = D.DeptID;
-
--- SELF JOIN: Find employees and their managers
-SELECT E.Name AS Employee, M.Name AS Manager
-FROM Employee E
-LEFT JOIN Employee M ON E.ManagerID = M.EmpID;
-
--- Anti-join: employees with no department
-SELECT E.Name
-FROM Employee E
-LEFT JOIN Department D ON E.DeptID = D.DeptID
-WHERE D.DeptID IS NULL;`,
+-- Combined conditions
+SELECT name FROM Student
+WHERE branch = 'CSE' AND age >= 20 AND email IS NOT NULL;`,
       },
       {
-        name: 'Subqueries',
-        body: `A subquery is a query nested inside another query.
+        name: 'ORDER BY and LIMIT',
+        body: `ORDER BY: sorts the result.
+  ASC = ascending (default), DESC = descending.
+  Can sort on multiple columns.
 
-Types:
-  Scalar subquery    : returns single value. Used in SELECT, WHERE.
-  Row subquery       : returns one row. Used in WHERE with row comparison.
-  Column subquery    : returns one column. Used with IN, NOT IN, ANY, ALL.
-  Table subquery     : returns a table. Used in FROM clause (derived table).
-  Correlated subquery: references outer query. Runs once per outer row. Slower.
+LIMIT: restricts how many rows are returned.
+  LIMIT n: first n rows
+  LIMIT offset, n: skip offset rows, return next n`,
+        code: `-- Sort by salary descending
+SELECT name, salary FROM Employee ORDER BY salary DESC;
 
-Edge Case:
-  Correlated subquery is O(n×m) — runs the inner query for each row of the outer query.
-  Often replaceable with a JOIN, which is faster.
-  Subquery in FROM clause must always have an alias.`,
-        code: `-- Scalar: find employees earning more than average salary
-SELECT Name, Salary
-FROM Employee
-WHERE Salary > (SELECT AVG(Salary) FROM Employee);
+-- Sort by branch then name
+SELECT * FROM Student ORDER BY branch ASC, name ASC;
 
--- IN: find employees in IT or HR departments
-SELECT Name FROM Employee
-WHERE DeptID IN (
-    SELECT DeptID FROM Department
-    WHERE DeptName IN ('IT', 'HR')
-);
+-- Top 5 highest paid employees
+SELECT name, salary FROM Employee ORDER BY salary DESC LIMIT 5;
 
--- Correlated: for each employee, check if any colleague earns more
-SELECT Name, Salary
-FROM Employee E1
-WHERE Salary < (
-    SELECT MAX(Salary) FROM Employee E2
-    WHERE E1.DeptID = E2.DeptID   -- references outer query
-);
-
--- Derived table (subquery in FROM)
-SELECT dept_avg.DeptID, dept_avg.AvgSal
-FROM (
-    SELECT DeptID, AVG(Salary) AS AvgSal
-    FROM Employee
-    GROUP BY DeptID
-) AS dept_avg                      -- alias required
-WHERE dept_avg.AvgSal > 50000;`,
-      },
-      {
-        name: 'Views',
-        body: `A view is a virtual table created from a SELECT query.
-The view does NOT store data — it stores the query definition.
-Every time you query the view, the underlying SELECT runs.
-
-Uses:
-  - Simplify complex queries (reuse them as a table)
-  - Restrict access (expose only certain columns/rows to users)
-  - Logical data independence
-
-Edge Case:
-  Updatable views: simple views (single table, no GROUP BY, no DISTINCT) can support INSERT/UPDATE/DELETE.
-  Complex views (joins, aggregates) are NOT updatable.
-  Materialized Views (PostgreSQL): store the actual result — must be manually refreshed. Faster reads.`,
-        code: `-- Create a view
-CREATE VIEW IT_Employees AS
-SELECT EmpID, Name, Salary
-FROM Employee
-WHERE Department = 'IT';
-
--- Query the view (like a table)
-SELECT * FROM IT_Employees WHERE Salary > 60000;
-
--- Update through view (only for simple views)
-UPDATE IT_Employees SET Salary = 75000 WHERE EmpID = 5;
-
--- Drop view
-DROP VIEW IT_Employees;`,
-      },
-      {
-        name: 'Stored Procedures & Functions',
-        body: `Stored Procedure: a saved block of SQL code that can be executed by name.
-  - Can have IN, OUT, INOUT parameters
-  - Does NOT have to return a value
-  - Can perform INSERT, UPDATE, DELETE
-
-Function: similar but MUST return a value. Used inside SELECT queries.
-
-Advantages:
-  - Reusability
-  - Reduced network traffic (send one call, not many queries)
-  - Security (grant access to procedure, not underlying tables)
-
-Edge Case:
-  Stored procedures are DB-specific (MySQL syntax differs from Oracle/PostgreSQL).
-  Over-using stored procedures makes business logic hard to maintain and test.`,
-        code: `-- Stored Procedure (MySQL)
-DELIMITER $$
-CREATE PROCEDURE GetEmployeesByDept(IN dept_name VARCHAR(50))
-BEGIN
-    SELECT * FROM Employee
-    WHERE Department = dept_name;
-END $$
-DELIMITER ;
-
--- Call procedure
-CALL GetEmployeesByDept('IT');
-
--- Function
-DELIMITER $$
-CREATE FUNCTION GetSalaryGrade(sal INT) RETURNS VARCHAR(10)
-BEGIN
-    IF sal > 80000 THEN RETURN 'A';
-    ELSEIF sal > 50000 THEN RETURN 'B';
-    ELSE RETURN 'C';
-    END IF;
-END $$
-DELIMITER ;
-
--- Use function in SELECT
-SELECT Name, GetSalaryGrade(Salary) AS Grade FROM Employee;`,
-      },
-      {
-        name: 'Triggers',
-        body: `A trigger is a stored procedure that automatically executes when a specified event occurs on a table.
-
-Events: INSERT, UPDATE, DELETE
-Timing: BEFORE or AFTER the event
-
-Use cases:
-  - Audit logging
-  - Enforcing complex business rules
-  - Auto-updating related tables
-
-Edge Case:
-  Triggers can cause recursive triggering — trigger A fires trigger B which fires trigger A again → infinite loop.
-  Triggers are hidden side effects — hard to debug.
-  Avoid triggers for simple constraints — use CHECK constraints instead.`,
-        code: `-- Trigger: log every salary update
-CREATE TABLE SalaryLog (
-    EmpID INT, OldSalary INT, NewSalary INT, ChangedAt DATETIME
-);
-
-DELIMITER $$
-CREATE TRIGGER AfterSalaryUpdate
-AFTER UPDATE ON Employee
-FOR EACH ROW
-BEGIN
-    IF OLD.Salary != NEW.Salary THEN
-        INSERT INTO SalaryLog
-        VALUES (OLD.EmpID, OLD.Salary, NEW.Salary, NOW());
-    END IF;
-END $$
-DELIMITER ;`,
+-- Pagination: page 2, 10 rows per page
+SELECT * FROM Student ORDER BY student_id LIMIT 10 OFFSET 10;`,
       },
       {
         name: 'Aggregate Functions',
-        body: `Operate on a set of rows and return a single value.
+        body: `Aggregate functions compute a single value from a set of rows.
 
-COUNT(*) : counts all rows including NULLs
-COUNT(col): counts non-NULL values in that column
-SUM(col) : total of numeric column
-AVG(col) : average (ignores NULLs)
-MIN(col) : minimum value
-MAX(col) : maximum value
+COUNT(col): number of non-null values. COUNT(*) = total rows.
+SUM(col):   total sum of numeric column.
+AVG(col):   average of numeric column.
+MAX(col):   maximum value.
+MIN(col):   minimum value.
 
-Edge Case:
-  AVG ignores NULL — AVG(10, NULL, 20) = 15, not 10.
-  COUNT(*) vs COUNT(col): if col has NULLs, COUNT(col) < COUNT(*).
-  Can be used with DISTINCT: COUNT(DISTINCT col) counts unique non-null values.`,
-        code: `SELECT
-    COUNT(*)           AS TotalEmployees,
-    COUNT(ManagerID)   AS EmployeesWithManager,   -- excludes NULLs
-    SUM(Salary)        AS TotalPayroll,
-    AVG(Salary)        AS AverageSalary,
-    MIN(Salary)        AS LowestSalary,
-    MAX(Salary)        AS HighestSalary,
-    COUNT(DISTINCT Department) AS UniqueDepts
-FROM Employee;`,
+These are used with GROUP BY to compute per-group statistics.`,
+        code: `-- Total number of students
+SELECT COUNT(*) AS total_students FROM Student;
+
+-- Count students in each branch
+SELECT branch, COUNT(*) AS count FROM Student GROUP BY branch;
+
+-- Average salary by department
+SELECT dept, AVG(salary) AS avg_salary FROM Employee GROUP BY dept;
+
+-- Highest and lowest salary
+SELECT MAX(salary) AS max_sal, MIN(salary) AS min_sal FROM Employee;
+
+-- Total sales per product
+SELECT product_id, SUM(quantity) AS total_sold FROM Orders GROUP BY product_id;`,
       },
       {
-        name: 'Window Functions',
-        body: `Window functions perform calculations across a set of related rows (a "window") without collapsing rows like GROUP BY does.
+        name: 'GROUP BY and HAVING',
+        body: `GROUP BY: groups rows with the same value in specified columns. Used with aggregate functions.
+HAVING: filters GROUPS (like WHERE but after grouping).
 
-Common window functions:
-  ROW_NUMBER()  : unique row number in each partition
-  RANK()        : rank with gaps (1,2,2,4)
-  DENSE_RANK()  : rank without gaps (1,2,2,3)
-  NTILE(n)      : divides rows into n equal buckets
-  LAG(col, n)   : value of col from n rows before current
-  LEAD(col, n)  : value of col from n rows after current
-  SUM/AVG OVER(): running total or moving average
+Key rule:
+  WHERE filters INDIVIDUAL ROWS before grouping.
+  HAVING filters GROUPS after grouping.
+  You cannot use aggregate functions in WHERE — use HAVING.`,
+        code: `-- Branches with more than 50 students
+SELECT branch, COUNT(*) AS count
+FROM Student
+GROUP BY branch
+HAVING COUNT(*) > 50;
 
-Syntax: function() OVER (PARTITION BY col ORDER BY col)
+-- Departments where avg salary > 60000
+SELECT dept, AVG(salary) AS avg_sal
+FROM Employee
+GROUP BY dept
+HAVING AVG(salary) > 60000;
 
-Edge Case:
-  ROW_NUMBER always gives unique numbers even for ties.
-  RANK gives same rank to ties but skips next ranks (1,1,3).
-  DENSE_RANK gives same rank to ties without skipping (1,1,2).`,
-        code: `-- Rank employees by salary within each department
-SELECT Name, Department, Salary,
-    RANK() OVER (PARTITION BY Department ORDER BY Salary DESC) AS Rank,
-    DENSE_RANK() OVER (PARTITION BY Department ORDER BY Salary DESC) AS DenseRank,
-    ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) AS RowNum
-FROM Employee;
-
--- Running total of salary
-SELECT Name, Salary,
-    SUM(Salary) OVER (ORDER BY EmpID) AS RunningTotal
-FROM Employee;
-
--- Compare with previous row (salary difference)
-SELECT Name, Salary,
-    LAG(Salary, 1) OVER (ORDER BY EmpID) AS PrevSalary,
-    Salary - LAG(Salary, 1) OVER (ORDER BY EmpID) AS Difference
-FROM Employee;
-
--- Top 1 employee per department
-SELECT * FROM (
-    SELECT *, ROW_NUMBER() OVER (PARTITION BY Department ORDER BY Salary DESC) AS rn
-    FROM Employee
-) ranked WHERE rn = 1;`,
+-- Wrong: aggregate in WHERE
+SELECT dept FROM Employee WHERE AVG(salary) > 50000; -- ERROR!
+-- Correct: use HAVING
+SELECT dept FROM Employee GROUP BY dept HAVING AVG(salary) > 50000;`,
       },
     ],
-
+    formulas: [
+      { label: 'SELECT execution order', formula: 'FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT' },
+      { label: 'WHERE vs HAVING', formula: 'WHERE: filters rows (before GROUP BY). HAVING: filters groups (after GROUP BY).' },
+    ],
     freqTypes: [
       {
-        type: 'Find Nth Highest Salary',
-        approach: 'Use DENSE_RANK window function or subquery with LIMIT/OFFSET.',
+        type: 'Find second highest salary',
+        approach: 'Use LIMIT/OFFSET or subquery with MAX.',
         example: {
-          q: 'Find the 3rd highest salary from Employee table.',
-          code: `-- Method 1: Window function (preferred)
-SELECT Salary FROM (
-    SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) AS rnk
-    FROM Employee
-) ranked WHERE rnk = 3;
-
--- Method 2: Subquery
-SELECT DISTINCT Salary FROM Employee
-ORDER BY Salary DESC
-LIMIT 1 OFFSET 2;     -- skip top 2, take next`,
-          answer: 'Use DENSE_RANK for correctness with duplicates.',
+          q: 'Find the second highest salary from Employee table',
+          steps: ['Method 1: SELECT MAX(salary) FROM Employee WHERE salary < (SELECT MAX(salary) FROM Employee)', 'Method 2: SELECT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1', 'Method 3: Use DENSE_RANK() window function'],
+          answer: 'Subquery or LIMIT+OFFSET both work.',
         },
       },
       {
-        type: 'Find Duplicate Records',
-        approach: 'GROUP BY the column, HAVING COUNT > 1.',
+        type: 'Count employees per department with at least 5 employees',
+        approach: 'GROUP BY department, use HAVING to filter groups.',
         example: {
-          q: 'Find all duplicate emails in the Employee table.',
-          code: `SELECT Email, COUNT(*) AS cnt
-FROM Employee
-GROUP BY Email
-HAVING COUNT(*) > 1;`,
-          answer: 'Returns emails that appear more than once.',
+          q: 'Which departments have at least 5 employees?',
+          steps: ['SELECT dept, COUNT(*) FROM Employee GROUP BY dept HAVING COUNT(*) >= 5'],
+          answer: 'Departments with employee count ≥ 5.',
         },
       },
     ],
@@ -958,168 +876,818 @@ HAVING COUNT(*) > 1;`,
 
 
   // ============================================================
-  // 6. NORMALIZATION
+  // 7. JOINS
+  // ============================================================
+  joins: {
+    title: 'Joins',
+    why: 'Joins combine data from multiple tables. This is the most-tested SQL topic in interviews. You must visually understand INNER, LEFT, RIGHT, FULL, CROSS, and SELF joins and know when to use each.',
+    concepts: [
+      {
+        name: 'What is a Join?',
+        body: `A JOIN combines rows from two or more tables based on a related column between them.
+
+Without joins, you'd need to run multiple queries and combine results manually.
+With joins, you get one result set from multiple tables in a single query.
+
+Tables we'll use throughout:
+  Employee: emp_id, name, dept_id, salary
+  Department: dept_id, dept_name, location
+
+Join condition: Employee.dept_id = Department.dept_id`,
+        ascii: `Employee Table:            Department Table:
+┌────────┬───────┬─────────┐  ┌─────────┬──────────┬──────────┐
+│ emp_id │ name  │ dept_id │  │ dept_id │ dept_name│ location │
+├────────┼───────┼─────────┤  ├─────────┼──────────┼──────────┤
+│  1     │ Alice │    10   │  │   10    │ Finance  │ Mumbai   │
+│  2     │ Bob   │    20   │  │   20    │ HR       │ Delhi    │
+│  3     │ Carol │    10   │  │   30    │ IT       │ Bangalore│
+│  4     │ Dave  │  NULL   │  └─────────┴──────────┴──────────┘
+└────────┴───────┴─────────┘
+  Dave has no department. Dept 30 (IT) has no employees.`,
+      },
+      {
+        name: 'INNER JOIN',
+        body: `Returns ONLY rows that have matching values in BOTH tables.
+Rows with no match on either side are excluded.
+
+Use when: you only care about rows that exist in both tables.`,
+        ascii: `INNER JOIN result (Employee INNER JOIN Department):
+
+┌────────┬───────┬──────────┬──────────┐
+│ emp_id │ name  │ dept_name│ location │
+├────────┼───────┼──────────┼──────────┤
+│  1     │ Alice │ Finance  │ Mumbai   │
+│  2     │ Bob   │ HR       │ Delhi    │
+│  3     │ Carol │ Finance  │ Mumbai   │
+└────────┴───────┴──────────┴──────────┘
+
+Dave excluded (dept_id = NULL, no match)
+IT department excluded (no employees)`,
+        code: `SELECT e.emp_id, e.name, d.dept_name, d.location
+FROM Employee e
+INNER JOIN Department d ON e.dept_id = d.dept_id;`,
+      },
+      {
+        name: 'LEFT JOIN (LEFT OUTER JOIN)',
+        body: `Returns ALL rows from the LEFT table, and matched rows from the RIGHT table.
+If no match on right side → NULL values for right table columns.
+
+Use when: you want all left-side records, even if they don't have a match.`,
+        ascii: `LEFT JOIN result (Employee LEFT JOIN Department):
+
+┌────────┬───────┬──────────┬──────────┐
+│ emp_id │ name  │ dept_name│ location │
+├────────┼───────┼──────────┼──────────┤
+│  1     │ Alice │ Finance  │ Mumbai   │
+│  2     │ Bob   │ HR       │ Delhi    │
+│  3     │ Carol │ Finance  │ Mumbai   │
+│  4     │ Dave  │  NULL    │  NULL    │ ← Dave included, NULLs for dept
+└────────┴───────┴──────────┴──────────┘
+IT department still excluded (it's on the right side)`,
+        code: `-- All employees, even those without a department
+SELECT e.emp_id, e.name, d.dept_name
+FROM Employee e
+LEFT JOIN Department d ON e.dept_id = d.dept_id;
+
+-- Find employees with NO department (orphan rows)
+SELECT e.name
+FROM Employee e
+LEFT JOIN Department d ON e.dept_id = d.dept_id
+WHERE d.dept_id IS NULL;`,
+      },
+      {
+        name: 'RIGHT JOIN (RIGHT OUTER JOIN)',
+        body: `Returns ALL rows from the RIGHT table, and matched rows from the LEFT table.
+If no match on left side → NULL for left table columns.
+
+Use when: you want all right-side records even without a match.`,
+        ascii: `RIGHT JOIN result (Employee RIGHT JOIN Department):
+
+┌────────┬───────┬──────────┬──────────┐
+│ emp_id │ name  │ dept_name│ location │
+├────────┼───────┼──────────┼──────────┤
+│  1     │ Alice │ Finance  │ Mumbai   │
+│  2     │ Bob   │ HR       │ Delhi    │
+│  3     │ Carol │ Finance  │ Mumbai   │
+│  NULL  │  NULL │ IT       │Bangalore │ ← IT included, NULLs for employees
+└────────┴───────┴──────────┴──────────┘
+Dave excluded (he's on the left side without a match)`,
+        code: `-- All departments, even empty ones
+SELECT e.name, d.dept_name
+FROM Employee e
+RIGHT JOIN Department d ON e.dept_id = d.dept_id;`,
+      },
+      {
+        name: 'FULL OUTER JOIN',
+        body: `Returns ALL rows from BOTH tables. Where no match exists, NULLs fill in.
+
+Use when: you want all data from both sides regardless of matches.
+
+Note: MySQL does not support FULL OUTER JOIN directly.
+Workaround: LEFT JOIN UNION RIGHT JOIN`,
+        ascii: `FULL OUTER JOIN result:
+
+┌────────┬───────┬──────────┐
+│ emp_id │ name  │ dept_name│
+├────────┼───────┼──────────┤
+│  1     │ Alice │ Finance  │
+│  2     │ Bob   │ HR       │
+│  3     │ Carol │ Finance  │
+│  4     │ Dave  │  NULL    │ ← unmatched employee
+│  NULL  │  NULL │ IT       │ ← unmatched department
+└────────┴───────┴──────────┘`,
+        code: `-- Full outer join in MySQL (workaround)
+SELECT e.name, d.dept_name
+FROM Employee e
+LEFT JOIN Department d ON e.dept_id = d.dept_id
+
+UNION
+
+SELECT e.name, d.dept_name
+FROM Employee e
+RIGHT JOIN Department d ON e.dept_id = d.dept_id;`,
+      },
+      {
+        name: 'CROSS JOIN',
+        body: `Returns the CARTESIAN PRODUCT — every row from left paired with every row from right.
+No ON condition needed.
+
+If left has 3 rows and right has 4 rows → result has 3 × 4 = 12 rows.
+Use carefully — can be explosive on large tables.`,
+        code: `-- Every combination of size and color
+SELECT size, color FROM Sizes CROSS JOIN Colors;
+-- If Sizes has 3 rows and Colors has 4 rows → 12 result rows`,
+      },
+      {
+        name: 'SELF JOIN',
+        body: `A table joined with ITSELF. Used to compare rows within the same table.
+
+Classic use: find employees and their managers (both are in the same Employee table).`,
+        ascii: `Employee Table:
+┌────────┬───────────┬────────────┐
+│ emp_id │ name      │ manager_id │
+├────────┼───────────┼────────────┤
+│  1     │ Alice     │   NULL     │ ← CEO, no manager
+│  2     │ Bob       │   1        │ ← reports to Alice
+│  3     │ Carol     │   1        │ ← reports to Alice
+│  4     │ Dave      │   2        │ ← reports to Bob
+└────────┴───────────┴────────────┘`,
+        code: `-- Self join: employee name and their manager name
+SELECT e.name AS employee, m.name AS manager
+FROM Employee e
+LEFT JOIN Employee m ON e.manager_id = m.emp_id;
+
+-- Result:
+-- Bob   → Alice
+-- Carol → Alice
+-- Dave  → Bob
+-- Alice → NULL (no manager)`,
+      },
+    ],
+    formulas: [
+      { label: 'INNER JOIN', formula: 'Only matching rows from both tables' },
+      { label: 'LEFT JOIN', formula: 'All left rows + matching right rows (NULL if no match)' },
+      { label: 'RIGHT JOIN', formula: 'All right rows + matching left rows (NULL if no match)' },
+      { label: 'FULL OUTER JOIN', formula: 'All rows from both sides (NULL where unmatched)' },
+      { label: 'CROSS JOIN', formula: 'Cartesian product: m × n rows' },
+      { label: 'SELF JOIN', formula: 'Table joined with itself using alias' },
+    ],
+    freqTypes: [
+      {
+        type: 'List all employees and their department names (including employees with no department)',
+        approach: 'LEFT JOIN keeps all employees, NULL shows where department is missing.',
+        example: {
+          q: 'Show all employees with department name. Show NULL if no department.',
+          steps: ['SELECT e.name, d.dept_name FROM Employee e LEFT JOIN Department d ON e.dept_id = d.dept_id'],
+          answer: 'All 4 employees shown. Dave shows NULL for dept_name.',
+        },
+      },
+      {
+        type: 'Find departments with no employees',
+        approach: 'RIGHT JOIN or LEFT JOIN with NULL check on employee side.',
+        example: {
+          q: 'Which departments have zero employees?',
+          steps: ['SELECT d.dept_name FROM Employee e RIGHT JOIN Department d ON e.dept_id = d.dept_id WHERE e.emp_id IS NULL'],
+          answer: 'IT department (no employees assigned to it).',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 8. SET OPERATIONS
+  // ============================================================
+  set_operations: {
+    title: 'Set Operations',
+    why: 'Set operations combine results of two or more SELECT queries. UNION, INTERSECT, EXCEPT are classic interview questions — you must know what each returns and their rules.',
+    concepts: [
+      {
+        name: 'Rules for Set Operations',
+        body: `All set operations require:
+  1. Same number of columns in both queries
+  2. Compatible data types in corresponding columns
+  3. Result column names come from the FIRST query
+
+Set operations work on COMPLETE ROWS — they compare full rows, not individual columns.`,
+      },
+      {
+        name: 'UNION',
+        body: `UNION combines results of two queries and REMOVES DUPLICATES.
+UNION ALL keeps ALL rows including duplicates (faster — no dedup step).
+
+Use UNION when: combining two lists that might overlap, but you want each item once.
+Use UNION ALL when: duplicates are acceptable or you need maximum performance.`,
+        ascii: `Query A result:    Query B result:    UNION result:
+┌──────────┐      ┌──────────┐      ┌──────────┐
+│ name     │      │ name     │      │ name     │
+├──────────┤      ├──────────┤      ├──────────┤
+│ Alice    │      │ Bob      │      │ Alice    │
+│ Bob      │      │ Carol    │      │ Bob      │ ← dedup
+└──────────┘      └──────────┘      │ Carol    │
+                                    └──────────┘`,
+        code: `-- Students from CSE OR IT (no duplicates)
+SELECT name FROM Student WHERE branch = 'CSE'
+UNION
+SELECT name FROM Student WHERE branch = 'IT';
+
+-- With duplicates (faster)
+SELECT name FROM CSE_Students
+UNION ALL
+SELECT name FROM IT_Students;`,
+      },
+      {
+        name: 'INTERSECT',
+        body: `INTERSECT returns only rows that appear in BOTH result sets.
+
+Use when: finding common elements between two groups.
+
+Note: MySQL does not support INTERSECT directly.
+Workaround: use INNER JOIN or IN with subquery.`,
+        ascii: `Query A:  {Alice, Bob, Carol}
+Query B:  {Bob, Carol, Dave}
+INTERSECT: {Bob, Carol}   ← only common rows`,
+        code: `-- Students enrolled in BOTH Math AND Physics
+-- Standard SQL:
+SELECT student_id FROM Enrollment WHERE course = 'Math'
+INTERSECT
+SELECT student_id FROM Enrollment WHERE course = 'Physics';
+
+-- MySQL workaround:
+SELECT student_id FROM Enrollment WHERE course = 'Math'
+AND student_id IN (
+  SELECT student_id FROM Enrollment WHERE course = 'Physics'
+);`,
+      },
+      {
+        name: 'EXCEPT (MINUS)',
+        body: `EXCEPT returns rows from the FIRST query that do NOT appear in the second.
+In Oracle/older SQL, this is called MINUS.
+
+Use when: finding items in one set but not another — set difference.`,
+        ascii: `Query A:  {Alice, Bob, Carol}
+Query B:  {Bob, Carol, Dave}
+EXCEPT:   {Alice}   ← in A but not in B`,
+        code: `-- Students in CSE but NOT in any club
+SELECT student_id FROM Student WHERE branch = 'CSE'
+EXCEPT
+SELECT student_id FROM ClubMembership;
+
+-- MySQL workaround:
+SELECT student_id FROM Student WHERE branch = 'CSE'
+AND student_id NOT IN (SELECT student_id FROM ClubMembership);`,
+      },
+    ],
+    freqTypes: [
+      {
+        type: 'UNION vs UNION ALL',
+        approach: 'Explain performance trade-off and when duplicates matter.',
+        example: {
+          q: 'When would you prefer UNION ALL over UNION?',
+          steps: ['UNION removes duplicates — requires sorting or hashing the combined result', 'UNION ALL skips deduplication — much faster for large datasets', 'If you KNOW there are no duplicates, always use UNION ALL'],
+          answer: 'Use UNION ALL when duplicates are impossible or acceptable. Use UNION when you need uniqueness.',
+        },
+      },
+    ],
+  },
+
+  // ============================================================
+  // 9. SUBQUERIES
+  // ============================================================
+  subqueries: {
+    title: 'Subqueries',
+    why: 'Subqueries let you use the result of one query inside another. They power complex filtering, comparisons, and calculations that simple joins cannot handle. A staple in every SQL interview.',
+    concepts: [
+      {
+        name: 'What is a Subquery?',
+        body: `A subquery (inner query / nested query) is a SELECT query embedded inside another SQL statement.
+
+The outer query uses the result of the inner query.
+Subqueries can appear in: WHERE, FROM, SELECT, HAVING clauses.
+
+Types:
+  Single-row subquery: returns one row, one column. Used with =, >, <.
+  Multi-row subquery: returns multiple rows. Used with IN, ANY, ALL.
+  Correlated subquery: references outer query. Runs ONCE PER ROW of outer query.
+  Scalar subquery: returns exactly one value (one row, one column).`,
+      },
+      {
+        name: 'Subquery in WHERE',
+        body: `Most common use: filter rows based on a computed value from another query.`,
+        code: `-- Employees earning more than the average salary
+SELECT name, salary FROM Employee
+WHERE salary > (SELECT AVG(salary) FROM Employee);
+
+-- Students in the same branch as Alice
+SELECT name FROM Student
+WHERE branch = (SELECT branch FROM Student WHERE name = 'Alice');
+
+-- Employees in departments located in Mumbai
+SELECT name FROM Employee
+WHERE dept_id IN (
+  SELECT dept_id FROM Department WHERE location = 'Mumbai'
+);`,
+      },
+      {
+        name: 'Subquery in FROM (Derived Table)',
+        body: `A subquery in the FROM clause creates a temporary virtual table.
+This virtual table must be given an alias.
+
+Useful when you need to filter or aggregate on an already-aggregated result.`,
+        code: `-- Find departments where average salary is above overall average
+SELECT dept, avg_sal
+FROM (
+  SELECT dept, AVG(salary) AS avg_sal
+  FROM Employee
+  GROUP BY dept
+) AS dept_avg
+WHERE avg_sal > (SELECT AVG(salary) FROM Employee);`,
+      },
+      {
+        name: 'Correlated Subquery',
+        body: `A correlated subquery references a column from the outer query.
+It is re-executed for EACH row of the outer query — can be slow on large tables.
+
+Key indicator: inner query uses a column from the outer query's table.`,
+        code: `-- Employees earning more than the average salary in THEIR OWN department
+SELECT e1.name, e1.salary, e1.dept
+FROM Employee e1
+WHERE e1.salary > (
+  SELECT AVG(e2.salary)
+  FROM Employee e2
+  WHERE e2.dept = e1.dept   -- ← references outer query's e1
+);`,
+      },
+      {
+        name: 'EXISTS and NOT EXISTS',
+        body: `EXISTS: returns TRUE if the subquery returns ANY rows.
+Stops as soon as one matching row is found — can be faster than IN for large datasets.
+NOT EXISTS: returns TRUE if subquery returns NO rows.`,
+        code: `-- Students who have enrolled in at least one course
+SELECT name FROM Student s
+WHERE EXISTS (
+  SELECT 1 FROM Enrollment e WHERE e.student_id = s.student_id
+);
+
+-- Students who have NOT enrolled in any course
+SELECT name FROM Student s
+WHERE NOT EXISTS (
+  SELECT 1 FROM Enrollment e WHERE e.student_id = s.student_id
+);`,
+      },
+    ],
+    freqTypes: [
+      {
+        type: 'Find the employee with the highest salary in each department',
+        approach: 'Correlated subquery or GROUP BY with HAVING.',
+        example: {
+          q: 'Find employees whose salary equals max in their department',
+          steps: ['SELECT name, dept, salary FROM Employee e1 WHERE salary = (SELECT MAX(salary) FROM Employee e2 WHERE e2.dept = e1.dept)'],
+          answer: 'One employee per department with the maximum salary.',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 10. VIEWS & INDEXES
+  // ============================================================
+  views_indexes: {
+    title: 'Views & Indexes',
+    why: 'Views simplify complex queries and control access. Indexes make queries fast. Both are critical in production databases and are tested in system design and optimization interviews.',
+    concepts: [
+      {
+        name: 'What is a View?',
+        body: `A view is a VIRTUAL TABLE created from a SELECT query.
+It does not store data itself — it's a saved query that looks like a table.
+Every time you query a view, it executes the underlying SELECT and returns fresh results.
+
+Benefits:
+  • Simplicity: hide complex joins behind a simple name
+  • Security: expose only certain columns/rows to specific users
+  • Abstraction: change underlying table structure without breaking application queries
+
+Limitations:
+  • Most views cannot be updated (if they involve joins or aggregates)
+  • Not cached by default — the query runs each time`,
+        code: `-- Create a view showing only active employee info
+CREATE VIEW ActiveEmployees AS
+SELECT emp_id, name, dept, salary
+FROM Employee
+WHERE is_active = 1;
+
+-- Use the view like a table
+SELECT name, salary FROM ActiveEmployees WHERE dept = 'IT';
+
+-- View hiding sensitive salary info
+CREATE VIEW PublicEmployeeInfo AS
+SELECT emp_id, name, dept, location
+FROM Employee
+JOIN Department USING (dept_id);
+
+-- Drop a view
+DROP VIEW IF EXISTS ActiveEmployees;`,
+      },
+      {
+        name: 'Updatable vs Non-Updatable Views',
+        body: `Updatable View: can INSERT/UPDATE/DELETE through it.
+  Requirements: single table, no DISTINCT, no GROUP BY, no aggregates.
+
+Non-Updatable View: read-only.
+  Caused by: JOIN, UNION, GROUP BY, DISTINCT, subqueries, aggregates.`,
+        code: `-- Updatable view (single table, no aggregates)
+CREATE VIEW CSEStudents AS
+SELECT student_id, name, email FROM Student WHERE branch = 'CSE';
+
+-- This UPDATE works through the view
+UPDATE CSEStudents SET email = 'new@mail.com' WHERE student_id = 1;
+
+-- Non-updatable (has JOIN)
+CREATE VIEW StudentDeptView AS
+SELECT s.name, d.dept_name
+FROM Student s JOIN Department d ON s.dept_id = d.dept_id;
+-- UPDATE StudentDeptView ... would fail`,
+      },
+      {
+        name: 'What is an Index?',
+        body: `An index is a data structure that speeds up SELECT queries at the cost of extra storage and slower writes.
+
+Without index: database scans EVERY row (full table scan) to find matching rows — O(n).
+With index: database uses the index tree to jump directly to matching rows — O(log n).
+
+Analogy:
+  Finding a word in a book:
+  Without index: read every page
+  With index: look in the table of contents, go directly to page
+
+Internally most indexes use a B+ Tree structure.
+
+When to add index:
+  ✓ Columns frequently used in WHERE, JOIN, ORDER BY
+  ✓ Foreign key columns
+  ✓ Columns with high cardinality (many distinct values)
+
+When NOT to add index:
+  ✗ Columns rarely queried
+  ✗ Columns with very few distinct values (gender: M/F — not useful)
+  ✗ Small tables (full scan is fast enough)`,
+      },
+      {
+        name: 'Types of Indexes',
+        body: `Primary Index (Clustered Index):
+  The table's rows are PHYSICALLY sorted in the order of this index.
+  Only ONE clustered index per table (the rows can only be physically sorted one way).
+  In MySQL InnoDB: the PRIMARY KEY is always the clustered index.
+
+Secondary Index (Non-Clustered Index):
+  A separate structure that points to the actual row locations.
+  Multiple non-clustered indexes allowed per table.
+  Lookup: search index → get pointer → fetch actual row (double lookup).
+
+Unique Index:
+  Ensures all values in the indexed column(s) are distinct.
+  Automatically created for PRIMARY KEY and UNIQUE constraints.
+
+Composite Index:
+  Index on two or more columns.
+  Order matters: index on (dept, salary) helps queries filtering by dept first.
+  Rule: leftmost prefix of the index must be used for the index to apply.
+
+Full-Text Index:
+  Used for text search (LIKE '%word%' doesn't use regular index).
+  Supports MATCH...AGAINST syntax in MySQL.`,
+        ascii: `B+ Tree Index on Employee.salary:
+
+           [50000]
+          /        \\
+    [30000]          [70000]
+   /      \\         /      \\
+[25000] [40000] [60000]  [80000]
+
+Row pointers at leaf nodes → direct row access
+
+Query: WHERE salary = 60000
+Without index: scan 10,000 rows
+With index:    3 comparisons → found!`,
+        code: `-- Create an index on salary column
+CREATE INDEX idx_salary ON Employee(salary);
+
+-- Composite index on (dept, salary)
+CREATE INDEX idx_dept_salary ON Employee(dept, salary);
+
+-- Unique index (prevents duplicates)
+CREATE UNIQUE INDEX idx_email ON Student(email);
+
+-- Drop an index
+DROP INDEX idx_salary ON Employee;
+
+-- View indexes on a table
+SHOW INDEX FROM Employee;`,
+      },
+    ],
+    formulas: [
+      { label: 'Without index', formula: 'Full table scan O(n)' },
+      { label: 'With index (B+ Tree)', formula: 'O(log n) lookup' },
+      { label: 'Clustered index per table', formula: 'Exactly 1' },
+      { label: 'Non-clustered indexes per table', formula: 'Multiple allowed' },
+    ],
+    freqTypes: [
+      {
+        type: 'When would adding an index hurt performance?',
+        approach: 'Explain write overhead and storage cost.',
+        example: {
+          q: 'Should you add an index on every column?',
+          steps: ['Every index must be updated on INSERT, UPDATE, DELETE — slows writes', 'Indexes consume disk space', 'On columns with low cardinality (e.g., gender), index provides little benefit', 'Too many indexes confuse the query optimizer'],
+          answer: 'Index selectively: only columns frequently used in queries with high selectivity.',
+        },
+      },
+    ],
+  },
+
+  // ============================================================
+  // 11. STORED PROCEDURES & TRIGGERS
+  // ============================================================
+  stored_proc_triggers: {
+    title: 'Stored Procedures & Triggers',
+    why: 'Stored procedures encapsulate business logic in the database. Triggers automate actions in response to data changes. Both appear in database design interviews and enterprise applications.',
+    concepts: [
+      {
+        name: 'Stored Procedures',
+        body: `A stored procedure is a named, precompiled set of SQL statements stored in the database.
+Called by name to execute — like a function for SQL.
+
+Benefits:
+  • Reusability: write once, call from anywhere
+  • Performance: precompiled — executed faster than repeated ad-hoc queries
+  • Security: grant EXECUTE permission without exposing table structure
+  • Reduced network traffic: one call executes multiple statements`,
+        code: `-- Create a stored procedure
+DELIMITER //
+CREATE PROCEDURE GetEmployeesByDept(IN dept_name VARCHAR(50))
+BEGIN
+  SELECT e.name, e.salary
+  FROM Employee e
+  JOIN Department d ON e.dept_id = d.dept_id
+  WHERE d.dept_name = dept_name;
+END //
+DELIMITER ;
+
+-- Call the procedure
+CALL GetEmployeesByDept('Finance');
+
+-- Procedure with OUT parameter
+DELIMITER //
+CREATE PROCEDURE GetEmployeeCount(IN dept_name VARCHAR(50), OUT emp_count INT)
+BEGIN
+  SELECT COUNT(*) INTO emp_count
+  FROM Employee e
+  JOIN Department d ON e.dept_id = d.dept_id
+  WHERE d.dept_name = dept_name;
+END //
+DELIMITER ;
+
+-- Use:
+CALL GetEmployeeCount('Finance', @count);
+SELECT @count;`,
+      },
+      {
+        name: 'Triggers',
+        body: `A trigger is a stored procedure that AUTOMATICALLY EXECUTES in response to a data event (INSERT, UPDATE, DELETE) on a specific table.
+
+You don't call triggers — the database fires them automatically.
+
+Trigger timing:
+  BEFORE: fires before the operation. Can validate or modify data before insert/update.
+  AFTER: fires after the operation. Used for logging, cascading updates.
+
+Trigger events: INSERT, UPDATE, DELETE
+
+Use cases:
+  • Audit logging: record who changed what and when
+  • Data validation: enforce complex business rules
+  • Auto-update: update a summary table when detail changes
+  • Cascading changes beyond FK capabilities`,
+        code: `-- Audit log table
+CREATE TABLE AuditLog (
+  log_id     INT AUTO_INCREMENT PRIMARY KEY,
+  action     VARCHAR(10),
+  emp_id     INT,
+  old_salary DECIMAL(10,2),
+  new_salary DECIMAL(10,2),
+  changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- AFTER UPDATE trigger: logs salary changes
+DELIMITER //
+CREATE TRIGGER after_salary_update
+AFTER UPDATE ON Employee
+FOR EACH ROW
+BEGIN
+  IF OLD.salary != NEW.salary THEN
+    INSERT INTO AuditLog (action, emp_id, old_salary, new_salary)
+    VALUES ('UPDATE', OLD.emp_id, OLD.salary, NEW.salary);
+  END IF;
+END //
+DELIMITER ;
+
+-- Now any salary update is automatically logged:
+UPDATE Employee SET salary = 75000 WHERE emp_id = 1;
+-- AuditLog automatically gets a new row`,
+      },
+      {
+        name: 'Stored Procedure vs Trigger vs Function',
+        body: `Feature            | Stored Procedure    | Trigger              | Function
+───────────────────|─────────────────────|──────────────────────|──────────────
+Called by          | Explicit CALL       | Automatic (event)    | SQL expression
+Can return value   | Via OUT params      | No                   | Yes (returns value)
+Can have DML       | Yes                 | Yes                  | No (usually)
+Used in SELECT     | No                  | No                   | Yes
+Transaction control| Yes                 | Inherits parent txn  | Limited`,
+      },
+    ],
+    freqTypes: [
+      {
+        type: 'When to use a trigger vs application-level code?',
+        approach: 'Compare DB-level enforcement vs app-level flexibility.',
+        example: {
+          q: 'Should audit logging be done via trigger or application code?',
+          steps: ['Trigger: automatic, cannot be bypassed even with direct DB access', 'Application code: more flexible, easier to test, but can be bypassed', 'Best practice: critical audit trails → trigger. Business logic → application code'],
+          answer: 'Triggers for unavoidable data-level operations; app code for business logic.',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 12. NORMALIZATION
   // ============================================================
   normalization: {
     title: 'Normalization',
-    why: 'Normalization eliminates data redundancy and update anomalies. Every DBMS interview asks you to normalize a table or identify which normal form it violates.',
-
+    why: 'Normalization is the art of designing tables without redundancy. Every database design interview covers 1NF, 2NF, 3NF, and BCNF. You must recognize anomalies and explain how each normal form fixes them.',
     concepts: [
       {
-        name: 'Why Normalization?',
-        body: `Without normalization, databases suffer from:
+        name: 'What is Normalization?',
+        body: `Normalization is the process of organizing a database to reduce DATA REDUNDANCY and improve DATA INTEGRITY.
 
-Insertion Anomaly: Cannot insert data without other data.
-  E.g., Cannot add a new department without having at least one employee in it.
+Problems in un-normalized tables:
+  Update anomaly: same data in multiple rows — update one, forget others → inconsistency
+  Insert anomaly: can't add data about one thing without another unrelated thing
+  Delete anomaly: deleting one record accidentally deletes unrelated information
 
-Update Anomaly: Changing one fact requires updating multiple rows.
-  E.g., If department name changes, must update every employee row.
+Normalization fixes these by decomposing tables into smaller, well-structured tables using normal forms.`,
+        ascii: `Un-normalized table (Student_Course):
+┌───────┬────────┬──────┬──────────────┬────────────┐
+│ S_ID  │ S_Name │ Age  │ Course_ID    │ Course_Name│
+├───────┼────────┼──────┼──────────────┼────────────┤
+│  1    │ Alice  │  20  │    C1        │  Math      │
+│  1    │ Alice  │  20  │    C2        │  Physics   │ ← Alice duplicated
+│  2    │ Bob    │  21  │    C1        │  Math      │ ← Math duplicated
+└───────┴────────┴──────┴──────────────┴────────────┘
 
-Deletion Anomaly: Deleting data unintentionally removes other data.
-  E.g., Deleting last employee of a department removes the department's info entirely.
-
-Normalization solves these by decomposing tables into smaller, well-structured tables.`,
-        ascii: `Unnormalized (problematic):
-┌─────┬────────┬────────┬─────────┬───────────┐
-│EmpID│EmpName │DeptID  │DeptName │DeptHead   │
-├─────┼────────┼────────┼─────────┼───────────┤
-│  1  │ Alice  │  D1    │  IT     │  Mr.Smith │
-│  2  │ Bob    │  D1    │  IT     │  Mr.Smith │  ← DeptName/DeptHead repeated
-│  3  │ Charlie│  D2    │  HR     │  Ms.Jones │
-└─────┴────────┴────────┴─────────┴───────────┘
-Update IT dept head → must update rows 1 and 2`,
+Problems:
+  Update: if Alice's age changes, must update 2 rows
+  Delete: delete Bob's enrollment in Math → lose info that C1 = "Math"
+  Insert: can't add a new course until some student enrolls`,
       },
       {
         name: '1NF — First Normal Form',
-        body: `Rules for 1NF:
-  1. Each column must have ATOMIC (indivisible) values — no lists or sets in a cell.
-  2. Each column must contain values of a single type.
-  3. Each row must be uniquely identifiable (have a primary key).
-  4. No repeating groups of columns.
+        body: `Rule: Every column must contain ATOMIC (indivisible) values. No repeating groups or multi-valued cells.
 
-Violation example:
-  Student(ID, Name, Subjects) where Subjects = "Math, Physics, Chemistry" → NOT 1NF.
+Violations:
+  • A column contains a list: "Math, Physics, Chemistry"
+  • Multiple columns for the same thing: Course1, Course2, Course3
 
-Fix: one row per subject, or separate table for subjects.
+Fix: Create separate rows for each value.`,
+        ascii: `Violates 1NF (multi-valued cell):
+┌───────┬────────┬─────────────────────────┐
+│ S_ID  │ Name   │ Courses                 │
+├───────┼────────┼─────────────────────────┤
+│  1    │ Alice  │ Math, Physics           │ ← NOT atomic!
+└───────┴────────┴─────────────────────────┘
 
-Edge Case:
-  A column storing JSON/arrays is technically a 1NF violation.
-  Modern NoSQL databases deliberately violate 1NF for flexibility.`,
-        ascii: `NOT 1NF:                          1NF:
-┌──┬───────┬──────────────────┐   ┌──┬───────┬─────────┐
-│ID│Name   │Subjects          │   │ID│Name   │Subject  │
-├──┼───────┼──────────────────┤   ├──┼───────┼─────────┤
-│1 │Alice  │Math,Physics      │   │1 │Alice  │Math     │
-│2 │Bob    │Chemistry,Biology │   │1 │Alice  │Physics  │
-└──┴───────┴──────────────────┘   │2 │Bob    │Chemistry│
-                                  │2 │Bob    │Biology  │
-                                  └──┴───────┴─────────┘`,
+After 1NF:
+┌───────┬────────┬─────────┐
+│ S_ID  │ Name   │ Course  │
+├───────┼────────┼─────────┤
+│  1    │ Alice  │ Math    │
+│  1    │ Alice  │ Physics │
+└───────┴────────┴─────────┘`,
       },
       {
         name: '2NF — Second Normal Form',
-        body: `Prerequisite: Must be in 1NF.
-Rule: No PARTIAL DEPENDENCY — every non-key attribute must depend on the WHOLE primary key, not just part of it.
+        body: `Prerequisites: Must be in 1NF.
+Rule: No PARTIAL DEPENDENCY — every non-key attribute must depend on the ENTIRE primary key, not just part of it.
 
-Partial dependency only occurs when the primary key is COMPOSITE.
-If PK is a single column, 1NF → automatically 2NF.
+Applies only to tables with COMPOSITE primary keys.
 
-Example violation:
-  Enrollment(StudentID, CourseID, StudentName, CourseName, Grade)
-  PK = (StudentID, CourseID)
-  StudentName depends only on StudentID — partial dependency.
-  CourseName depends only on CourseID — partial dependency.
-  Grade depends on (StudentID, CourseID) — full dependency. ✓
+Partial dependency: non-key column depends on only one part of the composite PK.
 
-Fix: decompose into:
-  Student(StudentID, StudentName)
-  Course(CourseID, CourseName)
-  Enrollment(StudentID, CourseID, Grade)`,
-        ascii: `Partial Dependency (violates 2NF):
-  (StudentID, CourseID) → Grade         ✓ full dependency
-   StudentID            → StudentName   ✗ partial dependency
-   CourseID             → CourseName    ✗ partial dependency
+Fix: decompose into separate tables.`,
+        ascii: `Table: (S_ID, C_ID) → composite PK
 
-Fix — split into 3 tables:
-  Student(StudentID PK, StudentName)
-  Course(CourseID PK, CourseName)
-  Enrollment(StudentID FK, CourseID FK, Grade)  PK=(StudentID,CourseID)`,
+┌───────┬───────┬────────┬────────────┐
+│ S_ID  │ C_ID  │ Grade  │ C_Name     │
+├───────┼───────┼────────┼────────────┤
+│  1    │  C1   │   A    │  Math      │
+│  1    │  C2   │   B    │  Physics   │
+└───────┴───────┴────────┴────────────┘
+
+Grade depends on (S_ID, C_ID) ✓ — full dependency
+C_Name depends only on C_ID ✗ — PARTIAL DEPENDENCY!
+
+After 2NF (decompose):
+  Enrollment(S_ID, C_ID, Grade)   ← Grade depends on both
+  Course(C_ID, C_Name)             ← C_Name depends only on C_ID`,
       },
       {
         name: '3NF — Third Normal Form',
-        body: `Prerequisite: Must be in 2NF.
-Rule: No TRANSITIVE DEPENDENCY — a non-key attribute must NOT depend on another non-key attribute.
+        body: `Prerequisites: Must be in 2NF.
+Rule: No TRANSITIVE DEPENDENCY — non-key attributes must not depend on other non-key attributes.
 
-A → B → C: if C depends on B, and B depends on A (PK), then C transitively depends on A. This is a violation.
+Transitive dependency: A → B → C, where B is not a key.
 
-Example violation:
-  Employee(EmpID, Name, DeptID, DeptName, DeptHead)
-  EmpID → DeptID → DeptName (transitive — DeptName depends on DeptID, not EmpID directly)
-  EmpID → DeptID → DeptHead (transitive)
+Fix: extract the transitively dependent attributes into a separate table.`,
+        ascii: `Table: Student(S_ID, Name, Zip, City)
 
-Fix:
-  Employee(EmpID, Name, DeptID)
-  Department(DeptID, DeptName, DeptHead)
+S_ID → Zip → City
 
-Edge Case:
-  3NF is the target for most practical database designs.
-  BCNF is stricter but may introduce loss of some functional dependencies.`,
-        ascii: `Transitive Dependency (violates 3NF):
-  EmpID → DeptID      ✓ (DeptID depends on PK)
-  DeptID → DeptName   → so EmpID → DeptName is TRANSITIVE  ✗
+S_ID is the PK. Zip is not a key.
+City depends on Zip (not directly on S_ID) → TRANSITIVE DEPENDENCY!
 
-Fix:
-  Employee(EmpID PK, Name, DeptID FK)
-  Department(DeptID PK, DeptName, DeptHead)`,
+After 3NF:
+  Student(S_ID, Name, Zip)     ← S_ID → Zip (direct)
+  ZipCity(Zip, City)            ← Zip → City (extracted)`,
       },
       {
         name: 'BCNF — Boyce-Codd Normal Form',
-        body: `Stronger version of 3NF.
+        body: `Prerequisites: Must be in 3NF.
 Rule: For every functional dependency X → Y, X must be a SUPER KEY.
 
-3NF allows some exceptions for candidate keys. BCNF does not.
+BCNF is stricter than 3NF. In 3NF, a non-key can determine a key attribute if the non-key is part of a candidate key. BCNF does not allow this.
 
-BCNF violation is rare — only occurs when:
-  - Table has multiple overlapping candidate keys
+BCNF resolves anomalies that 3NF misses in tables with overlapping candidate keys.`,
+        ascii: `Table: Course(Student, Course, Instructor)
+  CK1: (Student, Course) → Instructor
+  CK2: (Student, Instructor) → Course
 
-Example violation:
-  Course_Teacher(StudentID, Subject, Teacher)
-  Candidate keys: {StudentID, Subject}, {StudentID, Teacher}
-  Subject → Teacher (Subject alone determines Teacher — but Subject is not a super key alone)
+Dependency: Instructor → Course  (Instructor is not a super key)
+This violates BCNF!
 
-Fix: decompose into:
-  Subject_Teacher(Subject, Teacher)
-  Student_Subject(StudentID, Subject)
-
-Edge Case:
-  Decomposing to BCNF may lose some functional dependencies (lossless join, but not dependency-preserving).
-  This is why 3NF is preferred in practice — always dependency-preserving.`,
+After BCNF:
+  InstructorCourse(Instructor, Course)
+  StudentInstructor(Student, Instructor)`,
       },
       {
-        name: 'Normalization Summary Table',
-        body: `Normal Form  | Rule
-─────────────────────────────────────────────────────
-1NF          | Atomic values, no repeating groups
-2NF          | 1NF + No partial dependencies on PK
-3NF          | 2NF + No transitive dependencies
-BCNF         | 3NF + Every determinant is a super key
-─────────────────────────────────────────────────────
-Practical target: 3NF for most databases.
-BCNF for high-integrity, low-redundancy systems.`,
+        name: 'Normal Forms Summary',
+        body: `Normal Form | Eliminates
+────────────|──────────────────────────────────────────
+1NF         | Multi-valued / non-atomic attributes
+2NF         | Partial dependencies (on part of composite PK)
+3NF         | Transitive dependencies (non-key → non-key)
+BCNF        | All violations where determinant is not a super key
+4NF         | Multi-valued dependencies (rarely tested at placement level)
+
+Tip for interviews:
+  Always go through 1NF → 2NF → 3NF in that order.
+  Show a before table, identify the violation, then show the decomposed result.`,
       },
     ],
-
+    formulas: [
+      { label: '1NF', formula: 'Atomic values only, no repeating groups' },
+      { label: '2NF', formula: '1NF + no partial dependency on composite PK' },
+      { label: '3NF', formula: '2NF + no transitive dependency (non-key → non-key)' },
+      { label: 'BCNF', formula: '3NF + every determinant is a super key' },
+    ],
     freqTypes: [
       {
-        type: 'Identify Normal Form of a given table',
-        approach: 'Check 1NF (atomic), then partial deps (2NF), then transitive deps (3NF), then super key rule (BCNF).',
+        type: 'Given a table, identify which normal form it violates',
+        approach: 'Check each rule in order: atomic → full PK dependency → no transitive → BCNF.',
         example: {
-          q: 'Student(SID, SName, CourseID, CourseName, InstructorID, InstructorName). PK=(SID, CourseID). What normal form is this in?',
-          steps: [
-            '1NF: All values atomic, PK exists → 1NF satisfied.',
-            '2NF: SName depends only on SID (partial dep on composite PK) → 2NF VIOLATED.',
-            'It is only in 1NF.',
-          ],
-          answer: '1NF. Violates 2NF due to partial dependency (SName on SID only).',
+          q: 'Table: (OrderID, ProductID, ProductName, Qty). PK = (OrderID, ProductID). Is it in 2NF?',
+          steps: ['Check 1NF: all columns atomic ✓', 'Check 2NF: ProductName depends only on ProductID (partial dep on composite PK) ✗', 'Violates 2NF'],
+          answer: 'Not in 2NF. Fix: split into Order_Line(OrderID, ProductID, Qty) and Product(ProductID, ProductName).',
         },
       },
     ],
@@ -1127,367 +1695,401 @@ BCNF for high-integrity, low-redundancy systems.`,
 
 
   // ============================================================
-  // 7. TRANSACTIONS & ACID
+  // 13. TRANSACTIONS & ACID
   // ============================================================
   transactions: {
-    title: 'Transactions & ACID Properties',
-    why: 'Transactions are the backbone of data integrity. ACID properties are asked in every DBMS interview — understand each property with a real example, not just the definition.',
-
+    title: 'Transactions & ACID',
+    why: 'Transactions protect data integrity in multi-step operations. ACID properties are asked in every serious database interview. "What happens if the system crashes mid-transaction?" is a classic question.',
     concepts: [
       {
         name: 'What is a Transaction?',
-        body: `A transaction is a sequence of database operations that are treated as a single unit of work.
-Either ALL operations succeed (committed), or ALL are undone (rolled back).
+        body: `A transaction is a sequence of one or more SQL operations treated as a SINGLE UNIT OF WORK.
+Either ALL operations succeed (commit), or NONE take effect (rollback).
 
-Example: Bank transfer of ₹500 from Account A to Account B:
-  Step 1: Deduct ₹500 from A
-  Step 2: Add ₹500 to B
+Classic example: Bank transfer from Alice to Bob.
+  Step 1: Deduct ₹1000 from Alice's account
+  Step 2: Add ₹1000 to Bob's account
 
-If Step 1 succeeds but Step 2 fails — money disappears! Transactions prevent this.
+If the system crashes after Step 1 but before Step 2:
+  Without transactions: Alice loses ₹1000, Bob gets nothing — money disappears!
+  With transactions: both steps succeed OR both are rolled back — money preserved.
 
-States of a Transaction:
-  Active      → transaction is executing
-  Partially committed → last statement executed, not yet committed
-  Committed   → successfully completed and saved
-  Failed      → error occurred
-  Aborted     → rolled back, database restored to state before transaction`,
-        ascii: `BEGIN TRANSACTION
-  ┌──────────────────────────────┐
-  │ 1. Deduct ₹500 from Account A│
-  │ 2. Add ₹500 to Account B     │
-  └──────────────────────────────┘
-       ↓ all succeed?          ↓ any fail?
-    COMMIT                  ROLLBACK
-  (save changes)         (undo all changes)`,
+Transaction commands:
+  BEGIN / START TRANSACTION: starts a transaction
+  COMMIT: saves all changes permanently
+  ROLLBACK: undoes all changes since the last BEGIN
+  SAVEPOINT name: marks a point you can rollback to
+  ROLLBACK TO SAVEPOINT name: partial rollback`,
+        code: `-- Bank transfer example
+START TRANSACTION;
+
+UPDATE Account SET balance = balance - 1000 WHERE account_id = 'ALICE';
+UPDATE Account SET balance = balance + 1000 WHERE account_id = 'BOB';
+
+-- If both succeed:
+COMMIT;
+
+-- If anything fails:
+ROLLBACK;
+
+-- Savepoints for partial rollback
+START TRANSACTION;
+INSERT INTO Orders VALUES (1, 'Product A', 500);
+SAVEPOINT after_order;
+
+INSERT INTO Payment VALUES (1, 500, 'Credit');
+-- Something went wrong with payment:
+ROLLBACK TO SAVEPOINT after_order;
+-- Order is saved, payment is not`,
       },
       {
-        name: 'A — Atomicity',
-        body: `All operations in a transaction must succeed, or none take effect.
-"All or nothing."
+        name: 'ACID Properties',
+        body: `ACID is the set of four properties that guarantee reliable transaction processing.
 
-Implemented by: ROLLBACK mechanism — if any step fails, all previous steps in the transaction are undone.
+A — Atomicity: "All or Nothing"
+  A transaction either fully completes or fully fails. No partial updates.
+  Implementation: UNDO logs (write original values before changes)
 
-Example:
-  Transfer ₹500: deduct from A, add to B.
-  If power fails after deducting from A → rollback undoes the deduction. Balance unchanged.
+C — Consistency: "Database stays valid"
+  A transaction takes the database from one VALID STATE to another valid state.
+  All constraints, rules, and relationships remain satisfied.
+  Example: after transfer, (Alice balance + Bob balance) must equal the original total.
 
-Edge Case:
-  Partial writes can occur at the physical level — atomicity at the DBMS level abstracts this away using logs.`,
+I — Isolation: "Transactions don't interfere"
+  Concurrent transactions execute as if they were sequential.
+  Changes from an incomplete transaction are not visible to others.
+  Implementation: locking mechanisms, MVCC
+
+D — Durability: "Committed changes survive crashes"
+  Once a transaction is committed, it persists permanently — even if the system crashes immediately after.
+  Implementation: REDO logs, Write-Ahead Logging (WAL)`,
+        ascii: `ACID in action — bank transfer:
+
+Atomicity:    If crash occurs after debit but before credit
+              → full ROLLBACK, Alice's money restored
+
+Consistency:  Before: Alice=5000, Bob=3000, Total=8000
+              After:  Alice=4000, Bob=4000, Total=8000 ✓
+              Constraint maintained!
+
+Isolation:    If two users transfer simultaneously
+              → each sees committed state only
+
+Durability:   After COMMIT, even if power fails immediately
+              → data is safe on disk via write-ahead log`,
       },
       {
-        name: 'C — Consistency',
-        body: `A transaction takes the database from one VALID state to another VALID state.
-All defined rules, constraints, and triggers must hold before AND after the transaction.
+        name: 'Transaction States',
+        body: `A transaction goes through these states:
 
-Example:
-  Rule: Account balance cannot go negative.
-  If transfer would make balance negative → transaction aborted → consistency maintained.
+Active → Partially Committed → Committed (success path)
+Active → Failed → Aborted (failure path)
 
-Edge Case:
-  Consistency is partly the DBMS's job (enforcing constraints) and partly the APPLICATION's job (writing correct logic).
-  DBMS cannot catch logical errors in business rules that aren't defined as constraints.`,
-      },
-      {
-        name: 'I — Isolation',
-        body: `Concurrent transactions must NOT interfere with each other.
-Each transaction executes as if it were the only transaction running.
+Active: transaction is executing, operations in progress.
+Partially Committed: last statement executed, about to commit.
+Committed: all changes permanently saved.
+Failed: transaction cannot proceed (error/constraint violation).
+Aborted: ROLLBACK completed, database restored to previous state.`,
+        ascii: `Transaction lifecycle:
 
-Without isolation, problems occur:
-  Dirty Read       : T1 reads data written by uncommitted T2. T2 rolls back → T1 read invalid data.
-  Non-Repeatable Read : T1 reads value, T2 updates it and commits, T1 reads again → different value.
-  Phantom Read     : T1 queries rows, T2 inserts new rows matching the query, T1 queries again → extra rows appear.
-
-Isolation Levels (SQL standard):
-  READ UNCOMMITTED : dirty reads allowed.
-  READ COMMITTED   : no dirty reads, but non-repeatable reads possible.
-  REPEATABLE READ  : no dirty/non-repeatable reads, phantoms possible. (MySQL default)
-  SERIALIZABLE     : full isolation, no anomalies, but slowest.
-
-Edge Case:
-  Higher isolation = fewer anomalies = lower concurrency = worse performance.
-  Most applications use READ COMMITTED (PostgreSQL default) or REPEATABLE READ (MySQL default).`,
-        ascii: `Dirty Read (no isolation):
-T1: BEGIN
-T1: reads balance = 1000
-                        T2: BEGIN
-                        T2: deducts 500 → balance = 500
-T1: reads balance = 500  ← dirty read (T2 not committed)
-                        T2: ROLLBACK → balance = 1000
-T1 has wrong value 500 ← problem!`,
-      },
-      {
-        name: 'D — Durability',
-        body: `Once a transaction is committed, changes are permanent — even if the system crashes immediately after.
-
-Implemented by: Write-Ahead Logging (WAL) — changes are written to a log on disk BEFORE being applied to the database.
-On recovery after crash, the log is replayed to restore committed state.
-
-Edge Case:
-  Durability requires disk writes — this is why commits are slower than in-memory operations.
-  SSDs improve durability performance over HDDs but don't change the guarantee.`,
-      },
-      {
-        name: 'COMMIT, ROLLBACK, SAVEPOINT',
-        body: `COMMIT   : makes all changes in current transaction permanent.
-ROLLBACK : undoes all changes since last COMMIT (or start of transaction).
-SAVEPOINT: creates a checkpoint within a transaction. Can rollback to savepoint without rolling back everything.
-
-Edge Case:
-  DDL statements (CREATE, DROP, ALTER) in MySQL are auto-committed — cannot be rolled back.
-  In PostgreSQL, DDL is transactional — can be rolled back.`,
-        code: `BEGIN;
-
-UPDATE Account SET Balance = Balance - 500 WHERE AccID = 1;
-SAVEPOINT after_deduct;
-
-UPDATE Account SET Balance = Balance + 500 WHERE AccID = 2;
-
--- If second update failed:
-ROLLBACK TO SAVEPOINT after_deduct;  -- only undoes second update
-
--- If all OK:
-COMMIT;`,
+   ┌─────────┐
+   │  Active  │──── error / abort ──────────────┐
+   └────┬─────┘                                  ↓
+        │ last stmt                         ┌─────────┐
+        ↓ executed                          │  Failed  │
+   ┌──────────────────┐                     └────┬─────┘
+   │ Partially Committed│                         │ rollback
+   └─────────┬──────────┘                         ↓
+             │ commit                         ┌─────────┐
+             ↓                                │ Aborted  │
+        ┌───────────┐                         └─────────┘
+        │ Committed │
+        └───────────┘`,
       },
     ],
-
+    formulas: [
+      { label: 'ACID', formula: 'Atomicity + Consistency + Isolation + Durability' },
+      { label: 'Atomicity implementation', formula: 'UNDO logs (rollback journal)' },
+      { label: 'Durability implementation', formula: 'REDO logs (Write-Ahead Logging)' },
+    ],
     freqTypes: [
       {
-        type: 'Explain ACID with Bank Transfer Example',
-        approach: 'Use the transfer scenario to explain all four properties.',
+        type: 'What is ACID? Explain with a real-world example.',
+        approach: 'Always use bank transfer as the example — it covers all four properties naturally.',
         example: {
-          q: 'Explain ACID properties with an example.',
-          steps: [
-            'Atomicity: Transfer deducts from A and adds to B. If add fails, deduct is rolled back. No partial update.',
-            'Consistency: Balance cannot go negative. Constraint enforced before and after.',
-            'Isolation: Two simultaneous transfers to same account do not interfere — appear sequential.',
-            'Durability: After COMMIT, even if server crashes, the transfer is saved on disk.',
-          ],
-          answer: 'All 4 properties ensure reliable, correct database behavior under failures and concurrency.',
+          q: 'Explain ACID using a fund transfer from account A to B.',
+          steps: ['A: If server crashes after debit → rollback both steps (Atomicity)', 'C: Total balance before = total balance after (Consistency)', 'I: Other transactions cannot see half-done transfer (Isolation)', 'D: After COMMIT, even a crash won\'t undo the transfer (Durability)'],
+          answer: 'ACID ensures the transfer either fully happens or doesn\'t happen, with no inconsistency and permanent results.',
         },
       },
     ],
   },
 
-
   // ============================================================
-  // 8. CONCURRENCY CONTROL & LOCKING
+  // 14. CONCURRENCY CONTROL
   // ============================================================
   concurrency: {
-    title: 'Concurrency Control & Locking',
-    why: 'Databases handle thousands of concurrent transactions. Without control, data gets corrupted. Interviews ask about locking, deadlocks, and isolation — know the mechanisms.',
-
+    title: 'Concurrency Control',
+    why: 'When multiple users access a database simultaneously, conflicts arise. Isolation levels, locks, and problems like dirty reads and deadlocks are tested in every senior-level interview.',
     concepts: [
       {
         name: 'Why Concurrency Control?',
-        body: `Multiple transactions running simultaneously can conflict.
-Without control:
-  Lost Update       : T1 and T2 read same value, both update — one update is lost.
-  Dirty Read        : T1 reads uncommitted data from T2.
-  Unrepeatable Read : T1 reads twice, T2 modifies in between — different results.
-  Phantom Read      : T1 queries rows, T2 inserts matching rows — T1 sees new "phantom" rows.`,
-        ascii: `Lost Update (no control):
-T1: read balance = 1000
-T2: read balance = 1000
-T2: write balance = 1500  (added 500)
-T1: write balance = 800   (deducted 200) ← T2's update LOST`,
+        body: `In a real system, hundreds of transactions run simultaneously.
+Without control, they can interfere and corrupt data.
+
+Four concurrency problems:
+
+Dirty Read:
+  T1 modifies a row but hasn't committed yet.
+  T2 reads that modified (dirty) row.
+  T1 rolls back — T2 has read data that never existed.
+
+Non-Repeatable Read:
+  T1 reads a row. T2 modifies and commits that row. T1 reads the row again.
+  T1 gets a different value the second time within the same transaction.
+
+Phantom Read:
+  T1 executes a query returning 10 rows. T2 inserts 2 new rows. T1 re-runs the query.
+  Now 12 rows returned — T1 sees "phantom" rows that weren't there before.
+
+Lost Update:
+  T1 and T2 both read a value (balance=1000).
+  T1 updates to 1500. T2 updates to 800.
+  T2's commit overwrites T1's — T1's update is "lost".`,
+        ascii: `Dirty Read:
+T1: UPDATE balance = 500 (not committed)
+T2: SELECT balance → 500 (reads dirty data)
+T1: ROLLBACK (balance back to original)
+T2: acted on invalid data!
+
+Lost Update:
+T1: reads balance = 1000
+T2: reads balance = 1000
+T1: sets balance = 1200 (adds 200)
+T2: sets balance = 800  (subtracts 200)
+Final: 800 — T1's update is LOST! Should be 800 (1000+200-200=1000)`,
       },
       {
-        name: 'Locks',
-        body: `Locks control concurrent access to data.
+        name: 'Isolation Levels',
+        body: `Isolation levels define how much concurrent transactions can see each other's changes.
+Higher isolation = fewer anomalies = lower performance (more locking).
+
+Level 1 — READ UNCOMMITTED:
+  Reads dirty (uncommitted) data.
+  Problems: Dirty Read, Non-Repeatable Read, Phantom Read.
+  Highest performance. Almost never used.
+
+Level 2 — READ COMMITTED (default in PostgreSQL, Oracle):
+  Only reads committed data. No dirty reads.
+  Problems: Non-Repeatable Read, Phantom Read.
+
+Level 3 — REPEATABLE READ (default in MySQL InnoDB):
+  Guarantees that if you read a row twice in a transaction, you get the same value.
+  Problems: Phantom Read still possible.
+
+Level 4 — SERIALIZABLE:
+  Complete isolation — transactions execute as if they were sequential.
+  No dirty, non-repeatable, or phantom reads.
+  Lowest performance — maximum locking.`,
+        ascii: `Isolation Level    | Dirty Read | Non-Repeatable | Phantom
+───────────────────|────────────|────────────────|──────────
+READ UNCOMMITTED   |    ✓ Yes   |    ✓ Yes       |  ✓ Yes
+READ COMMITTED     |    ✗ No    |    ✓ Yes       |  ✓ Yes
+REPEATABLE READ    |    ✗ No    |    ✗ No        |  ✓ Yes
+SERIALIZABLE       |    ✗ No    |    ✗ No        |  ✗ No`,
+        code: `-- Set isolation level (MySQL)
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION;
+-- ... your queries ...
+COMMIT;`,
+      },
+      {
+        name: 'Locking',
+        body: `Locking prevents concurrent access conflicts.
 
 Shared Lock (S-Lock / Read Lock):
-  Multiple transactions can hold shared lock on same data simultaneously.
-  No transaction can WRITE data that is shared-locked.
+  Multiple transactions can hold shared locks simultaneously.
+  Only READING — no writes while shared lock held.
 
 Exclusive Lock (X-Lock / Write Lock):
-  Only ONE transaction can hold exclusive lock at a time.
-  No other transaction can READ or WRITE while exclusive lock is held.
-
-Lock Compatibility:
-  S + S = compatible (both can read)
-  S + X = NOT compatible (one reading, one wants to write)
-  X + X = NOT compatible (two writers)
+  Only ONE transaction can hold it at a time.
+  No other reads or writes allowed while held.
 
 Two-Phase Locking (2PL):
-  Growing phase: transaction acquires locks, releases none.
-  Shrinking phase: transaction releases locks, acquires none.
-  2PL guarantees serializability (isolation).
+  Growing Phase: transaction acquires locks, releases none.
+  Shrinking Phase: transaction releases locks, acquires none.
+  Guarantees serializability — but can cause deadlocks.
 
-Edge Case:
-  Strict 2PL: holds all X-locks until COMMIT. Prevents cascading rollbacks.
-  Lock granularity: row-level locks (fine-grained, more concurrency) vs table-level locks (coarse, less concurrency).`,
-      },
-      {
-        name: 'Deadlock',
-        body: `A deadlock occurs when two or more transactions are waiting for each other's locks — none can proceed.
-
-Classic example:
+Deadlock:
   T1 holds lock on A, waits for lock on B.
   T2 holds lock on B, waits for lock on A.
-  → Circular wait → deadlock.
+  Both wait forever — deadlock!
 
-Four necessary conditions (Coffman conditions — same as OS):
-  1. Mutual Exclusion: resource held exclusively.
-  2. Hold and Wait: holding one resource while waiting for another.
-  3. No Preemption: resources cannot be forcibly taken.
-  4. Circular Wait: circular chain of waiting transactions.
+Deadlock prevention:
+  Timeout: abort the transaction if it waits too long.
+  Wait-Die / Wound-Wait: older transaction gets priority.
+  Lock ordering: always acquire locks in same order.`,
+        ascii: `Deadlock scenario:
 
-Deadlock handling:
-  Prevention : ensure at least one condition never holds (e.g., request all locks upfront).
-  Detection  : detect cycles in wait-for graph, choose a victim to rollback.
-  Avoidance  : use Banker's algorithm — check if granting a lock leads to unsafe state.
-  Timeout    : abort transaction if it waits too long.
+T1: LOCK A → waiting for B ──┐
+T2: LOCK B → waiting for A ──┘
+          (circular wait = deadlock)
 
-Edge Case:
-  Most RDBMS (MySQL, PostgreSQL) use deadlock detection — periodically check wait-for graph, abort the "cheapest" transaction.
-  The aborted transaction must be retried by the application.`,
-        ascii: `Deadlock:
-T1: LOCK(A) ──────────────────────────────► holds A
-T2: LOCK(B) ──────────────────────────────► holds B
-T1: LOCK(B) ──► WAITING for B (held by T2) ↑
-T2: LOCK(A) ──► WAITING for A (held by T1) ↑
-→ Circular wait → DEADLOCK`,
+Detection: wait-for graph. If cycle exists → deadlock.
+Resolution: kill one transaction (victim), let other proceed.`,
+      },
+      {
+        name: 'MVCC — Multi-Version Concurrency Control',
+        body: `Used in PostgreSQL and MySQL InnoDB.
+Instead of locking, each transaction sees a SNAPSHOT of data at the time it started.
+Reads don't block writes. Writes don't block reads.
+
+Each row has a version timestamp. Transactions see only rows committed before they started.
+Old versions are kept until no transaction needs them (garbage collected).
+
+Benefits:
+  • High read throughput
+  • No read-write contention
+  • Non-blocking reads even during writes`,
       },
     ],
-  },
-
-
-  // ============================================================
-  // 9. INDEXING
-  // ============================================================
-  indexing: {
-    title: 'Indexing',
-    why: 'Indexing is the primary tool for query performance optimization. Interviewers ask why queries are slow and how to fix them — the answer is almost always indexing. Know the types and tradeoffs.',
-
-    concepts: [
-      {
-        name: 'What is an Index?',
-        body: `An index is a data structure (usually B+ Tree) that allows the DB to find rows quickly without scanning the entire table.
-
-Without index: full table scan for every query → O(n) per query.
-With index: B+ Tree lookup → O(log n) per query.
-
-Analogy: An index in a textbook — instead of reading every page to find "Normalization," you look up the index.
-
-Tradeoffs:
-  Faster reads (SELECT)
-  Slower writes (INSERT, UPDATE, DELETE) — index must be updated too
-  Extra disk space
-
-Edge Case:
-  Too many indexes slow down writes significantly. Only index columns used in WHERE, JOIN, and ORDER BY.
-  An index on a column with very low cardinality (e.g., Gender: M/F) provides little benefit — full scan may be faster.`,
-      },
-      {
-        name: 'Clustered Index',
-        body: `A clustered index determines the PHYSICAL ORDER of rows in the table.
-The rows are stored ON DISK in the order of the clustered index key.
-
-Only ONE clustered index per table (because data can only be physically sorted one way).
-In MySQL InnoDB: Primary Key IS the clustered index by default.
-
-Advantage: range queries on the indexed column are very fast (data is contiguous on disk).
-Disadvantage: inserts in the middle of the key range require physical reordering.
-
-Edge Case:
-  If no PK is defined, MySQL InnoDB creates a hidden clustered index on a 6-byte row ID.
-  Clustered index on a UUID (random PK) causes fragmentation — sequential IDs preferred.`,
-        ascii: `Clustered on EmpID:
-Disk layout:
-[EmpID=1, Alice, IT] [EmpID=2, Bob, HR] [EmpID=3, Charlie, IT] ...
-Rows are physically in EmpID order on disk
-
-Range query: WHERE EmpID BETWEEN 5 AND 100
-→ Jump to EmpID=5, read sequentially → very fast`,
-      },
-      {
-        name: 'Non-Clustered Index (Secondary Index)',
-        body: `A non-clustered index is a SEPARATE structure from the table data.
-It stores index key + pointer (row ID or PK) to the actual row.
-
-Multiple non-clustered indexes per table are allowed.
-
-Lookup process:
-  1. Search non-clustered index → find pointer to row.
-  2. Follow pointer to fetch actual row data (extra step: "bookmark lookup" or "key lookup").
-
-Edge Case:
-  Covering index: if all columns needed by a query are IN the index itself, step 2 is skipped → even faster.
-  Creating too many non-clustered indexes increases write overhead and storage.`,
-        ascii: `Non-Clustered Index on Name:
-Index Structure:          Table (physical order by EmpID):
-[Alice → row ptr] ──────► [EmpID=1, Alice, IT]
-[Bob → row ptr]   ──────► [EmpID=2, Bob, HR]
-[Charlie → ptr]   ──────► [EmpID=3, Charlie, IT]
-
-Query: WHERE Name = 'Alice'
-→ Search index → find ptr → fetch row from table`,
-      },
-      {
-        name: 'B+ Tree Index (Internals)',
-        body: `Most RDBMS use B+ Trees for indexes.
-
-Properties:
-  - All data lives in LEAF nodes (internal nodes hold only keys for routing)
-  - Leaf nodes are linked in a doubly linked list → range queries are efficient
-  - Balanced → height is O(log n) → O(log n) search/insert/delete
-  - High branching factor (many keys per node) → very short trees even for millions of rows
-
-Why not Binary Search Tree?
-  BST has branching factor 2 → height O(log₂ n) → many disk accesses.
-  B+ Tree branching factor 100+ → height O(log₁₀₀ n) → very few disk accesses.
-
-Edge Case:
-  B+ Tree nodes are sized to match disk page size (4KB or 8KB) for optimal I/O.
-  Index range scan: traverse leaf linked list directly without going back to root.`,
-        ascii: `B+ Tree (order 3):
-                [30 | 60]
-               /    |     \\
-         [10|20] [30|50] [60|80]   ← leaf nodes
-          ↕        ↕        ↕      ← linked list
-All data in leaves, leaves linked for range traversal`,
-      },
-      {
-        name: 'Composite Index',
-        body: `An index on multiple columns together.
-Order of columns MATTERS — index is useful for queries that filter on the leftmost prefix.
-
-Example: INDEX(Department, Salary)
-  Useful for: WHERE Department = 'IT'
-  Useful for: WHERE Department = 'IT' AND Salary > 50000
-  NOT useful for: WHERE Salary > 50000 (skips first column — leftmost prefix rule)
-
-Edge Case:
-  Composite index (A, B, C): queries on A, (A,B), (A,B,C) benefit. Queries on just B or C alone do not.
-  This is called the "leftmost prefix rule" — very commonly tested.`,
-      },
-    ],
-
-    formulas: [
-      { label: 'Full table scan (no index)',     formula: 'O(n)' },
-      { label: 'B+ Tree index lookup',           formula: 'O(log n)' },
-      { label: 'Clustered indexes per table',    formula: 'Exactly 1' },
-      { label: 'Non-clustered indexes per table',formula: 'Multiple allowed' },
-    ],
-
     freqTypes: [
       {
-        type: 'Why is a query slow? How to fix it?',
-        approach: 'Check for missing index, full table scan, no use of covering index.',
+        type: 'Explain dirty read with an example',
+        approach: 'Use a bank transaction scenario. Show T1 writes, T2 reads, T1 rolls back.',
         example: {
-          q: 'Query SELECT * FROM Employee WHERE Email = "x@y.com" is slow on 10 million rows.',
-          steps: [
-            'No index on Email → full table scan of 10M rows → O(n).',
-            'Create index: CREATE INDEX idx_email ON Employee(Email);',
-            'Now query uses B+ Tree → O(log n) → fast.',
-          ],
-          answer: 'Add an index on the Email column.',
+          q: 'What is a dirty read?',
+          steps: ['T1: UPDATE salary = 80000 WHERE emp_id = 5 (not committed)', 'T2: SELECT salary WHERE emp_id = 5 → reads 80000', 'T1: ROLLBACK (salary reverts to 60000)', 'T2 acted on salary = 80000 which never actually existed'],
+          answer: 'Dirty read = reading uncommitted (potentially invalid) data from another transaction.',
         },
       },
     ],
   },
 
+  // ============================================================
+  // 15. INDEXING & B+ TREES
+  // ============================================================
+  indexing: {
+    title: 'Indexing & B+ Trees',
+    why: 'Indexing is the single most important optimization in databases. B+ Trees are the internal structure of most database indexes. Understanding how they work helps you design better queries and database schemas.',
+    concepts: [
+      {
+        name: 'Why B+ Tree for Indexes?',
+        body: `Databases need a data structure that supports:
+  1. Fast point queries: find all rows where salary = 50000 → O(log n)
+  2. Fast range queries: find rows where 30000 ≤ salary ≤ 70000 → O(log n + k)
+  3. Sequential scan: read data in sorted order efficiently
+  4. Works on disk: minimizes disk I/O (the bottleneck for databases)
 
-  // OOP TOPICS
+Why not a regular BST?
+  BSTs can be unbalanced — degenerate to O(n) in worst case.
+  BST nodes hold one key — each node needs separate disk access.
+
+Why not a Hash Table?
+  Hash tables are O(1) for exact lookups but cannot do RANGE queries.
+  You can't efficiently answer "salary BETWEEN 30000 AND 60000" with a hash.
+
+B+ Tree solves all of this.`,
+      },
+      {
+        name: 'B+ Tree Structure',
+        body: `A B+ Tree is a self-balancing tree where:
+
+Internal nodes: contain only KEYS used for routing (no actual data). Each internal node has m keys and m+1 child pointers (order m B+ tree).
+Leaf nodes: contain ALL keys AND data pointers. Leaves are linked together in a doubly-linked list.
+
+Properties:
+  • All leaves are at the SAME depth — always balanced
+  • Each node has between ⌈m/2⌉ and m keys
+  • All data is accessible from leaf nodes
+  • Leaf-to-leaf links enable fast range scans
+
+Height is O(log_m n) — very shallow even for millions of records.`,
+        ascii: `B+ Tree (order 4) indexing salary column:
+
+Internal nodes (routing only):
+           [40  70]
+          /   |    \\
+    [20,30] [50,60] [80,90]
+    ↓  ↓ ↓   ↓  ↓ ↓   ↓  ↓ ↓
+Leaf nodes (data pointers + linked):
+[10,20,30]↔[40,50,60]↔[70,80,90]
+    ↕          ↕          ↕
+  row ptr    row ptr    row ptr
+
+Query WHERE salary = 50:
+  Root: 50 ≥ 40, go right of 40 → [50,60] node
+  Leaf: found 50 → follow pointer to actual row
+
+Range WHERE salary BETWEEN 40 AND 70:
+  Find first leaf with 40
+  Follow leaf links until value > 70
+  → retrieves entire range in O(log n + k)`,
+      },
+      {
+        name: 'Dense vs Sparse Index',
+        body: `Dense Index: one index entry for EVERY row in the table.
+  Larger index size, but can answer any query from index alone.
+  All secondary (non-clustered) indexes are dense.
+
+Sparse Index: one index entry per BLOCK (page) of data.
+  Only applicable when data is physically sorted (clustered).
+  Smaller index — only need to find the right block, then scan within it.
+  Primary clustered index can be sparse.`,
+        ascii: `Dense Index:                   Sparse Index:
+All rows indexed               One entry per block
+
+Index     Data                 Index      Data block
+[10]  →  row 10               [10]   →   Block 1: rows 10-30
+[20]  →  row 20               [40]   →   Block 2: rows 40-60
+[30]  →  row 30               [70]   →   Block 3: rows 70-90
+[40]  →  row 40
+Every row has an entry        Only block boundaries indexed`,
+      },
+      {
+        name: 'Clustered vs Non-Clustered Index',
+        body: `Clustered Index:
+  The actual table data rows are PHYSICALLY SORTED in the order of this index.
+  Only ONE per table — data can only be physically sorted one way.
+  Range queries are extremely fast — related rows are on the same disk page.
+  In MySQL InnoDB: PRIMARY KEY is always the clustered index.
+
+Non-Clustered Index:
+  A SEPARATE structure that points to the actual data rows.
+  Multiple non-clustered indexes per table.
+  Lookup: search index tree → get row pointer → fetch actual row (extra disk I/O).
+  Good for columns frequently used in WHERE but not the PK.`,
+        ascii: `Clustered Index on emp_id:
+  Data pages physically ordered by emp_id:
+  Page 1: [1,Alice] [2,Bob] [3,Carol]
+  Page 2: [4,Dave]  [5,Eve] [6,Frank]
+  → Range query emp_id 2–5 reads contiguous pages
+
+Non-Clustered Index on salary:
+  Index:      Data pages (scattered):
+  [25000] ──► Page 3, slot 2 (emp_id=5)
+  [30000] ──► Page 1, slot 1 (emp_id=2)
+  [50000] ──► Page 7, slot 4 (emp_id=1)
+  → Range query salary 25000–50000 may jump across many pages`,
+      },
+    ],
+    formulas: [
+      { label: 'B+ Tree height', formula: 'O(log_m n) — m = order, n = number of records' },
+      { label: 'Point query with index', formula: 'O(log n)' },
+      { label: 'Range query with index', formula: 'O(log n + k) — k = result size' },
+      { label: 'Without index (full scan)', formula: 'O(n)' },
+    ],
+    freqTypes: [
+      {
+        type: 'Why can\'t you use a hash index for range queries?',
+        approach: 'Explain that hashing destroys order — adjacent values hash to completely different locations.',
+        example: {
+          q: 'Index on salary. Query: salary BETWEEN 30000 AND 60000. Which index type helps?',
+          steps: ['Hash index: hash(30000) and hash(31000) are unrelated buckets — must check every value individually', 'B+ Tree index: find 30000 in the leaf, follow linked leaf list until 60000 — all in sorted order', 'B+ Tree handles range queries in O(log n + k)'],
+          answer: 'B+ Tree. Hash indexes only work for exact equality queries.',
+        },
+      },
+    ],
+  },
 
 };

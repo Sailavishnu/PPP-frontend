@@ -5,6 +5,9 @@ import {
   createExperience,
   fetchTips,
   createTip,
+  fetchReplies,
+  addReply as apiAddReply,
+  likePost as apiLikePost,
 } from '../services/communityService';
 import {
   fetchConversations,
@@ -94,15 +97,18 @@ export const useCommunityStore = create(
       syncPosts: async () => {
         if (!useAuthStore.getState().isAuthenticated) return;
         try {
+          // Use the already-imported service functions — no phantom fetchPosts needed.
           const [exp, tip] = await Promise.all([
-            fetchPosts('experience'),
-            fetchPosts('tip'),
+            fetchExperiences(),
+            fetchTips(),
           ]);
-          const expPosts = exp.data.posts.map(normalizePost);
-          const tipPosts = tip.data.posts.map(normalizePost);
+          const rawExp = exp.data.experiences ?? exp.data.posts ?? [];
+          const rawTip = tip.data.tips        ?? tip.data.posts ?? [];
+          const expPosts = rawExp.map(p => normalizePost(p, 'experience'));
+          const tipPosts = rawTip.map(p => normalizePost(p, 'tip'));
           const liked = [
-            ...exp.data.posts.filter(p => p.likedByMe).map(p => p._id),
-            ...tip.data.posts.filter(p => p.likedByMe).map(p => p._id),
+            ...rawExp.filter(p => p.likedByMe).map(p => p._id ?? p.id),
+            ...rawTip.filter(p => p.likedByMe).map(p => p._id ?? p.id),
           ];
           set({ experiencePosts: expPosts, tipsPosts: tipPosts, likedPosts: liked });
         } catch (err) {
@@ -124,7 +130,7 @@ export const useCommunityStore = create(
 
         if (!useAuthStore.getState().isAuthenticated || !isDbId(postId)) return;
         try {
-          await togglePostLike(postId);
+          await api.post(`/community/posts/${postId}/like`);
         } catch (err) {
           console.warn('community: like toggle failed, rolling back', err.message);
           const rollback = list => list.map(p => p.id === postId ? { ...p, likes: p.likes - delta } : p);

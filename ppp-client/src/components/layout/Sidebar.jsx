@@ -54,11 +54,11 @@ export default function Sidebar() {
         {/* Sidebar menu starts immediately (no header / user card) */}
         <div className="px-3 py-2 border-b border-white/60 dark:border-white/08">
           <button
-            onClick={() => toggleSidebar()}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#1e2340] dark:text-[#9096B0] hover:bg-white/30 dark:hover:bg-white/08 transition-colors"
+            onClick={closeSidebar}
+            aria-label="Close menu"
+            className="w-full flex items-center justify-end gap-3 px-3 py-2 rounded-lg text-sm text-[#1e2340] dark:text-[#9096B0] hover:bg-white/30 dark:hover:bg-white/08 transition-colors"
           >
-            <Menu size={16} />
-            <span>Toggle Menu</span>
+            <X size={18} />
           </button>
         </div>
 

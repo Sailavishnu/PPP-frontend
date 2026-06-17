@@ -1,530 +1,964 @@
 export const DSA_CONTENT = {
+
+  // ============================================================
+  // 1. ARRAYS
+  // ============================================================
   arrays: {
     title: 'Arrays',
-    why: 'Arrays are the most fundamental data structure — contiguous memory, O(1) access. Almost every interview problem involves an array directly or indirectly.',
-
+    why: 'Arrays are the most fundamental data structure. Almost every algorithm starts here. Mastering arrays gives you a strong foundation for everything else — strings, sorting, searching, and more.',
     concepts: [
       {
         name: 'What is an Array?',
-        body: `An array is a contiguous block of memory storing elements of the same type.
-Index is 0-based. Address of any element is computed as:
-  address = base_address + (index × element_size)
-This is why access is O(1) — no traversal needed, direct formula.
+        body: `An array is a collection of elements stored in a continuous block of memory.
+Every element is of the same type and can be accessed instantly using its index (position number).
 
-Fixed-size arrays: size fixed at declaration.
-Dynamic arrays (Python list, Java ArrayList, C++ vector): auto-resize by allocating a larger block and copying all elements.
+Real-world analogy:
+  Think of a row of lockers in a school hallway.
+  Each locker has a number (index), and you can go directly to locker 5 without opening 1, 2, 3, or 4.
 
-Edge Case:
-  Accessing index outside [0, n-1] throws IndexError / ArrayIndexOutOfBoundsException.
-  Always validate bounds in production code.`,
-        ascii: `Index:  [0]  [1]  [2]  [3]  [4]
-Value:  [10] [20] [30] [40] [50]
-Addr:  100  104  108  112  116   (each int = 4 bytes)
+Key properties:
+  • Fixed size (in most languages)
+  • Index starts at 0
+  • All elements must be the same data type
+  • Random access — any element in O(1) time
 
-arr[3] → base + 3×4 = 100 + 12 = 112  ✓`,
+When to USE arrays:
+  ✓ You know the size in advance
+  ✓ You need fast access by position
+  ✓ You're storing a sequence of similar items
+
+When NOT to use arrays:
+  ✗ You frequently insert/delete in the middle
+  ✗ You don't know the size ahead of time (use ArrayList)`,
+        ascii: `Index:   0    1    2    3    4
+       +----+----+----+----+----+
+Array: | 10 | 20 | 30 | 40 | 50 |
+       +----+----+----+----+----+
+         ↑                   ↑
+       first               last
+       (index 0)         (index 4)`,
       },
-
       {
-        name: 'Traversal',
-        body: `Visit every element exactly once. O(n) time, O(1) space.
-Used as a base for search, sum, print, copy, and transform operations.`,
-        code: `void traverse(int[] arr) {
-    for (int i = 0; i < arr.length; i++) {
-        System.out.println(arr[i]);    // or process arr[i]
+        name: 'How it is stored in memory',
+        body: `Arrays are stored as one continuous block in memory.
+If an int takes 4 bytes and the array starts at address 1000:
+
+  arr[0] → address 1000
+  arr[1] → address 1004
+  arr[2] → address 1008
+  ...
+
+This is why random access is O(1): the CPU can calculate the address directly.
+  Address of arr[i] = base_address + (i × element_size)`,
+        ascii: `Memory addresses (int array, 4 bytes each):
+
+ Addr  1000  1004  1008  1012  1016
+      +-----+-----+-----+-----+-----+
+      |  10 |  20 |  30 |  40 |  50 |
+      +-----+-----+-----+-----+-----+
+      arr[0] arr[1] arr[2] arr[3] arr[4]
+
+Formula: address(arr[i]) = 1000 + i * 4`,
+      },
+      {
+        name: 'Operation: Traversal',
+        body: `Goal: Visit every element in the array one by one, from start to end.
+
+How it works:
+  1. Start at index 0
+  2. Process the element at the current index
+  3. Move to the next index (i++)
+  4. Repeat until you pass the last index
+
+Edge cases:
+  • Empty array → loop never runs, nothing to print
+  • Single element → loop runs once
+
+Time:  O(n) — must visit every element
+Space: O(1) — no extra memory needed`,
+        ascii: `Array: [10, 20, 30, 40, 50]
+
+Step 1: i=0 → print 10
+Step 2: i=1 → print 20
+Step 3: i=2 → print 30
+Step 4: i=3 → print 40
+Step 5: i=4 → print 50
+Step 6: i=5 → stop (i >= length)`,
+        code: `int[] arr = {10, 20, 30, 40, 50};
+
+// Traverse and print each element
+for (int i = 0; i < arr.length; i++) {
+    System.out.println(arr[i]);
+}
+
+// Enhanced for-loop (same result)
+for (int val : arr) {
+    System.out.println(val);
+}`,
+      },
+      {
+        name: 'Operation: Access by Index',
+        body: `Goal: Get or set the value at a specific position.
+
+How it works:
+  1. The CPU computes: base_address + index * element_size
+  2. Reads/writes directly at that memory address
+  3. Done in a single step — no searching needed
+
+Edge cases:
+  • Negative index → ArrayIndexOutOfBoundsException
+  • Index >= length → ArrayIndexOutOfBoundsException
+
+Example:
+  arr = [10, 20, 30, 40, 50]
+  arr[2] → 30   (read)
+  arr[2] = 99   → array becomes [10, 20, 99, 40, 50]  (write)
+
+Time:  O(1) — direct memory access
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, 40, 50]
+                       ↑
+                    arr[2] = 30
+
+After write arr[2] = 99:
+        [10, 20, 99, 40, 50]
+                ↑
+            updated!`,
+        code: `int[] arr = {10, 20, 30, 40, 50};
+
+// Read
+int val = arr[2];       // val = 30
+System.out.println(val);
+
+// Write / Update
+arr[2] = 99;
+System.out.println(arr[2]);  // prints 99
+
+// Safe access with bounds check
+int index = 10;
+if (index >= 0 && index < arr.length) {
+    System.out.println(arr[index]);
+} else {
+    System.out.println("Index out of range!");
+}`,
+      },
+      {
+        name: 'Operation: Linear Search',
+        body: `Goal: Find whether a value exists in the array and return its index.
+
+How it works:
+  1. Start at index 0
+  2. Compare current element with the target
+  3. If match → return the index
+  4. If no match → move to next index
+  5. If you reach the end without finding → return -1
+
+Edge cases:
+  • Empty array → return -1 immediately
+  • Target not in array → return -1
+  • Duplicate values → returns the FIRST occurrence
+
+Example:
+  arr = [10, 20, 30, 40, 50],  target = 30
+  Check 10 → no
+  Check 20 → no
+  Check 30 → YES! Return index 2
+
+Time:  O(n) worst case (target at end or not found)
+       O(1) best case (target at index 0)
+Space: O(1)`,
+        ascii: `Array: [10, 20, 30, 40, 50]   target = 30
+
+i=0: arr[0]=10  30? NO →
+i=1: arr[1]=20  30? NO →
+i=2: arr[2]=30  30? YES ✓ return 2`,
+        code: `int[] arr = {10, 20, 30, 40, 50};
+int target = 30;
+int result = -1;
+
+for (int i = 0; i < arr.length; i++) {
+    if (arr[i] == target) {
+        result = i;
+        break; // found — stop searching
     }
+}
+
+if (result != -1) {
+    System.out.println("Found at index: " + result);
+} else {
+    System.out.println("Not found");
 }`,
       },
-
       {
-        name: 'Insert at End',
-        body: `Place element at index = current size, increment size. O(1) amortized.
-Amortized: dynamic arrays occasionally resize (copy all → O(n)), but so rarely that average cost per insert stays O(1).
+        name: 'Operation: Binary Search',
+        body: `Goal: Find a target value in a SORTED array much faster than linear search.
 
-Edge Case:
-  If the underlying array is full and language doesn't auto-resize (C fixed array), insertion at end fails or causes overflow. Always check capacity.`,
-        code: `ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(10, 20, 30));
-arr.add(40);    // → [10, 20, 30, 40]  O(1)`,
-      },
+IMPORTANT: Array must be sorted before you can use binary search!
 
-      {
-        name: 'Insert at Start',
-        body: `All existing elements must shift one position to the right to make room at index 0. O(n).
+How it works:
+  1. Set left = 0, right = last index
+  2. Find the middle: mid = (left + right) / 2
+  3. Compare arr[mid] with target:
+     • If arr[mid] == target → found! return mid
+     • If arr[mid] < target  → target must be in RIGHT half → left = mid + 1
+     • If arr[mid] > target  → target must be in LEFT half  → right = mid - 1
+  4. Repeat until found or left > right (not found)
 
-Edge Case:
-  If array has 1 million elements, 1 million shifts happen for a single insert-at-start.
-  If frequent inserts at start are needed, prefer a Linked List or Deque.`,
-        ascii: `Insert 99 at index 0:
-Before: [10][20][30][40][50]
-Shift:      [10][20][30][40][50]   ← everyone moves right
-After:  [99][10][20][30][40][50]`,
-        code: `void insertAtStart(ArrayList<Integer> arr, int val) {
-    arr.add(0, val);    // Java shifts internally, O(n)
-}`,
-      },
+Why it's fast: Each step cuts the remaining search space in HALF.
+  1000 elements → at most 10 comparisons (log₂ 1000 ≈ 10)
 
-      {
-        name: 'Insert at Middle (index i)',
-        body: `Shift all elements from index i to end rightward by one, then place value. O(n).
-The further left the insertion index, the more shifts needed.
+Edge cases:
+  • Empty array → return -1
+  • Single element → check it once
+  • Target smaller than smallest / larger than largest → return -1
 
-Edge Case:
-  Inserting at index = length is the same as insert at end → O(1).
-  Inserting at index > length is invalid — out of bounds.`,
-        ascii: `Insert 99 at index 2:
-Before: [10][20][30][40][50]
-Step1:  [10][20][  ][30][40][50]   ← shift right from idx 2
-Step2:  [10][20][99][30][40][50]   ← place value`,
-        code: `void insertAt(int[] arr, int size, int idx, int val) {
-    for (int i = size; i > idx; i--) {
-        arr[i] = arr[i - 1];    // shift right
-    }
-    arr[idx] = val;
-}`,
-      },
+Time:  O(log n)
+Space: O(1)`,
+        ascii: `Sorted array: [10, 20, 30, 40, 50, 60, 70]  target = 50
 
-      {
-        name: 'Delete at End',
-        body: `Simply decrement size or call pop(). O(1). No shifting required.`,
-        code: `ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(10, 20, 30, 40));
-arr.remove(arr.size() - 1);    // → [10, 20, 30]  O(1)`,
-      },
+Step 1: left=0, right=6, mid=3 → arr[3]=40
+        40 < 50, so target is in RIGHT half
+        left = 4
 
-      {
-        name: 'Delete at Start',
-        body: `All elements shift left by one to fill the gap. O(n).
+Step 2: left=4, right=6, mid=5 → arr[5]=60
+        60 > 50, so target is in LEFT half
+        right = 4
 
-Edge Case:
-  Deleting from an empty array throws an error. Always check length > 0 first.`,
-        ascii: `Delete index 0:
-Before: [10][20][30][40][50]
-Shift:  [20][30][40][50][  ]   ← everyone shifts left
-After:  [20][30][40][50]`,
-        code: `ArrayList<Integer> arr = new ArrayList<>(Arrays.asList(10, 20, 30, 40));
-arr.remove(0);    // O(n) — Java shifts all elements left`,
-      },
+Step 3: left=4, right=4, mid=4 → arr[4]=50
+        50 == 50  ✓  Found at index 4!`,
+        code: `int[] arr = {10, 20, 30, 40, 50, 60, 70};
+int target = 50;
+int left = 0, right = arr.length - 1;
+int result = -1;
 
-      {
-        name: 'Delete at Middle (index i)',
-        body: `Shift all elements after index i leftward by one. O(n).
+while (left <= right) {
+    int mid = left + (right - left) / 2; // avoids overflow
 
-Edge Case:
-  Deleting last element → same as delete at end → O(1).
-  After deletion, size decreases. Stale last slot should be cleared (important in low-level languages to avoid memory leaks).`,
-        ascii: `Delete index 2 (value 30):
-Before: [10][20][30][40][50]
-Shift:  [10][20][40][50][  ]   ← shift left from idx 3
-After:  [10][20][40][50]`,
-        code: `void deleteAt(int[] arr, int size, int idx) {
-    for (int i = idx; i < size - 1; i++) {
-        arr[i] = arr[i + 1];    // shift left
-    }
-    // last slot now stale; decrement size in caller
-}`,
-      },
-
-      {
-        name: 'Search (Linear)',
-        body: `Scan every element until target found. O(n) time, O(1) space.
-Used when array is unsorted.
-
-Edge Case:
-  Target not present → scan entire array and return -1.
-  Duplicate values → linear search returns the FIRST occurrence by default.`,
-        code: `int linearSearch(int[] arr, int target) {
-    for (int i = 0; i < arr.length; i++) {
-        if (arr[i] == target) return i;    // first occurrence
-    }
-    return -1;    // not found
-}`,
-      },
-
-      {
-        name: 'Search (Binary — Sorted Arrays Only)',
-        body: `Repeatedly halve the search space. Compare mid element:
-  If arr[mid] == target → found.
-  If arr[mid] < target  → search right half.
-  If arr[mid] > target  → search left half.
-O(log n) time, O(1) space (iterative).
-
-Edge Case:
-  ONLY valid on sorted arrays. Applying binary search on unsorted data gives wrong results silently.
-  Integer overflow when computing mid: use mid = lo + (hi - lo) // 2, not (lo + hi) // 2.`,
-        ascii: `Array: [1][3][5][7][9][11][13], target=7
-Step1: lo=0, hi=6, mid=3 → arr[3]=7 → Found at index 3  ✓
-
-Array: [1][3][5][7][9][11][13], target=6
-Step1: lo=0, hi=6, mid=3 → arr[3]=7 > 6 → hi=2
-Step2: lo=0, hi=2, mid=1 → arr[1]=3 < 6 → lo=2
-Step3: lo=2, hi=2, mid=2 → arr[2]=5 < 6 → lo=3
-lo > hi → Not found`,
-        code: `int binarySearch(int[] arr, int target) {
-    int lo = 0, hi = arr.length - 1;
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;    // safe mid
-        if (arr[mid] == target)      return mid;
-        else if (arr[mid] < target)  lo = mid + 1;
-        else                         hi = mid - 1;
-    }
-    return -1;
-}`,
-      },
-
-      {
-        name: 'Replace (Update)',
-        body: `Direct index access. O(1). No shifting.
-Validation: ensure index is within bounds before updating.`,
-        code: `void replace(int[] arr, int idx, int val) {
-    if (idx >= 0 && idx < arr.length) {
-        arr[idx] = val;
+    if (arr[mid] == target) {
+        result = mid;
+        break;
+    } else if (arr[mid] < target) {
+        left = mid + 1;  // go right
     } else {
-        throw new ArrayIndexOutOfBoundsException("Index out of bounds");
+        right = mid - 1; // go left
     }
+}
+
+System.out.println(result != -1 ? "Found at: " + result : "Not found");`,
+      },
+      {
+        name: 'Operation: Insert at Beginning',
+        body: `Goal: Add a new value at index 0, shifting everything right.
+
+How it works:
+  1. Start from the last element
+  2. Shift each element one position to the right
+  3. Set arr[0] = new value
+
+Important: Arrays have fixed size. You need a larger array or an ArrayList.
+If the array is already full, this operation cannot be done without resizing.
+
+Edge cases:
+  • Full array → need to create a new larger array
+  • Empty array → just set arr[0]
+
+Example:
+  Before: [10, 20, 30, __, __]  (size 5, 3 used)
+  Insert 5 at beginning
+  After:  [ 5, 10, 20, 30, __]
+
+Time:  O(n) — must shift all n elements
+Space: O(1) — in-place`,
+        ascii: `Before: [10, 20, 30, __, __]
+         ↑
+    shift right to make room at index 0
+
+Shift: [10, 20, 30, 30, __]  ← copy arr[2] to arr[3]
+       [10, 20, 20, 30, __]  ← copy arr[1] to arr[2]
+       [10, 10, 20, 30, __]  ← copy arr[0] to arr[1]
+
+Insert: [ 5, 10, 20, 30, __]  ← set arr[0] = 5`,
+        code: `int[] arr = {10, 20, 30, 0, 0}; // extra space at end
+int n = 3;    // current number of elements
+int newVal = 5;
+
+// Shift all elements right by 1
+for (int i = n - 1; i >= 0; i--) {
+    arr[i + 1] = arr[i];
+}
+arr[0] = newVal;
+n++;
+
+// Print result
+for (int i = 0; i < n; i++) {
+    System.out.print(arr[i] + " "); // 5 10 20 30
+}`,
+      },
+      {
+        name: 'Operation: Insert at Middle',
+        body: `Goal: Add a new value at a specific index, shifting elements right from that position.
+
+How it works:
+  1. Shift all elements from the target index onward, one step to the right (start from the end)
+  2. Set arr[pos] = new value
+
+Edge cases:
+  • pos == 0 → same as Insert at Beginning
+  • pos == n → same as Insert at End
+  • pos out of bounds → error
+
+Example:
+  arr = [10, 20, 30, 40, __], insert 99 at index 2
+  Before: [10, 20, 30, 40, __]
+  After:  [10, 20, 99, 30, 40]
+
+Time:  O(n) — shifting up to n elements
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, 40, __]  insert 99 at index 2
+
+Shift from index 2 rightward:
+  arr[4] = arr[3] = 40
+  arr[3] = arr[2] = 30
+
+After shift: [10, 20, 30, 30, 40]
+Insert:      [10, 20, 99, 30, 40]  ✓`,
+        code: `int[] arr = {10, 20, 30, 40, 0}; // extra space
+int n = 4;
+int pos = 2;
+int newVal = 99;
+
+// Shift elements right from pos to end
+for (int i = n - 1; i >= pos; i--) {
+    arr[i + 1] = arr[i];
+}
+arr[pos] = newVal;
+n++;
+
+for (int i = 0; i < n; i++) {
+    System.out.print(arr[i] + " "); // 10 20 99 30 40
+}`,
+      },
+      {
+        name: 'Operation: Insert at End',
+        body: `Goal: Add a new value after the last element.
+
+How it works:
+  1. Check if there is space (n < arr.length)
+  2. Set arr[n] = new value
+  3. Increment n
+
+This is the CHEAPEST insert — no shifting needed.
+
+Edge cases:
+  • Array full (n == arr.length) → cannot insert, need resize
+
+Example:
+  arr = [10, 20, 30, __], n = 3
+  Insert 40 → arr = [10, 20, 30, 40], n = 4
+
+Time:  O(1) — direct placement
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, __]   n=3
+                          ↑
+                     arr[3] is free
+
+Insert 40:
+After:  [10, 20, 30, 40]   n=4`,
+        code: `int[] arr = new int[10];
+arr[0] = 10; arr[1] = 20; arr[2] = 30;
+int n = 3;
+
+// Insert at end
+if (n < arr.length) {
+    arr[n] = 40;
+    n++;
+}
+
+for (int i = 0; i < n; i++) {
+    System.out.print(arr[i] + " "); // 10 20 30 40
+}`,
+      },
+      {
+        name: 'Operation: Delete at Beginning',
+        body: `Goal: Remove the first element by shifting everything left.
+
+How it works:
+  1. Start from index 1
+  2. Copy each element one position to the LEFT
+  3. Decrement n (logical size)
+  (The last slot still has the old value but we ignore it)
+
+Edge cases:
+  • Empty array → nothing to delete
+  • Single element → just decrement n
+
+Time:  O(n) — must shift all elements
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, 40]   n=4
+
+Delete index 0 (value 10):
+  arr[0] = arr[1] = 20
+  arr[1] = arr[2] = 30
+  arr[2] = arr[3] = 40
+
+After: [20, 30, 40, 40]   n=3
+        (last slot ignored)`,
+        code: `int[] arr = {10, 20, 30, 40};
+int n = 4;
+
+// Shift everything left
+for (int i = 0; i < n - 1; i++) {
+    arr[i] = arr[i + 1];
+}
+n--;
+
+for (int i = 0; i < n; i++) {
+    System.out.print(arr[i] + " "); // 20 30 40
+}`,
+      },
+      {
+        name: 'Operation: Delete at Middle',
+        body: `Goal: Remove the element at a specific index, shifting elements left.
+
+How it works:
+  1. Starting from the target index, copy each next element one position left
+  2. Decrement n
+
+Edge cases:
+  • pos == 0 → same as Delete at Beginning
+  • pos == n-1 → same as Delete at End
+  • Invalid pos → check bounds first
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, 40, 50]  delete at index 2 (value 30)
+
+Shift left from index 2:
+  arr[2] = arr[3] = 40
+  arr[3] = arr[4] = 50
+
+After: [10, 20, 40, 50, 50]  n=4
+        (last slot ignored)`,
+        code: `int[] arr = {10, 20, 30, 40, 50};
+int n = 5;
+int pos = 2;
+
+for (int i = pos; i < n - 1; i++) {
+    arr[i] = arr[i + 1];
+}
+n--;
+
+for (int i = 0; i < n; i++) {
+    System.out.print(arr[i] + " "); // 10 20 40 50
+}`,
+      },
+      {
+        name: 'Operation: Delete at End',
+        body: `Goal: Remove the last element.
+
+How it works:
+  Simply decrement n. The last value stays in memory but is logically removed.
+  No shifting needed — this is the cheapest delete.
+
+Edge cases:
+  • Empty array (n == 0) → cannot delete
+
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, 40]   n=4
+
+Delete last: just decrement n
+
+After:  [10, 20, 30, 40]   n=3
+                      ↑
+              ignored (logically removed)`,
+        code: `int[] arr = {10, 20, 30, 40};
+int n = 4;
+
+if (n > 0) {
+    n--; // logical deletion
+}
+
+for (int i = 0; i < n; i++) {
+    System.out.print(arr[i] + " "); // 10 20 30
+}`,
+      },
+      {
+        name: 'Operation: Update',
+        body: `Goal: Change the value at a given index.
+
+How it works:
+  1. Validate the index is within bounds
+  2. Set arr[index] = new value
+
+Time:  O(1) — direct access
+Space: O(1)`,
+        ascii: `Before: [10, 20, 30, 40, 50]
+
+Update index 3 to 99:
+After:  [10, 20, 30, 99, 50]
+                    ↑
+               changed!`,
+        code: `int[] arr = {10, 20, 30, 40, 50};
+int index = 3;
+int newVal = 99;
+
+if (index >= 0 && index < arr.length) {
+    arr[index] = newVal;
+} else {
+    System.out.println("Invalid index");
+}
+
+System.out.println(arr[3]); // 99`,
+      },
+      {
+        name: 'Operation: Reverse',
+        body: `Goal: Reverse the order of elements in the array.
+
+How it works:
+  Use two pointers — one at the start, one at the end.
+  Swap them and move inward until they meet in the middle.
+
+  1. left = 0, right = n - 1
+  2. Swap arr[left] and arr[right]
+  3. left++, right--
+  4. Stop when left >= right
+
+Edge cases:
+  • Empty array → nothing to do
+  • Single element → already reversed
+  • Even/Odd length → both work the same way
+
+Time:  O(n)
+Space: O(1) — in-place`,
+        ascii: `Before: [10, 20, 30, 40, 50]
+         ↑               ↑
+        left            right
+
+Step 1: swap(10,50) → [50, 20, 30, 40, 10]
+            ↑           ↑
+Step 2: swap(20,40) → [50, 40, 30, 20, 10]
+                  ↑↑
+Step 3: left>=right, stop
+
+After:  [50, 40, 30, 20, 10]`,
+        code: `int[] arr = {10, 20, 30, 40, 50};
+int left = 0, right = arr.length - 1;
+
+while (left < right) {
+    int temp = arr[left];
+    arr[left]  = arr[right];
+    arr[right] = temp;
+    left++;
+    right--;
+}
+
+for (int val : arr) {
+    System.out.print(val + " "); // 50 40 30 20 10
+}`,
+      },
+      {
+        name: 'Operation: Merge Two Arrays',
+        body: `Goal: Combine two arrays into one new array containing all elements.
+
+How it works:
+  1. Create a new array of size = len(a) + len(b)
+  2. Copy all elements of array a into new array
+  3. Copy all elements of array b right after
+
+Edge cases:
+  • One array is empty → result is the other array
+
+Example:
+  a = [1, 2, 3], b = [4, 5, 6]
+  merged = [1, 2, 3, 4, 5, 6]
+
+Time:  O(n + m) where n = len(a), m = len(b)
+Space: O(n + m) — new array`,
+        ascii: `a = [1, 2, 3]
+b = [4, 5, 6]
+
+merged = [_, _, _, _, _, _]  (size 6)
+
+Copy a: [1, 2, 3, _, _, _]
+Copy b: [1, 2, 3, 4, 5, 6]  ✓`,
+        code: `int[] a = {1, 2, 3};
+int[] b = {4, 5, 6};
+int[] merged = new int[a.length + b.length];
+
+// Copy first array
+for (int i = 0; i < a.length; i++) {
+    merged[i] = a[i];
+}
+
+// Copy second array
+for (int i = 0; i < b.length; i++) {
+    merged[a.length + i] = b[i];
+}
+
+for (int val : merged) {
+    System.out.print(val + " "); // 1 2 3 4 5 6
 }`,
       },
     ],
-
     formulas: [
-      { label: 'Access by index',             formula: 'O(1)' },
-      { label: 'Insert / Delete at end',       formula: 'O(1) amortized' },
-      { label: 'Insert / Delete at start/mid', formula: 'O(n)' },
-      { label: 'Linear search',                formula: 'O(n)' },
-      { label: 'Binary search (sorted)',        formula: 'O(log n)' },
-      { label: 'Replace by index',              formula: 'O(1)' },
-      { label: 'Space',                         formula: 'O(n)' },
+      { label: 'Access by index', formula: 'O(1)' },
+      { label: 'Linear Search', formula: 'O(n)' },
+      { label: 'Binary Search (sorted)', formula: 'O(log n)' },
+      { label: 'Insert/Delete at End', formula: 'O(1)' },
+      { label: 'Insert/Delete at Beginning or Middle', formula: 'O(n)' },
+      { label: 'Traversal', formula: 'O(n)' },
+      { label: 'Reverse (in-place)', formula: 'O(n) time, O(1) space' },
+      { label: 'Merge two arrays', formula: 'O(n+m) time, O(n+m) space' },
     ],
-
     freqTypes: [
       {
-        type: 'Two Pointer — Pair Sum',
-        approach: 'Sort array. L at start, R at end. Move inward based on sum comparison. O(n).',
+        type: 'Find max/min in array',
+        approach: 'Traverse once, track the running max/min.',
         example: {
-          q: 'Find pair summing to 14 in [1, 4, 6, 8, 10].',
+          q: 'Find the maximum value in [3, 1, 7, 2, 9, 4]',
           steps: [
-            'Sort → [1,4,6,8,10]. L=0(1), R=4(10).',
-            'Sum=11 < 14 → L++. L=1(4).',
-            'Sum=14 == 14 → Found (4, 10).',
+            'Start: max = arr[0] = 3',
+            'i=1: arr[1]=1  < max → no change',
+            'i=2: arr[2]=7  > max → max = 7',
+            'i=3: arr[3]=2  < max → no change',
+            'i=4: arr[4]=9  > max → max = 9',
+            'i=5: arr[5]=4  < max → no change',
           ],
-          code: `int[] pairSum(int[] arr, int target) {
-    Arrays.sort(arr);
-    int l = 0, r = arr.length - 1;
-    while (l < r) {
-        int s = arr[l] + arr[r];
-        if (s == target)      return new int[]{arr[l], arr[r]};
-        else if (s < target)  l++;
-        else                  r--;
-    }
-    return new int[]{};
-}`,
-          answer: '(4, 10)',
+          answer: 'max = 9',
         },
       },
       {
-        type: "Kadane's — Maximum Subarray Sum",
-        approach: 'At each index, decide: extend current subarray or start fresh. O(n).',
+        type: 'Rotate array by k positions',
+        approach: 'Reverse the whole array, then reverse first k, then reverse rest.',
         example: {
-          q: 'Max subarray sum in [-2, 1, -3, 4, -1, 2, 1, -5, 4].',
+          q: 'Rotate [1,2,3,4,5] right by 2',
           steps: [
-            'current=−2, max=−2.',
-            'max(1, −2+1=−1)=1. current=1, max=1.',
-            'max(−3, 1−3=−2)=−2. current=−2, max=1.',
-            'max(4, −2+4=2)=4. current=4, max=4.',
-            '... continue. Final max = 6 (subarray [4,−1,2,1]).',
+            'Reverse all:    [5,4,3,2,1]',
+            'Reverse first 2: [4,5,3,2,1]',
+            'Reverse rest:   [4,5,1,2,3]',
           ],
-          answer: '6',
+          answer: '[4, 5, 1, 2, 3]',
         },
       },
     ],
   },
-
 
   // ============================================================
   // 2. STRINGS
   // ============================================================
   strings: {
     title: 'Strings',
-    why: 'Strings are arrays of characters with extra immutability constraints in most languages. String manipulation appears in almost every interview — from basic reversals to complex pattern matching.',
-
+    why: 'Strings are everywhere — file names, URLs, messages, passwords. Most interview problems involve string manipulation. A string is just a character array under the hood.',
     concepts: [
       {
         name: 'What is a String?',
-        body: `A string is a sequence of characters stored contiguously in memory.
-In Python and Java, strings are IMMUTABLE — you cannot modify a character in place.
-Every "modification" creates a new string. This has performance implications.
+        body: `A string is a sequence of characters. In Java, String is an immutable object — once created, it cannot be changed.
 
-Mutable alternatives:
-  Python → list of chars, then ''.join()
-  Java   → StringBuilder
-  C++    → std::string (mutable)
+Key properties:
+  • Immutable in Java — every "change" creates a new string
+  • Indexed like an array (0-based)
+  • Stored in a special String Pool in memory
+  • Length accessed via .length()
 
-Edge Case:
-  Concatenating strings in a loop in Java/Python is O(n²) because each concat creates a new string.
-  Always use StringBuilder / list.join() for repeated concatenation.`,
-        ascii: `String: "HELLO"
-Index:  [0][1][2][3][4]
-Char:   [H][E][L][L][O]
+When to USE Strings:
+  ✓ Text processing, pattern matching
+  ✓ Parsing input, splitting/joining data
+  ✓ Representing identifiers or messages
 
-s[0] = 'H',  s[4] = 'O'
-len("HELLO") = 5`,
+When NOT to use String for heavy mutation:
+  ✗ Building strings in loops → use StringBuilder instead`,
+        ascii: `String: "hello"
+
+Index:  0   1   2   3   4
+       +---+---+---+---+---+
+Chars: | h | e | l | l | o |
+       +---+---+---+---+---+
+
+s.charAt(0) = 'h'
+s.length()  = 5`,
       },
-
       {
-        name: 'Traversal',
-        body: `Visit each character one by one. O(n).`,
+        name: 'Operation: Traversal',
+        body: `Goal: Visit each character one by one.
+
+How it works:
+  1. Use a for loop with index from 0 to length-1
+  2. Access each character with charAt(i) or s.toCharArray()
+
+Edge cases:
+  • Empty string → loop never runs
+  • Single character → loop runs once
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `s = "hello"
+
+i=0 → 'h'
+i=1 → 'e'
+i=2 → 'l'
+i=3 → 'l'
+i=4 → 'o'`,
         code: `String s = "hello";
+
+// Using charAt
 for (int i = 0; i < s.length(); i++) {
-    System.out.println(s.charAt(i));
+    System.out.print(s.charAt(i) + " ");
 }
 
-// or via toCharArray
-for (char ch : s.toCharArray()) {
-    System.out.println(ch);
+// Using toCharArray
+for (char c : s.toCharArray()) {
+    System.out.print(c + " ");
 }`,
       },
-
       {
-        name: 'Access / Read Character',
-        body: `Direct index access. O(1) — same as arrays.
+        name: 'Operation: Search (contains / indexOf)',
+        body: `Goal: Find whether a character or substring exists.
 
-Edge Case:
-  Negative indexing in Python: s[-1] gives last character. s[-2] gives second last.
-  This is Python-specific — not available in Java/C++.`,
-        code: `String s = "interview";
-System.out.println(s.charAt(0));               // 'i'
-System.out.println(s.charAt(s.length() - 1));  // 'w'
-System.out.println(s.charAt(4));               // 'r'`,
-      },
+How it works:
+  • s.indexOf('x') → returns first index of 'x', or -1 if not found
+  • s.contains("abc") → returns true/false
+  • Manual linear search: loop through and compare
 
-      {
-        name: 'Replace Character',
-        body: `Since strings are immutable in Python/Java, you cannot do s[i] = 'x'.
-Convert to list, modify, join back.
+Edge cases:
+  • Empty string → indexOf returns -1
+  • Target longer than source → not found
 
-Edge Case:
-  Replace ALL occurrences vs FIRST occurrence — use different methods.
-  s.replace('a', 'b') replaces ALL in Python.
-  For first-only: find index, slice, reconstruct.`,
-        code: `// Replace character at index i
-String replaceChar(String s, int i, char ch) {
-    StringBuilder sb = new StringBuilder(s);
-    sb.setCharAt(i, ch);
-    return sb.toString();
-}
+Time:  O(n) for linear search, O(n*m) for naive substring search
+Space: O(1)`,
+        ascii: `s = "placement"   target = 'e'
 
-// Replace all occurrences
-String s = "banana";
-System.out.println(s.replace('a', 'o'));    // "bonono"`,
-      },
+i=0: 'p' ≠ 'e'
+i=1: 'l' ≠ 'e'
+i=2: 'a' ≠ 'e'
+i=3: 'c' ≠ 'e'
+i=4: 'e' = 'e'  ✓  return 4`,
+        code: `String s = "placement";
 
-      {
-        name: 'Insert into String',
-        body: `Strings are immutable → insertion is always O(n) (slicing and concatenation).
-Build: new_string = s[:i] + new_char + s[i:]
-
-Edge Case:
-  Inserting at index 0 → prepend: new_char + s
-  Inserting at index len(s) → append: s + new_char`,
-        code: `String insertChar(String s, int i, char ch) {
-    return s.substring(0, i) + ch + s.substring(i);
-}
-
-String s = "hllo";
-System.out.println(insertChar(s, 1, 'e'));    // "hello"`,
-      },
-
-      {
-        name: 'Delete Character',
-        body: `Again O(n) — slice around the character to remove.
-
-Edge Case:
-  Deleting the only character → returns empty string "".
-  Always handle empty string and single-character cases explicitly.`,
-        code: `String deleteChar(String s, int i) {
-    return s.substring(0, i) + s.substring(i + 1);
-}
-
-String s = "hellxo";
-System.out.println(deleteChar(s, 4));    // "hello"`,
-      },
-
-      {
-        name: 'Search in String',
-        body: `Linear scan: O(n). Returns index of first match or -1.
-Python built-in s.find(sub) or s.index(sub).
-
-Substring search (naive): O(n×m) where n=len(text), m=len(pattern).
-KMP algorithm: O(n+m) — covered in DAA.
-
-Edge Case:
-  Searching empty string in any string → always returns 0 (Python behavior).
-  Case sensitivity: "Hello".find("hello") returns -1. Use .lower() first.`,
-        code: `String s = "interview prep";
-System.out.println(s.indexOf("prep"));    // 10
-System.out.println(s.indexOf("xyz"));     // -1
+// Built-in
+System.out.println(s.indexOf('e'));       // 4
+System.out.println(s.contains("place")); // true
 
 // Manual character search
-int findChar(String s, char ch) {
-    for (int i = 0; i < s.length(); i++) {
-        if (s.charAt(i) == ch) return i;
+char target = 'e';
+int result = -1;
+for (int i = 0; i < s.length(); i++) {
+    if (s.charAt(i) == target) {
+        result = i;
+        break;
     }
-    return -1;
-}`,
-      },
-
-      {
-        name: 'Reverse a String',
-        body: `Two approaches:
-  1. Slicing (Python): O(n) time and space.
-  2. Two-pointer in-place on char list: O(n) time, O(1) extra space.
-
-Edge Case:
-  Empty string and single character — reversing them returns the same string. Handle or just let it pass through.`,
-        code: `// Method 1: StringBuilder reverse
-String s = "hello";
-System.out.println(new StringBuilder(s).reverse());    // "olleh"
-
-// Method 2: Two pointer
-String reverseString(String s) {
-    char[] arr = s.toCharArray();
-    int l = 0, r = arr.length - 1;
-    while (l < r) {
-        char tmp = arr[l]; arr[l] = arr[r]; arr[r] = tmp;
-        l++; r--;
-    }
-    return new String(arr);
-}`,
-      },
-
-      {
-        name: 'Palindrome Check',
-        body: `A string reads the same forwards and backwards.
-Compare characters from both ends moving inward. O(n) time, O(1) space.
-
-Edge Case:
-  Empty string → palindrome (vacuously true).
-  Single character → always palindrome.
-  Case matters: "Racecar" is NOT a palindrome unless lowercased first.
-  Spaces matter: "race car" is NOT a palindrome unless spaces removed.`,
-        code: `boolean isPalindrome(String s) {
-    int l = 0, r = s.length() - 1;
-    while (l < r) {
-        if (s.charAt(l) != s.charAt(r)) return false;
-        l++; r--;
-    }
-    return true;
 }
-
-System.out.println(isPalindrome("racecar"));    // true
-System.out.println(isPalindrome("hello"));      // false`,
+System.out.println("Found at: " + result); // 4`,
       },
-
       {
-        name: 'Anagram Check',
-        body: `Two strings are anagrams if they have the exact same characters with same frequencies.
-Method 1: Sort both and compare → O(n log n).
-Method 2: Frequency map comparison → O(n), preferred.
+        name: 'Operation: Substring',
+        body: `Goal: Extract a portion of the string from index start to end (exclusive).
 
-Edge Case:
-  Different lengths → immediately not an anagram, skip map building.
-  Case sensitivity and spaces: "Listen" and "silent" are anagrams only after lowercasing.`,
-        code: `// Using sort
-boolean isAnagram(String s1, String s2) {
-    if (s1.length() != s2.length()) return false;
-    char[] a = s1.toCharArray(); char[] b = s2.toCharArray();
-    Arrays.sort(a); Arrays.sort(b);
-    return Arrays.equals(a, b);
+How it works:
+  s.substring(start, end) returns characters from index start up to (but not including) end.
+  s.substring(start) returns from start to the end of string.
+
+Edge cases:
+  • start == end → empty string
+  • start or end out of bounds → StringIndexOutOfBoundsException
+
+Time:  O(n) — copies characters
+Space: O(n)`,
+        ascii: `s = "helloworld"
+         0123456789
+
+s.substring(0, 5) → "hello"   (indices 0,1,2,3,4)
+s.substring(5)    → "world"   (indices 5,6,7,8,9)
+s.substring(2, 7) → "llowo"`,
+        code: `String s = "helloworld";
+
+System.out.println(s.substring(0, 5)); // hello
+System.out.println(s.substring(5));    // world
+System.out.println(s.substring(2, 7)); // llowo`,
+      },
+      {
+        name: 'Operation: Reverse a String',
+        body: `Goal: Reverse the characters of a string.
+
+How it works:
+  Strings are immutable in Java, so we convert to char array, use two pointers, then build a new string.
+
+  1. Convert to char array
+  2. left = 0, right = n - 1
+  3. Swap characters at left and right
+  4. left++, right--
+  5. Convert back to string
+
+Or use StringBuilder.reverse()
+
+Time:  O(n)
+Space: O(n) — new array`,
+        ascii: `s = "hello"
+char[] = ['h','e','l','l','o']
+          ↑               ↑
+
+Swap h ↔ o  → ['o','e','l','l','h']
+Swap e ↔ l  → ['o','l','l','e','h']
+Middle 'l'  → stays
+
+Result: "olleh"`,
+        code: `String s = "hello";
+
+// Method 1: StringBuilder
+String reversed = new StringBuilder(s).reverse().toString();
+System.out.println(reversed); // olleh
+
+// Method 2: Two pointers on char array
+char[] arr = s.toCharArray();
+int left = 0, right = arr.length - 1;
+while (left < right) {
+    char temp = arr[left];
+    arr[left]  = arr[right];
+    arr[right] = temp;
+    left++;
+    right--;
 }
+System.out.println(new String(arr)); // olleh`,
+      },
+      {
+        name: 'Operation: Palindrome Check',
+        body: `Goal: Check if a string reads the same forward and backward.
 
-// Manual frequency map
-boolean isAnagramManual(String s1, String s2) {
-    if (s1.length() != s2.length()) return false;
+How it works:
+  Use two pointers — left starts at 0, right starts at end.
+  Compare characters. If any pair doesn't match → not a palindrome.
+  If all pairs match → palindrome.
+
+Edge cases:
+  • Empty string → palindrome
+  • Single character → palindrome
+  • Case sensitivity: "Racecar" — handle with toLowerCase()
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `s = "racecar"
+     r a c e c a r
+     ↑           ↑
+     r == r  ✓
+
+       a c e c a
+       ↑       ↑
+       a == a  ✓
+
+         c e c
+         ↑   ↑
+         c == c  ✓
+
+           e
+           ↑ (middle, stop)
+
+Result: palindrome ✓`,
+        code: `String s = "racecar";
+boolean isPalin = true;
+int left = 0, right = s.length() - 1;
+
+while (left < right) {
+    if (s.charAt(left) != s.charAt(right)) {
+        isPalin = false;
+        break;
+    }
+    left++;
+    right--;
+}
+System.out.println(isPalin ? "Palindrome" : "Not a palindrome");`,
+      },
+      {
+        name: 'Operation: Anagram Check',
+        body: `Goal: Check if two strings are anagrams — same characters, same frequency, different order.
+
+How it works:
+  1. If lengths differ → not anagram
+  2. Create a frequency array of size 26 (for a–z)
+  3. Increment count for each char in s1
+  4. Decrement count for each char in s2
+  5. If all counts are 0 → anagram
+
+Edge cases:
+  • Different lengths → immediately false
+  • Case sensitivity → normalize with toLowerCase()
+
+Time:  O(n)
+Space: O(1) — fixed 26-element array`,
+        ascii: `s1 = "listen"
+s2 = "silent"
+
+freq array (a-z):
+After s1: e=1, i=1, l=1, n=1, s=1, t=1
+After s2: e=0, i=0, l=0, n=0, s=0, t=0
+
+All zeros → Anagram ✓`,
+        code: `String s1 = "listen";
+String s2 = "silent";
+
+if (s1.length() != s2.length()) {
+    System.out.println("Not anagram");
+} else {
     int[] freq = new int[26];
-    for (char ch : s1.toCharArray()) freq[ch - 'a']++;
-    for (char ch : s2.toCharArray()) {
-        if (--freq[ch - 'a'] < 0) return false;
+    for (char c : s1.toCharArray()) freq[c - 'a']++;
+    for (char c : s2.toCharArray()) freq[c - 'a']--;
+
+    boolean isAnagram = true;
+    for (int count : freq) {
+        if (count != 0) { isAnagram = false; break; }
     }
-    return true;
+    System.out.println(isAnagram ? "Anagram" : "Not anagram");
 }`,
       },
-
       {
-        name: 'Frequency Count',
-        body: `Count occurrences of each character using a hash map or an array of size 26 (for lowercase letters).
-O(n) time, O(1) space (since at most 26 letters).
+        name: 'Operation: Split and Join',
+        body: `Goal: Split a string on a delimiter, or join an array of strings.
 
-Edge Case:
-  If string contains digits/symbols, use a full hash map instead of size-26 array.
-  Unicode strings: use hash map — the 26-array trick only works for ASCII lowercase.`,
-        code: `// Using HashMap
-Map<Character, Integer> freqCount(String s) {
-    Map<Character, Integer> freq = new HashMap<>();
-    for (char ch : s.toCharArray()) {
-        freq.put(ch, freq.getOrDefault(ch, 0) + 1);
-    }
-    return freq;
+How it works:
+  • split(delimiter) breaks a string into an array of substrings
+  • String.join(delimiter, array) joins them back
+
+Time:  O(n)
+Space: O(n)`,
+        ascii: `s = "apple,banana,cherry"
+s.split(",") → ["apple", "banana", "cherry"]
+
+String.join("-", arr) → "apple-banana-cherry"`,
+        code: `String s = "apple,banana,cherry";
+String[] parts = s.split(",");
+
+for (String part : parts) {
+    System.out.println(part); // apple / banana / cherry
 }
 
-// Using array (lowercase ASCII only)
-int[] freqArray(String s) {
-    int[] count = new int[26];
-    for (char ch : s.toCharArray()) count[ch - 'a']++;
-    return count;
-}`,
+String joined = String.join(" | ", parts);
+System.out.println(joined); // apple | banana | cherry`,
       },
     ],
-
     formulas: [
-      { label: 'Access character by index', formula: 'O(1)' },
-      { label: 'Traversal',                 formula: 'O(n)' },
-      { label: 'Search (linear)',            formula: 'O(n)' },
-      { label: 'Substring search (naive)',   formula: 'O(n×m)' },
-      { label: 'Insert / Delete / Replace', formula: 'O(n) — due to immutability' },
-      { label: 'Reverse',                   formula: 'O(n)' },
-      { label: 'Palindrome check',          formula: 'O(n) time, O(1) space' },
-      { label: 'Anagram check',             formula: 'O(n) with freq map' },
+      { label: 'Traversal', formula: 'O(n)' },
+      { label: 'indexOf / contains', formula: 'O(n)' },
+      { label: 'substring(i, j)', formula: 'O(j-i)' },
+      { label: 'Reverse', formula: 'O(n) time, O(n) space' },
+      { label: 'Palindrome check', formula: 'O(n) time, O(1) space' },
+      { label: 'Anagram check', formula: 'O(n) time, O(1) space' },
     ],
-
     freqTypes: [
       {
-        type: 'Longest Substring Without Repeating Characters',
-        approach: 'Sliding window + set. Expand right, shrink left when duplicate found. O(n).',
+        type: 'Count vowels in a string',
+        approach: 'Traverse and check if each char is a, e, i, o, u.',
         example: {
-          q: 'Find length of longest substring without repeating chars in "abcabcbb".',
-          steps: [
-            'Expand: a,b,c → window "abc", len=3.',
-            'Next char a: already in set → shrink from left until a removed.',
-            'Remove a, add new a → window "bca", len=3.',
-            'Continue... max=3.',
-          ],
-          code: `int lengthOfLongestSubstring(String s) {
-    Set<Character> seen = new HashSet<>();
-    int l = 0, maxLen = 0;
-    for (int r = 0; r < s.length(); r++) {
-        while (seen.contains(s.charAt(r))) {
-            seen.remove(s.charAt(l++));
-        }
-        seen.add(s.charAt(r));
-        maxLen = Math.max(maxLen, r - l + 1);
-    }
-    return maxLen;
-}`,
-          answer: '3 ("abc")',
+          q: 'Count vowels in "placement"',
+          steps: ['Traverse each char', 'Check if it is in {a,e,i,o,u}', 'Increment counter'],
+          answer: '3 vowels: a, e, e',
         },
       },
       {
-        type: 'Valid Parentheses',
-        approach: 'Stack. Push open brackets. On close bracket, check if top of stack matches. O(n).',
+        type: 'Find first non-repeating character',
+        approach: 'Build frequency map, then scan for first char with count 1.',
         example: {
-          q: 'Is "{[()]}" valid?',
-          steps: [
-            '{ → push. Stack: [{]',
-            '[ → push. Stack: [{, []',
-            '( → push. Stack: [{, [, (]',
-            ') → pop ( → matches. Stack: [{, []',
-            '] → pop [ → matches. Stack: [{]',
-            '} → pop { → matches. Stack: []',
-            'Stack empty → Valid.',
-          ],
-          answer: 'True',
+          q: 'Find first non-repeating in "aabbcde"',
+          steps: ['Count frequency: a=2,b=2,c=1,d=1,e=1', 'Scan from left, return first with freq 1'],
+          answer: 'c at index 4',
         },
       },
     ],
@@ -536,323 +970,410 @@ int[] freqArray(String s) {
   // ============================================================
   linked_list: {
     title: 'Linked List',
-    why: 'Linked lists solve the O(n) insert/delete problem of arrays by using non-contiguous memory and pointers. Every node knows only its neighbor. Understanding pointers here is essential for Trees and Graphs.',
-
+    why: 'Unlike arrays, linked lists don\'t need contiguous memory. They excel at insertions and deletions at any position without shifting. The foundation for stacks, queues, and many advanced structures.',
     concepts: [
       {
         name: 'What is a Linked List?',
-        body: `A linked list is a chain of nodes. Each node stores:
-  - data: the value
-  - next: pointer to the next node (None/null for last node)
+        body: `A linked list is a sequence of nodes. Each node stores:
+  • Data (the value)
+  • Pointer/Reference to the NEXT node
 
-Unlike arrays, memory is NOT contiguous. Nodes can be anywhere in memory.
-This means:
-  - No random access (no index formula) → must traverse → O(n) access
-  - Insertions and deletions don't need shifting → O(1) if position known
+There is no index — to reach node 5, you must walk through nodes 1→2→3→4→5.
 
-Three types:
-  Singly   : each node has one pointer (next)
-  Doubly   : each node has two pointers (next + prev)
-  Circular : last node's next points back to head`,
+Types:
+  • Singly Linked List: each node points to next only
+  • Doubly Linked List: each node points to next AND previous
+  • Circular Linked List: last node points back to first
+
+When to USE:
+  ✓ Frequent insertions/deletions (especially at front)
+  ✓ Size is unknown at compile time
+  ✓ You don't need random access
+
+When NOT to use:
+  ✗ You need O(1) random access → use array
+  ✗ Memory is limited → each node has extra pointer overhead`,
         ascii: `Singly Linked List:
-HEAD → [10|•] → [20|•] → [30|•] → [40|NULL]
 
-Doubly Linked List:
-HEAD → [NULL|10|•] ↔ [•|20|•] ↔ [•|30|•] ↔ [•|40|NULL]`,
+head
+ ↓
+[10 | •]→[20 | •]→[30 | •]→[40 | null]
+  node1     node2     node3     node4
+
+Each box: [data | next pointer]
+null = end of list`,
+      },
+      {
+        name: 'Node Structure (Java)',
+        body: `In Java, a linked list node is just a class with two fields.`,
         code: `class Node {
     int data;
     Node next;
-    Node(int data) { this.data = data; this.next = null; }
+
+    Node(int data) {
+        this.data = data;
+        this.next = null;
+    }
 }
 
-class DoublyNode {
-    int data;
-    DoublyNode next, prev;
-    DoublyNode(int data) { this.data = data; }
-}`,
+// Create a simple linked list: 10 → 20 → 30
+Node head = new Node(10);
+head.next = new Node(20);
+head.next.next = new Node(30);`,
       },
-
       {
-        name: 'Traversal',
-        body: `Start at head. Visit each node by following next pointers until None. O(n).
+        name: 'Operation: Traversal',
+        body: `Goal: Visit every node from head to tail.
 
-Edge Case:
-  Empty list (head is None) → nothing to traverse. Always check before dereferencing.`,
-        code: `void traverse(Node head) {
-    Node current = head;
-    while (current != null) {
-        System.out.println(current.data);
-        current = current.next;
+How it works:
+  1. Start with a temporary pointer curr = head
+  2. Print curr.data
+  3. Move to next: curr = curr.next
+  4. Stop when curr == null
+
+Edge cases:
+  • Empty list (head == null) → nothing to print
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `head → [10]→[20]→[30]→null
+
+curr=head (10) → print 10 → curr=curr.next
+curr=(20) → print 20 → curr=curr.next
+curr=(30) → print 30 → curr=curr.next
+curr=null → stop`,
+        code: `Node curr = head;
+while (curr != null) {
+    System.out.print(curr.data + " ");
+    curr = curr.next;
+}
+// Output: 10 20 30`,
+      },
+      {
+        name: 'Operation: Insert at Beginning',
+        body: `Goal: Add a new node as the first node (new head).
+
+How it works:
+  1. Create a new node
+  2. Set newNode.next = head
+  3. Update head = newNode
+
+This is O(1) — no traversal needed!
+
+Edge cases:
+  • Empty list → new node becomes the only node
+
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before: head→[10]→[20]→[30]→null
+
+newNode = [5]
+
+Step 1: newNode.next = head  →  [5]→[10]→[20]→[30]→null
+Step 2: head = newNode
+
+After:  head→[5]→[10]→[20]→[30]→null`,
+        code: `Node newNode = new Node(5);
+newNode.next = head;
+head = newNode;
+// List: 5 → 10 → 20 → 30`,
+      },
+      {
+        name: 'Operation: Insert at End',
+        body: `Goal: Add a new node after the last node.
+
+How it works:
+  1. If list is empty → newNode becomes head
+  2. Otherwise, traverse to the last node (curr.next == null)
+  3. Set last.next = newNode
+
+Edge cases:
+  • Empty list → special case
+
+Time:  O(n) — must traverse to find tail
+Space: O(1)`,
+        ascii: `Before: head→[10]→[20]→[30]→null
+
+newNode = [40]
+
+Traverse to last: curr → [30] (curr.next == null)
+Set [30].next = [40]
+
+After:  head→[10]→[20]→[30]→[40]→null`,
+        code: `Node newNode = new Node(40);
+if (head == null) {
+    head = newNode;
+} else {
+    Node curr = head;
+    while (curr.next != null) {
+        curr = curr.next;
     }
+    curr.next = newNode;
 }`,
       },
-
       {
-        name: 'Insert at Start (Head)',
-        body: `Create new node. Point its next to current head. Update head to new node. O(1).
-No traversal needed — this is the key advantage over arrays.
+        name: 'Operation: Insert at Position',
+        body: `Goal: Add a new node at a specific position (0-indexed).
 
-Edge Case:
-  Empty list: new node becomes head with next = None. Same code handles this naturally.`,
-        ascii: `Insert 5 at start:
-Before: HEAD → [10] → [20] → [30] → NULL
-Step1:  new_node(5), new_node.next = HEAD (10)
-After:  HEAD → [5] → [10] → [20] → [30] → NULL`,
-        code: `Node insertAtStart(Node head, int val) {
+How it works:
+  1. If pos == 0 → Insert at Beginning
+  2. Traverse to node at position (pos - 1)
+  3. newNode.next = curr.next
+  4. curr.next = newNode
+
+Edge cases:
+  • pos == 0 → insert at front
+  • pos >= size → insert at end or error
+  • Invalid position → handle gracefully
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `List: [10]→[20]→[30]→null   insert 99 at pos 2
+
+Traverse to pos 1: curr = [20]
+
+newNode.next = curr.next = [30]
+curr.next    = newNode
+
+After: [10]→[20]→[99]→[30]→null`,
+        code: `void insertAtPosition(int pos, int val) {
     Node newNode = new Node(val);
-    newNode.next = head;
-    return newNode;    // new head
-}`,
-      },
-
-      {
-        name: 'Insert at End (Tail)',
-        body: `Traverse to the last node (where next is None), then attach new node. O(n).
-Optimization: maintain a tail pointer to make this O(1) — common in production implementations.
-
-Edge Case:
-  Empty list: new node becomes head directly.`,
-        ascii: `Insert 50 at end:
-Before: HEAD → [10] → [20] → [30] → NULL
-Traverse to [30] (last node)
-After:  HEAD → [10] → [20] → [30] → [50] → NULL`,
-        code: `Node insertAtEnd(Node head, int val) {
-    Node newNode = new Node(val);
-    if (head == null) return newNode;    // list was empty
-    Node current = head;
-    while (current.next != null) current = current.next;
-    current.next = newNode;
-    return head;
-}`,
-      },
-
-      {
-        name: 'Insert at Middle (after position k)',
-        body: `Traverse to position k. Set new node's next to current.next. Set current.next to new node. O(k).
-Order matters: set new_node.next BEFORE updating current.next — otherwise you lose the rest of the list.
-
-Edge Case:
-  k = 0 → same as insert at start.
-  k >= length → insert at end or throw error.`,
-        ascii: `Insert 99 after index 1 in [10→20→30]:
-Step1: traverse to node[1] = 20
-Step2: new_node(99).next = node[1].next  (which is 30)
-Step3: node[1].next = new_node(99)
-Result: [10] → [20] → [99] → [30] → NULL`,
-        code: `void insertAfter(Node head, int k, int val) {
-    Node current = head;
-    for (int i = 0; i < k; i++) {
-        if (current == null) throw new IndexOutOfBoundsException("k out of range");
-        current = current.next;
+    if (pos == 0) {
+        newNode.next = head;
+        head = newNode;
+        return;
     }
-    Node newNode = new Node(val);
-    newNode.next = current.next;    // FIRST
-    current.next = newNode;         // SECOND
-}`,
-      },
-
-      {
-        name: 'Delete at Start (Head)',
-        body: `Move head to head.next. Old head is now unreferenced → garbage collected. O(1).
-
-Edge Case:
-  Empty list → raise error or return None.
-  Single node list → head becomes None after deletion.`,
-        ascii: `Before: HEAD → [10] → [20] → [30] → NULL
-Delete head: HEAD moves to [20]
-After:  HEAD → [20] → [30] → NULL
-[10] is now garbage collected`,
-        code: `Node deleteAtStart(Node head) {
-    if (head == null) return null;
-    return head.next;    // new head
-}`,
-      },
-
-      {
-        name: 'Delete at End (Tail)',
-        body: `Traverse to second-last node (where next.next is None). Set its next to None. O(n).
-
-Edge Case:
-  Single node list: head.next is None → deleting it makes list empty → return None.
-  Two-node list: second-last is head itself.`,
-        ascii: `Before: HEAD → [10] → [20] → [30] → NULL
-Traverse to [20] (second-last, because 20.next.next is None)
-Set [20].next = NULL
-After:  HEAD → [10] → [20] → NULL`,
-        code: `Node deleteAtEnd(Node head) {
-    if (head == null || head.next == null) return null;
-    Node current = head;
-    while (current.next.next != null) current = current.next;
-    current.next = null;
-    return head;
-}`,
-      },
-
-      {
-        name: 'Delete at Middle (position k)',
-        body: `Traverse to node at position k-1 (the one before target). Set its next to skip over target. O(k).
-
-Edge Case:
-  k = 0 → same as delete at start.
-  k = length - 1 → same as delete at end.
-  k out of range → handle with None check.`,
-        ascii: `Delete index 2 from [10→20→30→40]:
-Traverse to index 1 (node 20)
-node[1].next = node[1].next.next  (skip over 30)
-Result: [10] → [20] → [40] → NULL`,
-        code: `Node deleteAt(Node head, int k) {
-    if (k == 0) return head.next;
-    Node current = head;
-    for (int i = 0; i < k - 1; i++) {
-        if (current.next == null) throw new IndexOutOfBoundsException("k out of range");
-        current = current.next;
+    Node curr = head;
+    for (int i = 0; i < pos - 1 && curr != null; i++) {
+        curr = curr.next;
     }
-    if (current.next != null) current.next = current.next.next;
-    return head;
+    if (curr == null) return; // position out of range
+    newNode.next = curr.next;
+    curr.next = newNode;
 }`,
       },
-
       {
-        name: 'Search',
-        body: `Traverse from head comparing each node's data to target. O(n).
-No binary search possible — no random access, no index jumping.
+        name: 'Operation: Delete at Beginning',
+        body: `Goal: Remove the first node.
 
-Edge Case:
-  Empty list → return -1 immediately.
-  Duplicates → returns index of FIRST occurrence.`,
-        code: `int search(Node head, int target) {
-    Node current = head;
-    int index = 0;
-    while (current != null) {
-        if (current.data == target) return index;
-        current = current.next;
-        index++;
+How it works:
+  1. Check if list is empty
+  2. head = head.next (old head is garbage collected)
+
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before: head→[10]→[20]→[30]→null
+
+head = head.next
+
+After:  head→[20]→[30]→null
+         ([10] is removed)`,
+        code: `if (head != null) {
+    head = head.next;
+}`,
+      },
+      {
+        name: 'Operation: Delete at End',
+        body: `Goal: Remove the last node.
+
+How it works:
+  1. If only one node → head = null
+  2. Traverse to second-to-last node (curr.next.next == null)
+  3. Set curr.next = null
+
+Edge cases:
+  • Empty list → nothing to do
+  • Single node → head = null
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `Before: [10]→[20]→[30]→null
+
+Traverse to [20] (curr.next.next == null)
+curr.next = null
+
+After: [10]→[20]→null`,
+        code: `if (head == null) return;
+if (head.next == null) { head = null; return; }
+
+Node curr = head;
+while (curr.next.next != null) {
+    curr = curr.next;
+}
+curr.next = null;`,
+      },
+      {
+        name: 'Operation: Delete by Value',
+        body: `Goal: Remove the first node that holds a specific value.
+
+How it works:
+  1. If head.data == value → delete at beginning
+  2. Traverse — keep a prev pointer
+  3. When curr.data == value: prev.next = curr.next
+
+Edge cases:
+  • Value not found → no change
+  • Duplicate values → only first occurrence removed
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `List: [10]→[20]→[30]→[40]→null   delete value 30
+
+prev=[20], curr=[30]
+prev.next = curr.next = [40]
+
+After: [10]→[20]→[40]→null`,
+        code: `void deleteByValue(int val) {
+    if (head == null) return;
+    if (head.data == val) { head = head.next; return; }
+
+    Node prev = head, curr = head.next;
+    while (curr != null) {
+        if (curr.data == val) {
+            prev.next = curr.next;
+            return;
+        }
+        prev = curr;
+        curr = curr.next;
     }
-    return -1;    // not found
 }`,
       },
-
       {
-        name: 'Replace (Update) by Position',
-        body: `Traverse to position k, update data. O(k).
-There is no direct index access — must walk the list.`,
-        code: `void replaceAt(Node head, int k, int val) {
-    Node current = head;
-    for (int i = 0; i < k; i++) {
-        if (current == null) throw new IndexOutOfBoundsException("k out of range");
-        current = current.next;
-    }
-    if (current != null) current.data = val;
-}`,
+        name: 'Operation: Reverse a Linked List',
+        body: `Goal: Reverse the direction of all pointers so tail becomes head.
+
+How it works (iterative):
+  Use three pointers: prev, curr, next
+  1. prev = null, curr = head
+  2. While curr != null:
+     a. Save next = curr.next
+     b. curr.next = prev  (reverse the link)
+     c. prev = curr
+     d. curr = next
+  3. head = prev
+
+Edge cases:
+  • Empty list → nothing to do
+  • Single node → already reversed
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `Before: [1]→[2]→[3]→[4]→null
+
+Step 1: prev=null, curr=[1]
+  next=2, [1].next=null, prev=[1], curr=[2]
+
+Step 2: prev=[1], curr=[2]
+  next=3, [2].next=[1], prev=[2], curr=[3]
+
+Step 3: prev=[2], curr=[3]
+  next=4, [3].next=[2], prev=[3], curr=[4]
+
+Step 4: prev=[3], curr=[4]
+  next=null, [4].next=[3], prev=[4], curr=null
+
+head = prev = [4]
+After: [4]→[3]→[2]→[1]→null`,
+        code: `Node prev = null;
+Node curr = head;
+while (curr != null) {
+    Node next = curr.next;
+    curr.next = prev;
+    prev = curr;
+    curr = next;
+}
+head = prev;`,
       },
-
       {
-        name: 'Reverse a Linked List',
-        body: `Iteratively reverse by changing each node's next to point to the previous node.
-Use three pointers: prev, current, next_node.
+        name: 'Operation: Find Middle Node',
+        body: `Goal: Find the middle node of the linked list without counting length.
 
-Edge Case:
-  Empty list or single node → nothing to reverse, return head as-is.`,
-        ascii: `Before: [1] → [2] → [3] → [4] → NULL
-After:  [4] → [3] → [2] → [1] → NULL
+How it works (Fast & Slow Pointers):
+  • slow moves 1 step at a time
+  • fast moves 2 steps at a time
+  • When fast reaches end, slow is at middle
 
-Step by step:
-prev=NULL, curr=[1]
-  iteration1: next=[2], [1].next=NULL, prev=[1], curr=[2]
-  iteration2: next=[3], [2].next=[1],  prev=[2], curr=[3]
-  iteration3: next=[4], [3].next=[2],  prev=[3], curr=[4]
-  iteration4: next=NULL,[4].next=[3],  prev=[4], curr=NULL
-  Done. prev=[4] is new HEAD`,
-        code: `Node reverse(Node head) {
-    Node prev = null, current = head;
-    while (current != null) {
-        Node nextNode = current.next;    // save next
-        current.next = prev;             // reverse link
-        prev = current;                  // move prev
-        current = nextNode;              // move current
-    }
-    return prev;    // new head
-}`,
+This is the classic "tortoise and hare" approach.
+
+Edge cases:
+  • Even length: middle is second of the two middle nodes
+  • Single node → it is the middle
+
+Time:  O(n)
+Space: O(1)`,
+        ascii: `List: [1]→[2]→[3]→[4]→[5]→null
+
+Start: slow=[1], fast=[1]
+Step1: slow=[2], fast=[3]
+Step2: slow=[3], fast=[5]
+fast.next=null → stop
+
+Middle = slow = [3]  ✓`,
+        code: `Node slow = head, fast = head;
+while (fast != null && fast.next != null) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+// slow is now the middle node
+System.out.println("Middle: " + slow.data);`,
       },
-
       {
-        name: 'Detect Cycle (Floyd\'s Algorithm)',
-        body: `Use two pointers: slow (moves 1 step), fast (moves 2 steps).
-If they meet, a cycle exists. If fast reaches None, no cycle.
+        name: 'Operation: Detect Cycle',
+        body: `Goal: Check if the linked list has a cycle (a node points back to a previous node).
 
-Why it works: in a cycle, fast gains 1 step per iteration on slow. They must eventually meet.
+How it works (Floyd's Cycle Detection):
+  • Use slow (1 step) and fast (2 steps) pointers
+  • If they ever meet → cycle exists
+  • If fast reaches null → no cycle
 
-Edge Case:
-  Empty list or single node → fast immediately hits None → no cycle.
-  Cycle at the very first node (head.next = head) → detected in first few iterations.`,
-        ascii: `List with cycle:
-[1] → [2] → [3] → [4] → [5]
-                    ↑         |
-                    └─────────┘  (5 points back to 3)
+Why does this work?
+  If there's a cycle, fast will eventually "lap" slow inside the loop.
 
-slow: 1,2,3,4,5,3,4...
-fast: 1,3,5,4,3,5,4...
-They meet at node 4 → cycle detected`,
+Time:  O(n)
+Space: O(1)`,
+        ascii: `Cycle list: [1]→[2]→[3]→[4]→[2] (4 points back to 2)
+
+slow: 1→2→3→4→2→3→...
+fast: 1→3→2→4→3→2→...
+
+Eventually slow==fast inside cycle → cycle detected!`,
         code: `boolean hasCycle(Node head) {
     Node slow = head, fast = head;
     while (fast != null && fast.next != null) {
         slow = slow.next;
         fast = fast.next.next;
-        if (slow == fast) return true;
+        if (slow == fast) return true; // cycle!
     }
     return false;
 }`,
       },
     ],
-
     formulas: [
-      { label: 'Access by position',           formula: 'O(n) — must traverse' },
-      { label: 'Insert / Delete at head',       formula: 'O(1)' },
-      { label: 'Insert / Delete at tail',       formula: 'O(n) without tail pointer, O(1) with' },
-      { label: 'Insert / Delete at middle',     formula: 'O(n) to reach position, O(1) to modify' },
-      { label: 'Search',                        formula: 'O(n)' },
-      { label: 'Reverse',                       formula: 'O(n) time, O(1) space' },
-      { label: 'Cycle detection (Floyd)',       formula: 'O(n) time, O(1) space' },
-      { label: 'Space',                         formula: 'O(n)' },
+      { label: 'Insert at Beginning', formula: 'O(1)' },
+      { label: 'Insert at End / Delete at End', formula: 'O(n)' },
+      { label: 'Delete at Beginning', formula: 'O(1)' },
+      { label: 'Search', formula: 'O(n)' },
+      { label: 'Traversal', formula: 'O(n)' },
+      { label: 'Reverse', formula: 'O(n) time, O(1) space' },
+      { label: 'Find Middle', formula: 'O(n) time, O(1) space' },
     ],
-
     freqTypes: [
       {
-        type: 'Find Middle Node',
-        approach: 'Slow/fast pointer. Fast moves 2x speed. When fast reaches end, slow is at middle.',
+        type: 'Merge two sorted linked lists',
+        approach: 'Compare heads of both lists, pick smaller, advance that pointer.',
         example: {
-          q: 'Find middle of [1→2→3→4→5].',
-          steps: [
-            'slow=1, fast=1.',
-            'slow=2, fast=3.',
-            'slow=3, fast=5.',
-            'fast.next is None → stop. Middle = 3.',
-          ],
-          code: `Node findMiddle(Node head) {
-    Node slow = head, fast = head;
-    while (fast != null && fast.next != null) {
-        slow = slow.next;
-        fast = fast.next.next;
-    }
-    return slow;
-}`,
-          answer: 'Node with value 3',
+          q: 'Merge [1→3→5] and [2→4→6]',
+          steps: ['Compare 1 and 2 → pick 1', 'Compare 3 and 2 → pick 2', 'Compare 3 and 4 → pick 3', 'Continue...'],
+          answer: '[1→2→3→4→5→6]',
         },
       },
       {
-        type: 'Merge Two Sorted Linked Lists',
-        approach: 'Compare heads of both lists. Append smaller to result. Advance that pointer. O(n+m).',
+        type: 'Check if linked list is palindrome',
+        approach: 'Find middle, reverse second half, compare both halves.',
         example: {
-          q: 'Merge [1→3→5] and [2→4→6].',
-          steps: [
-            '1<2 → take 1. l1 advances.',
-            '3>2 → take 2. l2 advances.',
-            '3<4 → take 3. l1 advances.',
-            '5>4 → take 4. l2 advances.',
-            '5<6 → take 5. l1 exhausted.',
-            'Append remaining l2 [6].',
-          ],
-          answer: '[1→2→3→4→5→6]',
+          q: 'Is [1→2→3→2→1] a palindrome?',
+          steps: ['Find middle (3)', 'Reverse second half: [1→2→3]', 'Compare [1→2→3] with [1→2→3] ✓'],
+          answer: 'Yes, palindrome',
         },
       },
     ],
@@ -864,170 +1385,208 @@ They meet at node 4 → cycle detected`,
   // ============================================================
   stack: {
     title: 'Stack',
-    why: 'Stack enforces LIFO — Last In First Out. It models function call behavior, undo operations, expression parsing, and backtracking. Understanding the stack is understanding recursion.',
-
+    why: 'Stacks model real-world "last in, first out" behavior — undo/redo, browser back button, function call management. Essential for parsing expressions, DFS traversal, and balanced bracket problems.',
     concepts: [
       {
         name: 'What is a Stack?',
-        body: `A stack is a linear data structure where insertion and removal happen only at one end — the TOP.
-LIFO: Last element pushed is the first to be popped.
+        body: `A stack is a linear data structure that follows LIFO — Last In, First Out.
 
-Real-world analogy: a stack of plates — you add and remove only from the top.
+Think of a stack of plates:
+  • You can only add a plate to the TOP
+  • You can only remove a plate from the TOP
+  • You cannot access a plate in the middle without removing the ones above
 
-Implemented using:
-  - Array (fixed or dynamic)
-  - Linked List (head acts as top)`,
-        ascii: `PUSH 30:        POP:
-        │    │         │    │
-        │ 30 │ ← TOP   │ 20 │ ← TOP  (30 removed)
-        │ 20 │         │ 10 │
-        │ 10 │         │    │
-        └────┘         └────┘`,
+Key properties:
+  • Only ONE end (top) is accessible
+  • Push = add to top
+  • Pop = remove from top
+  • Peek = look at top without removing
+
+Real-world uses:
+  • Function call stack (how recursion works)
+  • Undo/Redo in text editors
+  • Browser back navigation
+  • Expression evaluation (calculators)
+  • Balanced brackets checker`,
+        ascii: `Stack state after pushing 10, 20, 30:
+
+        TOP
+        ↓
+      +----+
+      | 30 |  ← top (last in)
+      +----+
+      | 20 |
+      +----+
+      | 10 |  ← bottom (first in)
+      +----+
+
+Pop removes 30 first (LIFO)`,
       },
-
       {
-        name: 'Push (Insert at Top)',
-        body: `Add element to the top of stack. O(1).
-Array implementation: place at index = size, increment size.
-Linked list implementation: insert at head.
+        name: 'Operation: Push',
+        body: `Goal: Add an element to the top of the stack.
 
-Edge Case:
-  Stack overflow: pushing to a fixed-size full stack. Always check if stack is full before pushing.
-  Python lists auto-resize so overflow is not a concern there.`,
-        code: `// Using Deque as stack (preferred over Stack class)
-Deque<Integer> stack = new ArrayDeque<>();
-stack.push(10);    // push 10
-stack.push(20);    // push 20
-stack.push(30);    // push 30
-// top = 30`,
+How it works:
+  1. Check if stack is full (array-based)
+  2. Increment top pointer
+  3. Place element at top
+
+Edge cases:
+  • Stack Overflow: pushing onto a full fixed-size stack
+  • Use Java's Stack or Deque which auto-resize
+
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before push(40):
+      [30] ← top
+      [20]
+      [10]
+
+After push(40):
+      [40] ← top (new)
+      [30]
+      [20]
+      [10]`,
+        code: `import java.util.Stack;
+
+Stack<Integer> stack = new Stack<>();
+stack.push(10);
+stack.push(20);
+stack.push(30);
+System.out.println(stack); // [10, 20, 30]`,
       },
-
       {
-        name: 'Pop (Delete from Top)',
-        body: `Remove and return top element. O(1).
+        name: 'Operation: Pop',
+        body: `Goal: Remove and return the top element.
 
-Edge Case:
-  Stack underflow: popping from empty stack → raises IndexError (Python) or needs manual check.
-  Always check: if not stack before calling pop.`,
-        code: `if (!stack.isEmpty()) {
-    int val = stack.pop();    // removes and returns top → 30
-} else {
-    throw new RuntimeException("Stack underflow");
-}`,
+How it works:
+  1. Check if stack is empty (prevent underflow)
+  2. Save top element
+  3. Decrement top pointer
+  4. Return saved element
+
+Edge cases:
+  • Stack Underflow: popping from empty stack → throws EmptyStackException
+
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before pop():
+      [30] ← top
+      [20]
+      [10]
+
+Returns 30, top moves down:
+      [20] ← top
+      [10]`,
+        code: `Stack<Integer> stack = new Stack<>();
+stack.push(10); stack.push(20); stack.push(30);
+
+int val = stack.pop();
+System.out.println("Popped: " + val); // 30
+System.out.println(stack);            // [10, 20]`,
       },
-
       {
-        name: 'Peek / Top',
-        body: `View the top element WITHOUT removing it. O(1).
+        name: 'Operation: Peek / Top',
+        body: `Goal: View the top element WITHOUT removing it.
 
-Edge Case:
-  Peeking at empty stack → handle with None return or exception.`,
-        code: `int peek(Deque<Integer> stack) {
-    if (stack.isEmpty()) return -1;
-    return stack.peek();    // top element
-}`,
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Stack: [30] ← top
+               [20]
+               [10]
+
+peek() → returns 30 (stack unchanged)`,
+        code: `Stack<Integer> stack = new Stack<>();
+stack.push(10); stack.push(20); stack.push(30);
+
+System.out.println(stack.peek()); // 30  (stack unchanged)
+System.out.println(stack);        // [10, 20, 30]`,
       },
-
       {
-        name: 'Search in Stack',
-        body: `Stack does NOT support direct search. To search, pop elements one by one, compare, then push back. O(n).
-This destroys and recreates the stack — only use when necessary.
-Better approach: use an additional stack to temporarily hold popped elements.`,
-        code: `int searchStack(Deque<Integer> stack, int target) {
-    Deque<Integer> temp = new ArrayDeque<>();
-    int found = -1, pos = 0;
-    while (!stack.isEmpty()) {
-        int val = stack.pop();
-        if (val == target) found = pos;
-        temp.push(val);
-        pos++;
-    }
-    while (!temp.isEmpty()) stack.push(temp.pop());    // restore
-    return found;
-}`,
+        name: 'Operation: isEmpty / Size / Clear',
+        body: `Goal: Utility operations to inspect the stack state.
+
+isEmpty() → returns true if no elements
+size()    → returns number of elements
+clear()   → removes all elements
+
+Time:  O(1) for isEmpty and size, O(n) for clear`,
+        code: `Stack<Integer> stack = new Stack<>();
+System.out.println(stack.isEmpty()); // true
+
+stack.push(1); stack.push(2); stack.push(3);
+System.out.println(stack.isEmpty()); // false
+System.out.println(stack.size());    // 3
+
+stack.clear();
+System.out.println(stack.isEmpty()); // true`,
       },
-
       {
-        name: 'Balanced Parentheses',
-        body: `Classic stack application. For every closing bracket, check if matching open bracket is on top.
+        name: 'Classic Problem: Balanced Brackets',
+        body: `Goal: Check if brackets (, [, { are properly closed in the right order.
 
-Edge Case:
-  String starting with closing bracket → stack is empty at first pop → invalid.
-  All open brackets with no closing → stack non-empty at end → invalid.`,
+How it works:
+  1. Traverse each character
+  2. If opening bracket → push onto stack
+  3. If closing bracket:
+     a. If stack is empty → not balanced
+     b. If top of stack doesn't match → not balanced
+     c. Otherwise → pop the top
+  4. After traversal: balanced only if stack is empty
+
+Time:  O(n)
+Space: O(n)`,
+        ascii: `s = "([{}])"
+
+( → push       stack: [(]
+[ → push       stack: [(, []
+{ → push       stack: [(, [, {]
+} → matches {  stack: [(, []
+] → matches [  stack: [(]
+) → matches (  stack: []
+
+Stack empty at end → BALANCED ✓`,
         code: `boolean isBalanced(String s) {
-    Deque<Character> stack = new ArrayDeque<>();
-    for (char ch : s.toCharArray()) {
-        if (ch == '(' || ch == '[' || ch == '{') {
-            stack.push(ch);
-        } else if (ch == ')' || ch == ']' || ch == '}') {
+    Stack<Character> stack = new Stack<>();
+    for (char c : s.toCharArray()) {
+        if (c == '(' || c == '[' || c == '{') {
+            stack.push(c);
+        } else {
             if (stack.isEmpty()) return false;
             char top = stack.pop();
-            if ((ch == ')' && top != '(') ||
-                (ch == ']' && top != '[') ||
-                (ch == '}' && top != '{')) return false;
+            if (c == ')' && top != '(') return false;
+            if (c == ']' && top != '[') return false;
+            if (c == '}' && top != '{') return false;
         }
     }
     return stack.isEmpty();
 }`,
       },
-
-      {
-        name: 'Infix to Postfix',
-        body: `Operators are stored in a stack. Operands go directly to output.
-When operator arrives: pop stack operators of >= precedence to output first.
-
-Edge Case:
-  Parentheses: push '(' on stack. When ')' encountered, pop until '(' — don't output the brackets themselves.`,
-        code: `String infixToPostfix(String expr) {
-    Map<Character, Integer> prec = Map.of('+',1, '-',1, '*',2, '/',2, '^',3);
-    Deque<Character> stack = new ArrayDeque<>();
-    StringBuilder output = new StringBuilder();
-    for (char ch : expr.toCharArray()) {
-        if (Character.isLetterOrDigit(ch)) {
-            output.append(ch);
-        } else if (ch == '(') {
-            stack.push(ch);
-        } else if (ch == ')') {
-            while (!stack.isEmpty() && stack.peek() != '(')
-                output.append(stack.pop());
-            stack.pop();    // remove '('
-        } else {
-            while (!stack.isEmpty() && stack.peek() != '(' &&
-                   prec.getOrDefault(stack.peek(),0) >= prec.getOrDefault(ch,0))
-                output.append(stack.pop());
-            stack.push(ch);
-        }
-    }
-    while (!stack.isEmpty()) output.append(stack.pop());
-    return output.toString();
-}
-// infixToPostfix("a+b*c") → "abc*+"`,
-      },
     ],
-
     formulas: [
-      { label: 'Push',   formula: 'O(1)' },
-      { label: 'Pop',    formula: 'O(1)' },
-      { label: 'Peek',   formula: 'O(1)' },
-      { label: 'Search', formula: 'O(n)' },
-      { label: 'Space',  formula: 'O(n)' },
+      { label: 'Push', formula: 'O(1)' },
+      { label: 'Pop', formula: 'O(1)' },
+      { label: 'Peek', formula: 'O(1)' },
+      { label: 'isEmpty / Size', formula: 'O(1)' },
+      { label: 'Search (not typical)', formula: 'O(n)' },
     ],
-
     freqTypes: [
       {
-        type: 'Next Greater Element',
-        approach: 'Monotonic stack. For each element, pop all smaller elements from stack — current element is their next greater. O(n).',
+        type: 'Evaluate postfix expression',
+        approach: 'Push numbers; when operator appears, pop two, apply, push result.',
         example: {
-          q: 'Find next greater element for each in [4, 5, 2, 10, 8].',
-          steps: [
-            'Push 4.',
-            '5 > 4 → pop 4, NGE[4]=5. Push 5.',
-            '2 < 5 → push 2.',
-            '10 > 2 → pop 2, NGE[2]=10. 10 > 5 → pop 5, NGE[5]=10. Push 10.',
-            '8 < 10 → push 8.',
-            'End: remaining [10, 8] have NGE = -1.',
-          ],
-          answer: '[5, 10, 10, -1, -1]',
+          q: 'Evaluate "3 4 + 2 *"',
+          steps: ['Push 3, push 4', 'See + → pop 4 and 3, push 3+4=7', 'Push 2', 'See * → pop 2 and 7, push 7*2=14'],
+          answer: '14',
+        },
+      },
+      {
+        type: 'Next Greater Element',
+        approach: 'Use a monotonic stack. Pop when a greater element is found.',
+        example: {
+          q: 'Find next greater element for each in [4, 5, 2, 10]',
+          steps: ['Push 4', 'See 5 > 4 → pop 4, NGE[4]=5, push 5', 'Push 2', 'See 10 > 2 → NGE[2]=10; 10>5 → NGE[5]=10'],
+          answer: '[5, 10, 10, -1]',
         },
       },
     ],
@@ -1039,152 +1598,199 @@ Edge Case:
   // ============================================================
   queue: {
     title: 'Queue',
-    why: 'Queue enforces FIFO — First In First Out. It models real-world waiting lines, BFS traversal, CPU scheduling, and asynchronous task processing.',
-
+    why: 'Queues model "first come, first served" — like people in a line. BFS traversal, task scheduling, printer queues, and CPU job management all rely on queues.',
     concepts: [
       {
         name: 'What is a Queue?',
-        body: `A queue is a linear structure where:
-  - Insertion (enqueue) happens at REAR
-  - Deletion (dequeue) happens at FRONT
+        body: `A queue is a linear data structure following FIFO — First In, First Out.
 
-FIFO: First element added is the first removed.
+Think of a ticket counter queue:
+  • You join at the REAR
+  • You leave from the FRONT
+  • Nobody can cut in the middle
 
-Implementations:
-  - Array-based (circular array for efficiency)
-  - Linked List (enqueue at tail, dequeue from head)
-  - Python: collections.deque (O(1) for both ends)`,
-        ascii: `ENQUEUE 40:                    DEQUEUE:
-FRONT                  REAR   FRONT                 REAR
-  [10] → [20] → [30] → [40]    [20] → [30] → [40]
-  10 exits at front             10 removed`,
+Key terms:
+  • Enqueue = add to rear
+  • Dequeue = remove from front
+  • Front = the next element to be served
+  • Rear = where new elements are added
+
+Types:
+  • Simple Queue: basic FIFO
+  • Circular Queue: rear wraps around to front (avoids wasted space)
+  • Priority Queue: element with highest priority dequeues first
+  • Deque (Double-ended Queue): insert/remove from both ends`,
+        ascii: `Queue state: FRONT → [10][20][30][40] ← REAR
+
+Enqueue(50): FRONT → [10][20][30][40][50] ← REAR
+Dequeue():   Returns 10, FRONT → [20][30][40][50] ← REAR`,
       },
-
       {
-        name: 'Enqueue (Insert at Rear)',
-        body: `Add element to the rear. O(1) with linked list or deque.
+        name: 'Operation: Enqueue',
+        body: `Goal: Add an element to the rear of the queue.
 
-Edge Case:
-  Fixed-size array queue: if rear reaches end but front is not at 0, a naive implementation wastes space.
-  Circular queue solves this — rear wraps around using modulo.`,
-        code: `Queue<Integer> queue = new LinkedList<>();
-queue.offer(10);    // enqueue → rear
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before: FRONT→[10][20][30]←REAR
+
+Enqueue(40):
+After:  FRONT→[10][20][30][40]←REAR`,
+        code: `import java.util.LinkedList;
+import java.util.Queue;
+
+Queue<Integer> queue = new LinkedList<>();
+queue.offer(10);
 queue.offer(20);
-queue.offer(30);`,
+queue.offer(30);
+System.out.println(queue); // [10, 20, 30]`,
       },
-
       {
-        name: 'Dequeue (Delete from Front)',
-        body: `Remove and return front element. O(1) with deque or linked list.
-Array-based naive: shifting all elements left → O(n). Use circular buffer instead.
+        name: 'Operation: Dequeue',
+        body: `Goal: Remove and return the front element.
 
-Edge Case:
-  Empty queue → raises IndexError. Always check before dequeue.`,
-        code: `if (!queue.isEmpty()) {
-    int val = queue.poll();    // dequeue → front → 10
-} else {
-    throw new RuntimeException("Queue is empty");
-}`,
+Edge cases:
+  • Empty queue → returns null (poll) or throws exception (remove)
+
+Time:  O(1)
+Space: O(1)`,
+        ascii: `Before: FRONT→[10][20][30]←REAR
+
+Dequeue():
+Returns 10
+After:  FRONT→[20][30]←REAR`,
+        code: `Queue<Integer> queue = new LinkedList<>();
+queue.offer(10); queue.offer(20); queue.offer(30);
+
+int val = queue.poll(); // removes and returns front
+System.out.println("Dequeued: " + val); // 10
+System.out.println(queue);              // [20, 30]`,
       },
-
       {
-        name: 'Peek (Front)',
-        body: `View front element without removing it. O(1).`,
-        code: `int peekQueue(Queue<Integer> queue) {
-    if (queue.isEmpty()) return -1;
-    return queue.peek();    // front element
-}`,
-      },
+        name: 'Operation: Front / Rear / Size',
+        body: `Goal: Inspect queue without modifying it.
 
-      {
-        name: 'Search in Queue',
-        body: `No direct access. Dequeue each element, compare, enqueue to temporary queue, then restore. O(n).
-Like stack search — searching a queue is expensive; use when unavoidable.`,
-        code: `boolean searchQueue(Queue<Integer> queue, int target) {
-    Queue<Integer> temp = new LinkedList<>();
-    boolean found = false;
-    while (!queue.isEmpty()) {
-        int val = queue.poll();
-        if (val == target) found = true;
-        temp.offer(val);
-    }
-    while (!temp.isEmpty()) queue.offer(temp.poll());    // restore
-    return found;
-}`,
-      },
+  peek()  → returns front element without removing
+  size()  → number of elements
+  isEmpty() → true if empty
 
+Time:  O(1)`,
+        code: `Queue<Integer> queue = new LinkedList<>();
+queue.offer(10); queue.offer(20); queue.offer(30);
+
+System.out.println(queue.peek());    // 10 (front)
+System.out.println(queue.size());    // 3
+System.out.println(queue.isEmpty()); // false`,
+      },
       {
         name: 'Circular Queue',
-        body: `Fixed-size array queue. Instead of shifting, use front and rear pointers with modulo arithmetic.
+        body: `Problem with simple queue: after many enqueue+dequeue operations, front moves forward and the space behind it is wasted even though the array has capacity.
+
+Circular Queue wraps the rear pointer back to index 0 when it reaches the end.
+
+Formula:
   rear = (rear + 1) % capacity
   front = (front + 1) % capacity
 
-Edge Case:
-  Full: (rear + 1) % capacity == front → queue is full.
-  Empty: front == rear.`,
+Full condition:  (rear + 1) % capacity == front
+Empty condition: front == rear`,
+        ascii: `capacity = 5, indices 0..4
+
+After several operations:
+  [ _ ][ _ ][30][40][50]
+     0    1    2    3    4
+               ↑         ↑
+             front       rear
+
+Next enqueue wraps to index 0:
+  [60][ _ ][30][40][50]
+     0    1    2    3    4
+     ↑         ↑
+   new rear  front
+
+No wasted space!`,
         code: `class CircularQueue {
-    int[] q;
-    int front, rear, cap;
+    int[] arr;
+    int front, rear, size, capacity;
 
     CircularQueue(int cap) {
-        this.q = new int[cap];
-        this.front = this.rear = 0;
-        this.cap = cap;
+        capacity = cap;
+        arr = new int[capacity];
+        front = rear = size = 0;
     }
 
+    boolean isFull()  { return size == capacity; }
+    boolean isEmpty() { return size == 0; }
+
     void enqueue(int val) {
-        if ((rear + 1) % cap == front) throw new RuntimeException("Full");
-        q[rear] = val;
-        rear = (rear + 1) % cap;
+        if (isFull()) { System.out.println("Queue full"); return; }
+        arr[rear] = val;
+        rear = (rear + 1) % capacity;
+        size++;
     }
 
     int dequeue() {
-        if (front == rear) throw new RuntimeException("Empty");
-        int val = q[front];
-        front = (front + 1) % cap;
+        if (isEmpty()) return -1;
+        int val = arr[front];
+        front = (front + 1) % capacity;
+        size--;
         return val;
     }
 }`,
       },
-
       {
-        name: 'Deque (Double Ended Queue)',
-        body: `Both insertion and deletion at BOTH ends. O(1) each.
-Python's collections.deque is a doubly linked list internally.
+        name: 'Deque (Double-Ended Queue)',
+        body: `A Deque allows insert and remove from BOTH ends — front and rear.
 
-Use cases:
-  - Sliding window maximum
-  - Palindrome check
-  - Undo/redo with limited history`,
-        code: `Deque<Integer> dq = new ArrayDeque<>();
-dq.offerLast(10);     // add rear
-dq.offerFirst(5);     // add front
-dq.pollLast();        // remove rear
-dq.pollFirst();       // remove front`,
+Operations:
+  addFirst(x)   → add to front
+  addLast(x)    → add to rear
+  removeFirst() → remove from front
+  removeLast()  → remove from rear
+  peekFirst()   → view front
+  peekLast()    → view rear
+
+Useful for: Sliding Window Maximum, Palindrome Check, Monotonic Deque problems.
+
+Time:  O(1) for all operations`,
+        code: `import java.util.ArrayDeque;
+import java.util.Deque;
+
+Deque<Integer> deque = new ArrayDeque<>();
+deque.addLast(10);    // rear   → [10]
+deque.addLast(20);    // rear   → [10, 20]
+deque.addFirst(5);    // front  → [5, 10, 20]
+
+System.out.println(deque.peekFirst()); // 5
+System.out.println(deque.peekLast());  // 20
+
+deque.removeFirst(); // removes 5
+deque.removeLast();  // removes 20
+System.out.println(deque); // [10]`,
       },
     ],
-
     formulas: [
-      { label: 'Enqueue',                  formula: 'O(1)' },
-      { label: 'Dequeue',                  formula: 'O(1) with deque/linked list' },
-      { label: 'Peek',                     formula: 'O(1)' },
-      { label: 'Search',                   formula: 'O(n)' },
-      { label: 'Space',                    formula: 'O(n)' },
+      { label: 'Enqueue / Dequeue', formula: 'O(1)' },
+      { label: 'Peek (front)', formula: 'O(1)' },
+      { label: 'isEmpty / size', formula: 'O(1)' },
+      { label: 'Circular wraparound index', formula: '(index + 1) % capacity' },
     ],
-
     freqTypes: [
       {
-        type: 'Sliding Window Maximum',
-        approach: 'Monotonic deque stores indices. Remove indices outside window from front. Remove smaller elements from rear. Front always holds current window max. O(n).',
+        type: 'BFS level-order traversal',
+        approach: 'Use a queue: enqueue root, then process each node and enqueue its children.',
         example: {
-          q: 'Find max in every window of size 3 in [1,3,-1,-3,5,3,6,7].',
-          steps: [
-            'Window [1,3,-1]: deque=[1(idx1), -1(idx2)] → max=3.',
-            'Window [3,-1,-3]: deque=[1(idx1)] front valid → max=3.',
-            'Window [-1,-3,5]: 5 largest, clear deque → max=5.',
-            '...Result: [3,3,5,5,6,7].',
-          ],
-          answer: '[3, 3, 5, 5, 6, 7]',
+          q: 'Level-order traversal of a binary tree',
+          steps: ['Enqueue root', 'While queue not empty: dequeue node, process, enqueue children'],
+          answer: 'Nodes visited level by level',
+        },
+      },
+      {
+        type: 'Generate binary numbers 1 to N using queue',
+        approach: 'Start with "1", for each dequeue add "0" and "1" versions back.',
+        example: {
+          q: 'Generate 1 to 5 in binary',
+          steps: ['Start queue: [1]', 'Dequeue 1, enqueue 10 and 11', 'Dequeue 10, enqueue 100 and 101', 'Continue...'],
+          answer: '1, 10, 11, 100, 101',
         },
       },
     ],
@@ -1196,167 +1802,228 @@ dq.pollFirst();       // remove front`,
   // ============================================================
   hashing: {
     title: 'Hashing',
-    why: 'Hashing gives O(1) average-case insert, delete, and search. It converts any key to an index. Used in frequency counting, deduplication, caching, and lookup optimization.',
-
+    why: 'Hashing gives O(1) average-time lookup, insert, and delete — something no other basic structure can achieve. It powers HashMaps, HashSets, caches, and databases.',
     concepts: [
       {
         name: 'What is Hashing?',
-        body: `Hashing maps a key to an index using a hash function:
-  index = hash(key) % table_size
+        body: `Hashing is a technique that maps a key to a fixed position (index) in an array using a hash function.
 
-The resulting data structure is a Hash Table / Hash Map.
+hash(key) → index
 
-Key structures:
-  HashMap  : stores key → value pairs
-  HashSet  : stores only keys (no values, for membership testing)
+Instead of searching linearly, you compute WHERE to look directly.
 
-Average time for all operations: O(1).
-Worst case: O(n) if all keys collide to same bucket.`,
-        ascii: `Keys: "apple", "banana", "cat"
-hash("apple")  % 7 = 3  → bucket 3
-hash("banana") % 7 = 1  → bucket 1
-hash("cat")    % 7 = 5  → bucket 5
+Key components:
+  • Hash Function: converts key → index
+  • Hash Table: the underlying array
+  • Bucket: each slot in the array (may hold multiple items)
+  • Load Factor: ratio of elements to table size (n/m)
 
-Table:
-[0] → empty
-[1] → banana
-[2] → empty
-[3] → apple
-[4] → empty
-[5] → cat
-[6] → empty`,
+Real-world uses:
+  • Password storage (SHA hashes)
+  • HashMap / HashSet in Java
+  • Database indexing
+  • Caches (key → cached value)
+  • Frequency counting in O(n)`,
+        ascii: `Keys: "apple", "banana", "cherry"
+
+hash("apple")  → 2
+hash("banana") → 5
+hash("cherry") → 1
+
+Hash Table (size 7):
+Index: 0    1       2       3    4    5        6
+      [   ][cherry][apple][   ][   ][banana][   ]`,
       },
-
       {
-        name: 'Insert into HashMap',
-        body: `Assign value to key. O(1) average.
-Python dict / Java HashMap / C++ unordered_map.
+        name: 'Hash Function',
+        body: `A hash function converts a key into an index.
 
-Edge Case:
-  Inserting duplicate key → OVERWRITES existing value. Not an error.
-  If you want to count, use: freq[key] = freq.get(key, 0) + 1.`,
-        code: `// Insert
-Map<String, Integer> freq = new HashMap<>();
-freq.put("apple", 1);
-freq.put("banana", 2);
+Good hash function properties:
+  • Deterministic: same key always gives same index
+  • Uniform: distributes keys evenly
+  • Fast: O(1) to compute
 
-// Safe insert (count pattern)
-freq.put("apple", freq.getOrDefault("apple", 0) + 1);`,
+Simple hash for integers:
+  hash(key) = key % tableSize
+
+Simple hash for strings:
+  Sum ASCII values, then % tableSize
+
+Java's built-in:
+  Uses Object.hashCode() internally`,
+        ascii: `Integer hash:
+key = 42, tableSize = 10
+hash(42) = 42 % 10 = 2 → index 2
+
+String hash (simplified):
+key = "hi"  → 'h'=104, 'i'=105
+sum = 209, 209 % 10 = 9 → index 9`,
+        code: `// Integer hash
+int key = 42, tableSize = 10;
+int index = key % tableSize; // 2
+
+// String hash (simple)
+String s = "hello";
+int sum = 0;
+for (char c : s.toCharArray()) sum += c;
+int idx = sum % tableSize;`,
       },
-
       {
-        name: 'Delete from HashMap',
-        body: `Remove key-value pair. O(1) average.
+        name: 'Collision Handling: Chaining',
+        body: `Collision: two different keys hash to the SAME index.
 
-Edge Case:
-  Deleting a key that does not exist → KeyError in Python. Use pop(key, None) for safe deletion.`,
-        code: `Map<String, Integer> freq = new HashMap<>();
-freq.put("apple", 3); freq.put("banana", 1);
-freq.remove("apple");     // no error if missing in Java
-freq.remove("banana");`,
+Chaining: each bucket holds a linked list of all keys that map to it.
+
+Pros:
+  • Simple to implement
+  • Works well even at high load
+Cons:
+  • Extra memory for linked lists
+  • Worst case O(n) if all keys hash to same bucket
+
+Example:
+  hash("cat")  = 3
+  hash("car")  = 3  (collision!)
+
+Bucket 3: [cat] → [car] → null`,
+        ascii: `Hash Table with chaining:
+
+Index 0: []
+Index 1: [apple] → null
+Index 2: [cat] → [car] → null  (collision handled)
+Index 3: [banana] → null
+Index 4: []`,
+        code: `// Java HashMap uses chaining internally
+// Each bucket is a linked list (or tree for large buckets)
+import java.util.HashMap;
+
+HashMap<String, Integer> map = new HashMap<>();
+map.put("cat", 1);
+map.put("car", 2); // may collide internally — Java handles it
+System.out.println(map.get("cat")); // 1
+System.out.println(map.get("car")); // 2`,
       },
-
       {
-        name: 'Search (Lookup)',
-        body: `Check if key exists, or retrieve its value. O(1) average.
+        name: 'Collision Handling: Open Addressing (Linear Probing)',
+        body: `Open Addressing: when a collision occurs, find the NEXT empty slot in the table itself.
 
-Edge Case:
-  Accessing a missing key with d[key] → KeyError.
-  Use d.get(key) or the 'in' operator for safe access.`,
-        code: `Map<String, Integer> freq = new HashMap<>();
-freq.put("apple", 3); freq.put("banana", 1);
+Linear Probing: check index, index+1, index+2, ... until empty slot found.
+
+Pros:
+  • No extra memory for lists
+  • Cache-friendly (data in one array)
+Cons:
+  • Clustering — occupied slots group together
+  • Performance degrades at high load factor`,
+        ascii: `Insert key "cat" → hash = 2, slot 2 is FULL
+
+Probe: check index 3 → empty!
+Place "cat" at index 3
+
+Index: 0    1       2       3      4
+      [   ][     ][apple][cat][     ]
+                    (full)  (probed)`,
+      },
+      {
+        name: 'Operation: Insert',
+        body: `Goal: Add a key-value pair to the hash map.
+
+How it works:
+  1. Compute index = hash(key) % size
+  2. If bucket empty → store there
+  3. If collision → chain or probe
+
+Time:  O(1) average, O(n) worst case
+Space: O(1)`,
+        code: `HashMap<String, Integer> map = new HashMap<>();
+map.put("name", 1);
+map.put("age", 25);
+map.put("score", 100);
+System.out.println(map); // {name=1, age=25, score=100}`,
+      },
+      {
+        name: 'Operation: Search',
+        body: `Goal: Find the value for a given key.
+
+How it works:
+  1. Compute index = hash(key)
+  2. Look up bucket at that index
+  3. If chaining: scan the chain for exact key match
+  4. Return value or null
+
+Time:  O(1) average
+Space: O(1)`,
+        code: `HashMap<String, Integer> map = new HashMap<>();
+map.put("score", 95);
 
 // Check existence
-System.out.println(freq.containsKey("apple"));    // true
-System.out.println(freq.containsKey("cat"));      // false
+System.out.println(map.containsKey("score")); // true
+System.out.println(map.containsKey("marks")); // false
 
-// Safe retrieval
-System.out.println(freq.getOrDefault("apple", 0));    // 3
-System.out.println(freq.getOrDefault("cat", 0));      // 0`,
+// Get value
+int val = map.getOrDefault("score", 0); // 95
+System.out.println(val);`,
       },
-
       {
-        name: 'Collision Handling',
-        body: `Collision: two keys hash to the same bucket.
-Two main strategies:
+        name: 'Operation: Delete',
+        body: `Goal: Remove a key-value pair.
 
-1. Chaining: each bucket holds a linked list of all colliding keys.
-   Worst case: all keys in one bucket → O(n) per operation.
+Time:  O(1) average
+Space: O(1)`,
+        code: `HashMap<String, Integer> map = new HashMap<>();
+map.put("a", 1); map.put("b", 2); map.put("c", 3);
 
-2. Open Addressing (Linear Probing): if slot occupied, try next slot (or quadratic/double-hash probe).
-   Requires careful deletion handling.
-
-Python's dict uses open addressing with pseudo-random probing.
-
-Edge Case:
-  High load factor (items/buckets > 0.7) causes many collisions. Hash tables resize (rehash) when load factor exceeded.`,
-        ascii: `Chaining at bucket 3:
-[3] → [apple|•] → [apricot|•] → NULL
-(both "apple" and "apricot" hashed to 3)`,
+map.remove("b");
+System.out.println(map); // {a=1, c=3}`,
       },
-
       {
-        name: 'Frequency Map Pattern',
-        body: `Count occurrences of each element. Most common use of hashing in interviews.
-O(n) to build. O(1) per query.`,
-        code: `Map<Integer, Integer> frequencyMap(int[] arr) {
-    Map<Integer, Integer> freq = new HashMap<>();
-    for (int x : arr) {
-        freq.put(x, freq.getOrDefault(x, 0) + 1);
-    }
-    return freq;
-}
-// [1,2,2,3,3,3] → {1:1, 2:2, 3:3}`,
-      },
+        name: 'Operation: Rehashing',
+        body: `Goal: When load factor exceeds threshold (~0.75), resize the table and re-insert all keys.
 
-      {
-        name: 'HashSet — Membership Check',
-        body: `A set stores unique keys with O(1) add, remove, and lookup.
-Used for: deduplication, seen-elements tracking, two-sum lookup.
+Why:
+  High load factor → more collisions → O(n) operations.
+  Java's HashMap auto-rehashes at load factor 0.75.
 
-Edge Case:
-  Sets are unordered — do not rely on insertion order for iteration (Python 3.7+ dicts maintain order, but sets do not).`,
-        code: `Set<Integer> seen = new HashSet<>();
-int[] arr = {1, 2, 3, 2, 4, 1};
+How it works:
+  1. Create a new table of double the size
+  2. Recompute hash for every existing key
+  3. Insert into new table
 
-for (int x : arr) {
-    if (seen.contains(x)) {
-        System.out.println(x + " is duplicate");
-    } else {
-        seen.add(x);
-    }
-}`,
+Time:  O(n) for rehash (amortized O(1) per insert)`,
+        ascii: `Table size = 4, 3 elements → load factor = 3/4 = 0.75 → REHASH!
+
+Old table (size 4):    New table (size 8):
+[0]: apple             [0]:
+[1]: banana            [1]: apple   ← new index
+[2]:                   [2]: cherry  ← new index
+[3]: cherry            [3]: banana  ← new index
+                       ...`,
       },
     ],
-
     formulas: [
-      { label: 'Insert',          formula: 'O(1) average, O(n) worst' },
-      { label: 'Delete',          formula: 'O(1) average, O(n) worst' },
-      { label: 'Search / Lookup', formula: 'O(1) average, O(n) worst' },
-      { label: 'Space',           formula: 'O(n)' },
+      { label: 'Insert (average)', formula: 'O(1)' },
+      { label: 'Search (average)', formula: 'O(1)' },
+      { label: 'Delete (average)', formula: 'O(1)' },
+      { label: 'Worst case (all collide)', formula: 'O(n)' },
+      { label: 'Load Factor', formula: 'n / m  (elements / table size)' },
     ],
-
     freqTypes: [
       {
-        type: 'Two Sum',
-        approach: 'Store each element in a hashmap as you scan. For each element x, check if target-x already exists. O(n).',
+        type: 'Two Sum (unsorted)',
+        approach: 'Store each element in a map. For each element x, check if (target - x) already exists.',
         example: {
-          q: 'Find two indices in [2,7,11,15] that sum to 9.',
-          steps: [
-            'i=0, x=2. Need 7. Map is empty → store {2:0}.',
-            'i=1, x=7. Need 2. 2 in map → return [map[2], 1] = [0,1].',
-          ],
-          code: `int[] twoSum(int[] nums, int target) {
-    Map<Integer, Integer> seen = new HashMap<>();
-    for (int i = 0; i < nums.length; i++) {
-        int complement = target - nums[i];
-        if (seen.containsKey(complement))
-            return new int[]{seen.get(complement), i};
-        seen.put(nums[i], i);
-    }
-    return new int[]{};
-}`,
-          answer: '[0, 1]',
+          q: 'Find pair in [2, 7, 11, 15] with sum = 9',
+          steps: ['Check 2: need 7, map empty', 'Put 2 in map', 'Check 7: need 2, map has 2 ✓'],
+          answer: 'Indices 0 and 1',
+        },
+      },
+      {
+        type: 'Frequency count',
+        approach: 'Map each element to its count. O(n) time and space.',
+        example: {
+          q: 'Count frequencies in [1,2,2,3,3,3]',
+          steps: ['1→1, 2→2, 3→3'],
+          answer: '{1:1, 2:2, 3:3}',
         },
       },
     ],
@@ -1368,397 +2035,891 @@ for (int x : arr) {
   // ============================================================
   trees: {
     title: 'Trees',
-    why: 'Trees are hierarchical structures — the most important DSA topic. BSTs power databases, heaps power priority queues, tries power autocomplete. Nearly all hard interview problems involve trees.',
-
+    why: 'Trees represent hierarchical relationships — file systems, organization charts, HTML DOM. Binary trees are the foundation for BST, Heap, and Trie. Every traversal pattern here reappears in graph problems.',
     concepts: [
       {
         name: 'What is a Tree?',
-        body: `A tree is a connected, acyclic graph with:
-  - One ROOT node (no parent)
-  - Every other node has exactly one parent
-  - Nodes with no children are LEAF nodes
+        body: `A tree is a non-linear data structure with nodes connected by edges.
+Unlike linked lists (linear), trees branch outward.
 
-Key terms:
-  Height   : longest path from root to any leaf
-  Depth    : distance of a node from root
-  Degree   : number of children a node has
-  Subtree  : any node and all its descendants`,
-        ascii: `         [1]          ← root (depth 0)
-        /   \\
-      [2]   [3]         ← depth 1
-      / \\     \\
-    [4] [5]  [6]        ← depth 2, leaves
+Key terminology:
+  • Root: topmost node (no parent)
+  • Node: element in the tree
+  • Edge: connection between two nodes
+  • Parent: node directly above another
+  • Child: node directly below another
+  • Leaf: node with NO children
+  • Subtree: any node and all its descendants
+  • Height: longest path from root to a leaf
+  • Depth: distance from root to a specific node
+  • Level: depth + 1
 
-Height = 2 (root to deepest leaf)
-Node [2] has degree 2 (children: 4, 5)`,
+Binary Tree: each node has AT MOST 2 children (left, right)`,
+        ascii: `        [1]          ← root, depth 0
+       /   \\
+     [2]   [3]         ← depth 1
+    /   \\     \\
+  [4]   [5]   [6]      ← depth 2 (leaves: 4, 5, 6)
+
+Height = 2
+Node [2] has children [4] and [5]
+Node [3] has child [6] only`,
+      },
+      {
+        name: 'Tree Node (Java)',
         code: `class TreeNode {
     int val;
     TreeNode left, right;
-    TreeNode(int val) { this.val = val; }
-}`,
+
+    TreeNode(int val) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+// Build the tree above:
+TreeNode root = new TreeNode(1);
+root.left = new TreeNode(2);
+root.right = new TreeNode(3);
+root.left.left = new TreeNode(4);
+root.left.right = new TreeNode(5);
+root.right.right = new TreeNode(6);`,
       },
-
       {
-        name: 'Binary Tree Traversals',
-        body: `Four standard traversals. All are O(n) time, O(h) space (h = height, due to recursion stack).
+        name: 'Operation: Inorder Traversal (Left → Root → Right)',
+        body: `Goal: Visit left subtree, then root, then right subtree.
 
-Inorder   (L → Root → R) : gives sorted order for BST
-Preorder  (Root → L → R) : used to copy/serialize a tree
-Postorder (L → R → Root) : used to delete a tree, evaluate expression trees
-Level Order (BFS)         : level by level using a queue
+Result: gives sorted order for a BST.
 
-Edge Case:
-  Empty tree (root is None) → return empty list. Always check before recursing.
-  Single node tree → that one node is both root and leaf. All traversals return [val].`,
+Time:  O(n) — visits every node
+Space: O(h) — recursive call stack (h = height)`,
         ascii: `Tree:
-       [1]
-      /   \\
-    [2]   [3]
-    / \\
+      [4]
+     /   \\
+   [2]   [6]
+   / \\   / \\
+  [1][3][5] [7]
+
+Inorder: 1, 2, 3, 4, 5, 6, 7  (sorted!)`,
+        code: `void inorder(TreeNode node) {
+    if (node == null) return;
+    inorder(node.left);       // Left
+    System.out.print(node.val + " "); // Root
+    inorder(node.right);      // Right
+}
+// Inorder of BST = sorted output`,
+      },
+      {
+        name: 'Operation: Preorder Traversal (Root → Left → Right)',
+        body: `Goal: Visit root first, then left subtree, then right subtree.
+
+Useful for: copying a tree, prefix expressions.
+
+Time:  O(n)   Space: O(h)`,
+        ascii: `Tree:
+      [1]
+     /   \\
+   [2]   [3]
+   / \\
   [4] [5]
 
-Inorder:    4, 2, 5, 1, 3
-Preorder:   1, 2, 4, 5, 3
-Postorder:  4, 5, 2, 3, 1
-Level Order:1, 2, 3, 4, 5`,
-        code: `void inorder(TreeNode root, List<Integer> res) {
-    if (root == null) return;
-    inorder(root.left, res); res.add(root.val); inorder(root.right, res);
-}
+Preorder: 1, 2, 4, 5, 3`,
+        code: `void preorder(TreeNode node) {
+    if (node == null) return;
+    System.out.print(node.val + " "); // Root
+    preorder(node.left);              // Left
+    preorder(node.right);             // Right
+}`,
+      },
+      {
+        name: 'Operation: Postorder Traversal (Left → Right → Root)',
+        body: `Goal: Visit left subtree, right subtree, then root.
 
-void preorder(TreeNode root, List<Integer> res) {
-    if (root == null) return;
-    res.add(root.val); preorder(root.left, res); preorder(root.right, res);
-}
+Useful for: deleting a tree, postfix expressions, evaluating expression trees.
 
-void postorder(TreeNode root, List<Integer> res) {
-    if (root == null) return;
-    postorder(root.left, res); postorder(root.right, res); res.add(root.val);
-}
+Time:  O(n)   Space: O(h)`,
+        ascii: `Tree:
+      [1]
+     /   \\
+   [2]   [3]
+   / \\
+  [4] [5]
 
-List<Integer> levelOrder(TreeNode root) {
-    List<Integer> result = new ArrayList<>();
-    if (root == null) return result;
+Postorder: 4, 5, 2, 3, 1`,
+        code: `void postorder(TreeNode node) {
+    if (node == null) return;
+    postorder(node.left);              // Left
+    postorder(node.right);             // Right
+    System.out.print(node.val + " "); // Root
+}`,
+      },
+      {
+        name: 'Operation: Level Order Traversal (BFS)',
+        body: `Goal: Visit nodes level by level, left to right.
+
+How it works:
+  1. Enqueue root
+  2. While queue not empty:
+     a. Dequeue node, print it
+     b. Enqueue left child (if exists)
+     c. Enqueue right child (if exists)
+
+Time:  O(n)
+Space: O(w) where w is max width of the tree`,
+        ascii: `Tree:
+      [1]
+     /   \\
+   [2]   [3]
+   / \\
+  [4] [5]
+
+Level 0: 1
+Level 1: 2, 3
+Level 2: 4, 5
+
+Queue process:
+Enqueue [1]
+Dequeue 1 → enqueue 2, 3
+Dequeue 2 → enqueue 4, 5
+Dequeue 3 → no children
+Dequeue 4 → no children
+Dequeue 5 → no children`,
+        code: `import java.util.LinkedList;
+import java.util.Queue;
+
+void levelOrder(TreeNode root) {
+    if (root == null) return;
     Queue<TreeNode> queue = new LinkedList<>();
     queue.offer(root);
+
     while (!queue.isEmpty()) {
         TreeNode node = queue.poll();
-        result.add(node.val);
-        if (node.left != null)  queue.offer(node.left);
+        System.out.print(node.val + " ");
+        if (node.left  != null) queue.offer(node.left);
         if (node.right != null) queue.offer(node.right);
     }
-    return result;
 }`,
       },
-
       {
-        name: 'Insert into Binary Tree (Level Order)',
-        body: `BFS to find first node with a missing child. Insert there. O(n).
-This maintains a complete binary tree structure.
+        name: 'Operation: Height of Tree',
+        body: `Goal: Find the number of edges on the longest path from root to any leaf.
 
-Edge Case:
-  Empty tree: new node becomes root.`,
-        code: `TreeNode insertBT(TreeNode root, int val) {
-    TreeNode newNode = new TreeNode(val);
-    if (root == null) return newNode;
-    Queue<TreeNode> queue = new LinkedList<>();
-    queue.offer(root);
-    while (!queue.isEmpty()) {
-        TreeNode node = queue.poll();
-        if (node.left == null)  { node.left  = newNode; return root; }
-        else queue.offer(node.left);
-        if (node.right == null) { node.right = newNode; return root; }
-        else queue.offer(node.right);
-    }
-    return root;
+How it works (recursive):
+  height(node) = 1 + max(height(left), height(right))
+  height(null) = -1  (or 0 if counting nodes)
+
+Time:  O(n) — visits all nodes
+Space: O(h)`,
+        ascii: `      [1]        height = 2
+     /   \\
+   [2]   [3]       height = 1
+   / \\
+  [4] [5]          height = 0 (leaves)
+
+height(1) = 1 + max(height(2), height(3))
+           = 1 + max(1, 0) = 2`,
+        code: `int height(TreeNode node) {
+    if (node == null) return -1;
+    return 1 + Math.max(height(node.left), height(node.right));
+}
+
+System.out.println(height(root)); // 2`,
+      },
+      {
+        name: 'Operation: Search in Binary Tree',
+        body: `Goal: Find whether a value exists anywhere in the tree.
+
+Since it's a general binary tree (not a BST), we check both subtrees.
+
+Time:  O(n)
+Space: O(h)`,
+        code: `boolean search(TreeNode node, int target) {
+    if (node == null) return false;
+    if (node.val == target) return true;
+    return search(node.left, target) || search(node.right, target);
 }`,
       },
-
+    ],
+    formulas: [
+      { label: 'Traversal (all types)', formula: 'O(n) time, O(h) space' },
+      { label: 'Height', formula: 'O(n)' },
+      { label: 'Max nodes at level L', formula: '2^L' },
+      { label: 'Max nodes in tree of height h', formula: '2^(h+1) - 1' },
+      { label: 'Min height for n nodes', formula: 'floor(log₂ n)' },
+    ],
+    freqTypes: [
       {
-        name: 'Search in Binary Tree',
-        body: `General binary tree has no ordering → must check all nodes. O(n).
-Use any traversal (DFS or BFS) to search.
-
-Edge Case:
-  Empty tree → return False immediately.
-  Value exists multiple times → returns True at first match.`,
-        code: `boolean searchBT(TreeNode root, int target) {
-    if (root == null) return false;
-    if (root.val == target) return true;
-    return searchBT(root.left, target) || searchBT(root.right, target);
-}`,
+        type: 'Check if two trees are identical',
+        approach: 'Recursively check: same value at root, then left subtrees match, right subtrees match.',
+        example: {
+          q: 'Are tree A and tree B identical?',
+          steps: ['If both null → true', 'If one null → false', 'If values differ → false', 'Recurse on left and right'],
+          answer: 'Boolean result',
+        },
       },
-
       {
-        name: 'Height of Binary Tree',
-        body: `Height = 1 + max(height of left subtree, height of right subtree).
-Recursive. O(n).
-
-Edge Case:
-  Empty tree: height = 0 (or -1 in some definitions). Be consistent in your definition.`,
-        code: `int height(TreeNode root) {
-    if (root == null) return 0;
-    return 1 + Math.max(height(root.left), height(root.right));
-}`,
+        type: 'Count total nodes',
+        approach: 'Return 1 + countNodes(left) + countNodes(right).',
+        example: {
+          q: 'Count nodes in tree with 7 nodes',
+          steps: ['Each recursive call returns 1', 'Sum up from leaves to root'],
+          answer: '7',
+        },
       },
+    ],
+  },
 
+
+  // ============================================================
+  // 8. BST (Binary Search Tree)
+  // ============================================================
+  bst: {
+    title: 'Binary Search Tree',
+    why: 'BST combines the fast search of binary search (O(log n)) with the dynamic insertion/deletion of a linked list. The backbone of ordered maps, auto-complete, and database indexes.',
+    concepts: [
       {
-        name: 'Binary Search Tree (BST)',
-        body: `BST property:
+        name: 'What is a BST?',
+        body: `A Binary Search Tree is a binary tree with an ordering property:
+
   For every node N:
-    All nodes in left subtree  < N.val
-    All nodes in right subtree > N.val
+  • ALL values in the LEFT subtree < N.val
+  • ALL values in the RIGHT subtree > N.val
 
-This makes search, insert, delete all O(h) where h = height.
-Balanced BST (AVL/Red-Black) → h = O(log n) → operations O(log n).
-Skewed BST (inserting sorted data) → h = O(n) → worst case O(n).
+This property holds for EVERY node, not just the root.
 
-Edge Case:
-  Inserting sorted data [1,2,3,4,5] creates a right-skewed tree (essentially a linked list) → all BST benefits lost.`,
+This ordering lets us discard half the tree at each step — just like binary search on arrays.
+
+When to USE:
+  ✓ Need ordered data with fast insert/delete
+  ✓ Need predecessor/successor queries
+  ✓ Building sorted sets or maps
+
+When NOT to use:
+  ✗ Data is random without ordering needs → use HashSet
+  ✗ Worst case: sorted input → BST degenerates to O(n) linked list`,
         ascii: `Valid BST:
-       [5]
-      /   \\
-    [3]   [7]
-    / \\   / \\
-  [1][4][6] [9]
-
-Invalid BST:
-       [5]
-      /   \\
-    [3]   [7]
-           \\
-           [4]   ← 4 < 5, should be in left subtree. VIOLATION.`,
-      },
-
-      {
-        name: 'BST Insert',
-        body: `Compare value with current node. Go left if smaller, right if larger. Insert when None found.
-O(h): O(log n) balanced, O(n) worst.
-
-Edge Case:
-  Inserting a duplicate: standard BST typically ignores or rejects duplicates.
-  Some implementations allow duplicates in the right subtree — define your rule clearly.`,
-        code: `TreeNode bstInsert(TreeNode root, int val) {
-    if (root == null) return new TreeNode(val);
-    if (val < root.val)      root.left  = bstInsert(root.left, val);
-    else if (val > root.val) root.right = bstInsert(root.right, val);
-    // val == root.val: duplicate, ignore
-    return root;
-}`,
-      },
-
-      {
-        name: 'BST Search',
-        body: `Compare target with current node. Go left if smaller, right if larger.
-O(h). No need to visit all nodes — prunes half the tree each step in a balanced BST.
-
-Edge Case:
-  Empty tree → return False.
-  Target equals root → return True immediately.`,
-        code: `boolean bstSearch(TreeNode root, int target) {
-    if (root == null) return false;
-    if (root.val == target) return true;
-    if (target < root.val) return bstSearch(root.left, target);
-    return bstSearch(root.right, target);
-}`,
-      },
-
-      {
-        name: 'BST Delete',
-        body: `Three cases:
-  Case 1: Node is a leaf → just remove it.
-  Case 2: Node has one child → replace node with that child.
-  Case 3: Node has two children → replace with INORDER SUCCESSOR (smallest in right subtree), then delete the successor.
-
-Edge Case:
-  Deleting root with two children → find inorder successor, copy its value to root, delete successor.
-  Always find the inorder successor in the RIGHT subtree (go right once, then left as far as possible).`,
-        ascii: `Delete 5 from BST:
-       [5]                  [6]
-      /   \\                /   \\
-    [3]   [7]    →       [3]   [7]
-           /               
-          [6]   ← inorder successor of 5 is 6`,
-        code: `TreeNode bstDelete(TreeNode root, int val) {
-    if (root == null) return null;
-    if (val < root.val)      root.left  = bstDelete(root.left, val);
-    else if (val > root.val) root.right = bstDelete(root.right, val);
-    else {
-        if (root.left == null)  return root.right;    // case 1 & 2
-        if (root.right == null) return root.left;     // case 2
-        // case 3: find inorder successor
-        TreeNode successor = root.right;
-        while (successor.left != null) successor = successor.left;
-        root.val = successor.val;
-        root.right = bstDelete(root.right, successor.val);
-    }
-    return root;
-}`,
-      },
-
-      {
-        name: 'Heap (Min Heap & Max Heap)',
-        body: `A heap is a COMPLETE binary tree satisfying the heap property:
-  Min Heap: every parent ≤ its children. Root = minimum element.
-  Max Heap: every parent ≥ its children. Root = maximum element.
-
-Stored as an array — no explicit pointers needed:
-  Parent of i  = (i-1) // 2
-  Left child   = 2*i + 1
-  Right child  = 2*i + 2
-
-Operations:
-  Insert: add at end, bubble up (sift up). O(log n)
-  Delete min/max: remove root, bring last element to root, bubble down (sift down). O(log n)
-  Peek min/max: O(1) — just read arr[0]
-  Build heap from array: O(n) — using heapify
-
-Edge Case:
-  Inserting into empty heap: new element is both root and leaf.
-  Heap is NOT fully sorted — only root is guaranteed to be min/max.
-  Heap sort uses a heap but the final array is sorted.`,
-        ascii: `Min Heap:
-         [1]
+         [8]
         /   \\
-      [3]   [2]
-      / \\   /
-    [7][5][4]
+      [3]   [10]
+     /   \\     \\
+   [1]   [6]   [14]
+        /   \\   /
+      [4]  [7] [13]
 
-Array:  [1, 3, 2, 7, 5, 4]
-index:   0  1  2  3  4  5
-
-Parent of index 3 (7) = (3-1)//2 = 1 → arr[1] = 3  ✓`,
-        code: `// Java PriorityQueue is a MIN HEAP by default
-PriorityQueue<Integer> heap = new PriorityQueue<>();
-heap.offer(5);
-heap.offer(2);
-heap.offer(8);
-heap.offer(1);
-
-System.out.println(heap.peek());   // 1 — minimum
-System.out.println(heap.poll());   // 1 — remove minimum
-
-// Max heap: reverse order
-PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
-maxHeap.offer(5);
-maxHeap.offer(2);
-System.out.println(maxHeap.peek());    // 5 — max element`,
+Left of 8: {1,3,4,6,7} all < 8  ✓
+Right of 8: {10,13,14} all > 8  ✓`,
       },
-
       {
-        name: 'Trie (Prefix Tree)',
-        body: `A Trie is a tree where each node represents one character.
-Used for: prefix search, autocomplete, spell check, dictionary implementation.
+        name: 'Operation: Search',
+        body: `Goal: Find if a value exists in the BST.
 
-Each node has:
-  - children: dict/array of child nodes (one per character)
-  - is_end: boolean marking if a complete word ends here
+How it works:
+  1. Start at root
+  2. If target == node.val → found!
+  3. If target < node.val → go LEFT
+  4. If target > node.val → go RIGHT
+  5. If null → not found
 
-Insert: O(m) — m = word length
-Search: O(m)
-Prefix search: O(m)
+Each step, we eliminate HALF the tree.
 
-Edge Case:
-  Two words sharing a prefix (e.g., "car" and "card"): "car" has is_end=True at r-node, "card" continues to d-node with is_end=True.
-  Searching "car" returns True even though "card" exists — is_end handles this.`,
-        ascii: `Words inserted: "cat", "car", "card"
-Root
-└── c
-    └── a
-        ├── t (is_end=True)  ← "cat"
-        └── r (is_end=True)  ← "car"
-            └── d (is_end=True) ← "card"`,
+Time:  O(log n) average (balanced), O(n) worst (skewed)
+Space: O(h)`,
+        ascii: `Search for 6 in BST:
+
+         [8]
+        /   \\
+      [3]   [10]
+     /   \\
+   [1]   [6]  ← target
+
+Step 1: 6 < 8  → go LEFT to [3]
+Step 2: 6 > 3  → go RIGHT to [6]
+Step 3: 6 == 6 → FOUND ✓
+
+Only 3 comparisons instead of searching all nodes`,
+        code: `TreeNode search(TreeNode node, int target) {
+    if (node == null || node.val == target) return node;
+    if (target < node.val) return search(node.left, target);
+    return search(node.right, target);
+}`,
+      },
+      {
+        name: 'Operation: Insert',
+        body: `Goal: Add a new value while maintaining BST property.
+
+How it works:
+  1. If tree is empty → new node becomes root
+  2. If val < node.val → go left
+  3. If val > node.val → go right
+  4. Insert at the first null position
+
+BST insert ALWAYS adds a new LEAF node.
+
+Time:  O(log n) average, O(n) worst
+Space: O(h)`,
+        ascii: `Insert 5 into BST:
+
+Before:          After:
+    [8]             [8]
+   /   \\           /   \\
+ [3]   [10]      [3]   [10]
+   \\               \\
+   [6]             [6]
+                  /
+                [5]  ← inserted
+
+5 < 8 → left
+5 > 3 → right
+5 < 6 → left of 6 → null → insert here`,
+        code: `TreeNode insert(TreeNode node, int val) {
+    if (node == null) return new TreeNode(val);
+    if (val < node.val) node.left = insert(node.left, val);
+    else if (val > node.val) node.right = insert(node.right, val);
+    // equal → ignore (no duplicates in standard BST)
+    return node;
+}
+
+// Usage:
+root = insert(root, 5);`,
+      },
+      {
+        name: 'Operation: Delete',
+        body: `Goal: Remove a node while maintaining BST property.
+
+Three cases:
+  Case 1: Node is a leaf → just remove it
+  Case 2: Node has one child → replace node with its child
+  Case 3: Node has two children → replace with inorder successor (smallest in right subtree), then delete successor
+
+Time:  O(log n) average
+Space: O(h)`,
+        ascii: `Delete node [3] (two children case):
+
+Before:           
+    [8]           
+   /   \\          
+ [3]   [10]  ← delete 3
+ / \\               
+[1] [6]           
+    /             
+   [4]            
+
+Inorder successor of 3 = 4 (smallest in right subtree)
+Replace 3 with 4, delete 4 from right subtree
+
+After:
+    [8]
+   /   \\
+ [4]   [10]
+ / \\
+[1] [6]`,
+        code: `TreeNode delete(TreeNode node, int val) {
+    if (node == null) return null;
+    if (val < node.val) {
+        node.left = delete(node.left, val);
+    } else if (val > node.val) {
+        node.right = delete(node.right, val);
+    } else {
+        // Found the node to delete
+        if (node.left == null) return node.right;  // case 1 & 2
+        if (node.right == null) return node.left;  // case 2
+
+        // Case 3: two children — find inorder successor
+        TreeNode successor = findMin(node.right);
+        node.val = successor.val;
+        node.right = delete(node.right, successor.val);
+    }
+    return node;
+}
+
+TreeNode findMin(TreeNode node) {
+    while (node.left != null) node = node.left;
+    return node;
+}`,
+      },
+      {
+        name: 'Operation: Find Minimum and Maximum',
+        body: `Minimum: leftmost node in BST (keep going left)
+Maximum: rightmost node in BST (keep going right)
+
+Time:  O(h)`,
+        ascii: `BST:
+    [8]
+   /   \\
+ [3]   [10]
+ /       \\
+[1]      [14]
+
+Min = [1] (leftmost)
+Max = [14] (rightmost)`,
+        code: `int findMin(TreeNode root) {
+    while (root.left != null) root = root.left;
+    return root.val;
+}
+
+int findMax(TreeNode root) {
+    while (root.right != null) root = root.right;
+    return root.val;
+}`,
+      },
+      {
+        name: 'Operation: Inorder Successor and Predecessor',
+        body: `Inorder Successor: next larger value in BST
+Inorder Predecessor: next smaller value in BST
+
+Successor of node N:
+  • If N has right subtree → min of right subtree
+  • Otherwise → the last ancestor where we went LEFT
+
+Predecessor of node N:
+  • If N has left subtree → max of left subtree
+  • Otherwise → the last ancestor where we went RIGHT`,
+        ascii: `BST Inorder: [1, 3, 4, 6, 7, 8, 10, 13, 14]
+
+Successor of 6  = 7  (min of right subtree of 6)
+Successor of 8  = 10 (min of right subtree of 8)
+Predecessor of 6 = 4 (max of left subtree of 6)
+Predecessor of 8 = 7 (max of left subtree of 8)`,
+      },
+      {
+        name: 'Operation: Check if Valid BST',
+        body: `Goal: Verify that a binary tree satisfies BST property at ALL nodes.
+
+Key insight: just checking left < root < right locally is NOT enough.
+We must track a valid range [min, max] for each node.
+
+Time:  O(n)
+Space: O(h)`,
+        ascii: `Invalid BST (looks valid locally but isn't):
+       [5]
+      /   \\
+    [1]   [4]
+         /   \\
+       [3]   [6]
+
+Node [4] is in right subtree of [5] but 4 < 5 → INVALID!`,
+        code: `boolean isValidBST(TreeNode node, long min, long max) {
+    if (node == null) return true;
+    if (node.val <= min || node.val >= max) return false;
+    return isValidBST(node.left, min, node.val)
+        && isValidBST(node.right, node.val, max);
+}
+
+// Call with:
+isValidBST(root, Long.MIN_VALUE, Long.MAX_VALUE);`,
+      },
+    ],
+    formulas: [
+      { label: 'Search / Insert / Delete (avg)', formula: 'O(log n)' },
+      { label: 'Search / Insert / Delete (worst: skewed)', formula: 'O(n)' },
+      { label: 'Inorder traversal of BST', formula: 'Gives sorted output' },
+      { label: 'Height (balanced)', formula: 'O(log n)' },
+    ],
+    freqTypes: [
+      {
+        type: 'Kth smallest element in BST',
+        approach: 'Inorder traversal gives sorted order. Return the kth visited node.',
+        example: {
+          q: 'Find 3rd smallest in BST with values 1,2,3,4,5',
+          steps: ['Inorder gives 1,2,3,4,5', 'Return 3rd = 3'],
+          answer: '3',
+        },
+      },
+      {
+        type: 'Lowest Common Ancestor (LCA)',
+        approach: 'If both values < node → go left. If both > node → go right. Otherwise node is LCA.',
+        example: {
+          q: 'LCA of 1 and 7 in BST rooted at 6',
+          steps: ['1 < 6 and 7 > 6 → split here', 'LCA = 6'],
+          answer: 'Node 6',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 9. HEAP
+  // ============================================================
+  heap: {
+    title: 'Heap',
+    why: 'Heaps give you the minimum or maximum element in O(1) and efficient insert/delete in O(log n). Essential for priority queues, scheduling, and Top K problems.',
+    concepts: [
+      {
+        name: 'What is a Heap?',
+        body: `A heap is a complete binary tree that satisfies the heap property:
+
+Max-Heap: parent's value ≥ children's values  (root = maximum)
+Min-Heap: parent's value ≤ children's values  (root = minimum)
+
+Complete Binary Tree: all levels are fully filled except possibly the last, which is filled LEFT to RIGHT.
+
+Key insight: Heaps are stored as ARRAYS, not actual trees.
+For node at index i:
+  • Left child  = 2i + 1
+  • Right child = 2i + 2
+  • Parent      = (i - 1) / 2
+
+Real-world uses:
+  • Priority Queue (Java's PriorityQueue is a min-heap)
+  • Dijkstra's shortest path
+  • Heap Sort
+  • Top K elements
+  • CPU task scheduling`,
+        ascii: `Max-Heap (as tree):
+           [90]
+          /    \\
+       [80]    [70]
+       /  \\    /  \\
+     [50][60][30] [20]
+
+Same heap as array:
+Index: 0    1    2    3    4    5    6
+      [90] [80] [70] [50] [60] [30] [20]
+
+For index 1 (value 80):
+  Left child  = 2*1+1 = 3 (value 50)
+  Right child = 2*1+2 = 4 (value 60)
+  Parent      = (1-1)/2 = 0 (value 90)`,
+      },
+      {
+        name: 'Operation: Insert (with Heapify Up)',
+        body: `Goal: Add a new element while maintaining heap property.
+
+How it works:
+  1. Add new element at the END of the array
+  2. Heapify Up (Bubble Up): compare with parent, swap if violates heap property
+  3. Repeat until heap property satisfied or root reached
+
+Time:  O(log n) — at most h swaps
+Space: O(1)`,
+        ascii: `Max-Heap: [90, 80, 70, 50, 60]
+Insert 95:
+
+Step 1: Add at end → [90, 80, 70, 50, 60, 95]
+                                              ↑ index 5
+
+Step 2: Compare 95 with parent(index 2)=70 → 95>70, SWAP
+        [90, 80, 95, 50, 60, 70]
+
+Step 3: Compare 95 with parent(index 0)=90 → 95>90, SWAP
+        [95, 80, 90, 50, 60, 70]
+
+Step 4: At root, stop.`,
+        code: `// Java's PriorityQueue (min-heap by default)
+import java.util.PriorityQueue;
+
+// Min-Heap
+PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+minHeap.offer(50); minHeap.offer(30); minHeap.offer(70);
+System.out.println(minHeap.peek()); // 30 (min at top)
+
+// Max-Heap (reverse comparator)
+PriorityQueue<Integer> maxHeap = new PriorityQueue<>(java.util.Collections.reverseOrder());
+maxHeap.offer(50); maxHeap.offer(30); maxHeap.offer(70);
+System.out.println(maxHeap.peek()); // 70 (max at top)`,
+      },
+      {
+        name: 'Operation: Extract Min/Max (with Heapify Down)',
+        body: `Goal: Remove and return the root (min or max).
+
+How it works:
+  1. Save root value (min or max)
+  2. Move LAST element to root
+  3. Remove last element
+  4. Heapify Down (Bubble Down): compare root with children, swap with the larger (max-heap) or smaller (min-heap) child
+  5. Repeat until heap property restored
+
+Time:  O(log n)
+Space: O(1)`,
+        ascii: `Max-Heap: [90, 80, 70, 50, 60]
+
+Step 1: Save 90 (max)
+Step 2: Move last (60) to root: [60, 80, 70, 50]
+
+Step 3: Heapify Down:
+  Compare 60 with children 80 and 70
+  Largest child = 80 → SWAP
+  [80, 60, 70, 50]
+
+  Compare 60 with children 50 → 60 > 50, STOP
+
+Result: [80, 60, 70, 50]   Returned: 90`,
+        code: `PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+minHeap.offer(30); minHeap.offer(10); minHeap.offer(20);
+
+int min = minHeap.poll(); // removes and returns 10
+System.out.println("Extracted min: " + min); // 10
+System.out.println(minHeap.peek()); // 20 (new min)`,
+      },
+      {
+        name: 'Operation: Heapify (Build Heap)',
+        body: `Goal: Convert an unsorted array into a heap efficiently.
+
+Naive approach: insert one by one → O(n log n)
+Better: Heapify from the last non-leaf node downward → O(n)
+
+Last non-leaf node is at index: (n/2) - 1
+
+Time:  O(n) — Floyd's algorithm
+Space: O(1)`,
+        ascii: `Array: [4, 10, 3, 5, 1]
+
+Last non-leaf = index 1 (value 10)
+
+Heapify index 1: children are 5 and 1 → 10>both, no swap
+Heapify index 0: children are 10 and 3 → swap 4 and 10
+  [10, 4, 3, 5, 1]
+  Check 4 against children 5 and 1 → swap 4 and 5
+  [10, 5, 3, 4, 1]
+
+Min-Heap result: [1, 4, 3, 5, 10] (after min-heapify)`,
+        code: `// Java builds heap internally when using PriorityQueue
+import java.util.*;
+int[] arr = {4, 10, 3, 5, 1};
+PriorityQueue<Integer> heap = new PriorityQueue<>();
+for (int x : arr) heap.offer(x);
+// Heap is now built: peek() = 1 (min)`,
+      },
+      {
+        name: 'Operation: Decrease Key / Increase Key',
+        body: `Goal: Change the priority of an existing element, then restore heap.
+
+Decrease Key (min-heap): value decreases → bubble UP
+Increase Key (min-heap): value increases → bubble DOWN
+
+This operation is used in Dijkstra's algorithm.
+
+Time:  O(log n)`,
+      },
+    ],
+    formulas: [
+      { label: 'Insert', formula: 'O(log n)' },
+      { label: 'Extract Min/Max', formula: 'O(log n)' },
+      { label: 'Peek (get min/max)', formula: 'O(1)' },
+      { label: 'Build Heap from array', formula: 'O(n)' },
+      { label: 'Heap Sort', formula: 'O(n log n)' },
+      { label: 'Left child of i', formula: '2i + 1' },
+      { label: 'Right child of i', formula: '2i + 2' },
+      { label: 'Parent of i', formula: '(i - 1) / 2' },
+    ],
+    freqTypes: [
+      {
+        type: 'Find Kth largest element',
+        approach: 'Use a min-heap of size K. If new element > heap top, replace it.',
+        example: {
+          q: 'Kth largest in [3, 2, 1, 5, 6, 4], K=2',
+          steps: ['Build min-heap of size 2', 'Add 3→{3}, add 2→{2,3}, add 1→skip, add 5→replace 2→{3,5}, add 6→replace 3→{5,6}, add 4→skip', 'Top of heap = 5'],
+          answer: '5',
+        },
+      },
+      {
+        type: 'Merge K sorted arrays',
+        approach: 'Put first element of each array into min-heap. Extract min, add next from same array.',
+        example: {
+          q: 'Merge [1,4], [2,5], [3,6]',
+          steps: ['Heap: {1,2,3}', 'Extract 1, add 4: {2,3,4}', 'Extract 2, add 5: {3,4,5}', 'Extract 3, add 6: {4,5,6}', 'Extract remaining'],
+          answer: '[1,2,3,4,5,6]',
+        },
+      },
+    ],
+  },
+
+
+  // ============================================================
+  // 10. TRIE
+  // ============================================================
+  trie: {
+    title: 'Trie',
+    why: 'Tries beat HashMaps for prefix-based lookups. Auto-complete in search engines, spell checkers, and IP routing all rely on Tries. Searching a word of length m takes O(m) — independent of dictionary size.',
+    concepts: [
+      {
+        name: 'What is a Trie?',
+        body: `A Trie (prefix tree) is a tree where each path from root to a node spells out a string prefix.
+
+Key properties:
+  • Root is empty
+  • Each node represents one character
+  • Paths from root = prefixes of stored strings
+  • Nodes can be marked "end of word"
+  • Children are an array of 26 (for a–z) or a Map
+
+Why it's powerful:
+  • Lookup takes O(m) where m = word length (not n = dictionary size)
+  • Perfect for prefix queries: "Find all words starting with 'pro'"
+  • Shared prefixes save memory
+
+Real-world uses:
+  • Search auto-complete
+  • Spell checker
+  • IP routing tables
+  • DNA sequence matching`,
+        ascii: `Words: "cat", "car", "card", "care", "bat"
+
+         [root]
+        /      \\
+       c         b
+       |         |
+       a         a
+      / \\        |
+     t   r       t*
+    (*) (*)      (bat)
+        |
+        d   e
+       (*)  (*)
+     (card)(care)
+
+* = end of word marker`,
+      },
+      {
+        name: 'Trie Node (Java)',
         code: `class TrieNode {
-    Map<Character, TrieNode> children = new HashMap<>();
-    boolean isEnd = false;
+    TrieNode[] children = new TrieNode[26];
+    boolean isEndOfWord = false;
 }
 
 class Trie {
     TrieNode root = new TrieNode();
+}`,
+      },
+      {
+        name: 'Operation: Insert',
+        body: `Goal: Add a word into the Trie.
 
-    void insert(String word) {
-        TrieNode node = root;
-        for (char ch : word.toCharArray()) {
-            node.children.putIfAbsent(ch, new TrieNode());
-            node = node.children.get(ch);
-        }
-        node.isEnd = true;
-    }
+How it works:
+  1. Start at root
+  2. For each character in word:
+     a. Compute index = char - 'a'
+     b. If children[index] is null → create new node
+     c. Move to children[index]
+  3. Mark last node as isEndOfWord = true
 
-    boolean search(String word) {
-        TrieNode node = root;
-        for (char ch : word.toCharArray()) {
-            if (!node.children.containsKey(ch)) return false;
-            node = node.children.get(ch);
-        }
-        return node.isEnd;
-    }
+Time:  O(m) where m = word length
+Space: O(m) for new nodes`,
+        ascii: `Insert "cat" into empty Trie:
 
-    boolean startsWith(String prefix) {
-        TrieNode node = root;
-        for (char ch : prefix.toCharArray()) {
-            if (!node.children.containsKey(ch)) return false;
-            node = node.children.get(ch);
+root → create 'c' node
+c    → create 'a' node
+a    → create 't' node
+t    → mark isEndOfWord = true
+
+Trie path: root → c → a → t*`,
+        code: `void insert(String word) {
+    TrieNode curr = root;
+    for (char c : word.toCharArray()) {
+        int idx = c - 'a';
+        if (curr.children[idx] == null) {
+            curr.children[idx] = new TrieNode();
         }
-        return true;
+        curr = curr.children[idx];
     }
+    curr.isEndOfWord = true;
+}`,
+      },
+      {
+        name: 'Operation: Search',
+        body: `Goal: Check if an exact word exists in the Trie.
+
+How it works:
+  1. Start at root
+  2. For each character, follow the child
+  3. If any child is null → word not found
+  4. After last character, check isEndOfWord
+
+Note: "car" and "card" both exist as paths. Only the one with isEndOfWord=true is a valid word.
+
+Time:  O(m)
+Space: O(1)`,
+        ascii: `Search "car" in Trie containing "car" and "card":
+
+root → c → a → r   (isEndOfWord = true ✓)
+                ↓
+               d   (isEndOfWord = true — this is "card")
+
+search("car")  → true  (r node has isEndOfWord=true)
+search("ca")   → false (a node has isEndOfWord=false)
+search("carx") → false (no 'x' child after r)`,
+        code: `boolean search(String word) {
+    TrieNode curr = root;
+    for (char c : word.toCharArray()) {
+        int idx = c - 'a';
+        if (curr.children[idx] == null) return false;
+        curr = curr.children[idx];
+    }
+    return curr.isEndOfWord;
+}`,
+      },
+      {
+        name: 'Operation: Prefix Search (startsWith)',
+        body: `Goal: Check if any word in the Trie starts with a given prefix.
+
+How it works:
+  Same as search, but we do NOT check isEndOfWord at the end.
+  If we can follow all characters of the prefix → it exists.
+
+Time:  O(m)
+Space: O(1)`,
+        code: `boolean startsWith(String prefix) {
+    TrieNode curr = root;
+    for (char c : prefix.toCharArray()) {
+        int idx = c - 'a';
+        if (curr.children[idx] == null) return false;
+        curr = curr.children[idx];
+    }
+    return true; // prefix exists — don't check isEndOfWord
+}`,
+      },
+      {
+        name: 'Operation: Delete',
+        body: `Goal: Remove a word from the Trie (do not break other words sharing the same prefix).
+
+How it works:
+  1. Check if word exists
+  2. Unmark isEndOfWord for the last character
+  3. If a node has no children AND is not end of another word → it can be deleted (clean up)
+
+This is tricky to implement cleanly — easier to just unmark isEndOfWord.
+
+Time:  O(m)`,
+        code: `// Simple version: just unmark the end
+boolean delete(String word) {
+    TrieNode curr = root;
+    for (char c : word.toCharArray()) {
+        int idx = c - 'a';
+        if (curr.children[idx] == null) return false; // word not found
+        curr = curr.children[idx];
+    }
+    if (!curr.isEndOfWord) return false; // not a complete word
+    curr.isEndOfWord = false; // unmark
+    return true;
 }`,
       },
     ],
-
     formulas: [
-      { label: 'Binary Tree traversal',         formula: 'O(n) time, O(h) space' },
-      { label: 'BST search/insert/delete',       formula: 'O(log n) balanced, O(n) skewed' },
-      { label: 'Heap insert',                    formula: 'O(log n)' },
-      { label: 'Heap delete (root)',             formula: 'O(log n)' },
-      { label: 'Heap peek (min/max)',            formula: 'O(1)' },
-      { label: 'Build heap from array',          formula: 'O(n)' },
-      { label: 'Trie insert / search',           formula: 'O(m) — m = word length' },
+      { label: 'Insert', formula: 'O(m) where m = word length' },
+      { label: 'Search', formula: 'O(m)' },
+      { label: 'Prefix Search', formula: 'O(m)' },
+      { label: 'Space per word', formula: 'O(m × alphabet size)' },
+      { label: 'Space for n words of avg length m', formula: 'O(n × m)' },
     ],
-
     freqTypes: [
       {
-        type: 'Lowest Common Ancestor (LCA) in BST',
-        approach: 'Use BST property. If both nodes < root → LCA in left. If both > root → LCA in right. Else root is LCA.',
+        type: 'Auto-complete suggestions',
+        approach: 'Insert all words. For a prefix, navigate to that node, then DFS all paths from there.',
         example: {
-          q: 'Find LCA of nodes 2 and 8 in BST with root 6.',
-          steps: [
-            '2 < 6 and 8 > 6 → they are on different sides.',
-            'Root 6 is the LCA.',
-          ],
-          code: `TreeNode lcaBST(TreeNode root, TreeNode p, TreeNode q) {
-    if (p.val < root.val && q.val < root.val)
-        return lcaBST(root.left, p, q);
-    if (p.val > root.val && q.val > root.val)
-        return lcaBST(root.right, p, q);
-    return root;
-}`,
-          answer: 'Node 6',
+          q: 'Suggest all words starting with "car" from {cat, car, card, care, bat}',
+          steps: ['Navigate to node for "car"', 'DFS from that node collecting complete words'],
+          answer: '["car", "card", "care"]',
         },
       },
       {
-        type: 'Check if Binary Tree is Balanced',
-        approach: 'At each node, get heights of left and right subtrees. If difference > 1, not balanced. O(n).',
+        type: 'Count words with prefix',
+        approach: 'Augment each node with a count. Increment on each insert path.',
         example: {
-          q: 'Is this tree balanced? Root=1, left subtree height=3, right subtree height=1.',
-          steps: [
-            'Difference = |3-1| = 2 > 1.',
-            'Not balanced.',
-          ],
-          code: `boolean isBalanced(TreeNode root) {
-    return check(root) != -1;
-}
-
-int check(TreeNode node) {
-    if (node == null) return 0;
-    int left = check(node.left);
-    if (left == -1) return -1;
-    int right = check(node.right);
-    if (right == -1) return -1;
-    if (Math.abs(left - right) > 1) return -1;
-    return 1 + Math.max(left, right);
-}`,
-          answer: 'False',
+          q: 'How many words start with "ca"?',
+          steps: ['Navigate to "ca" node', 'Return its count (updated during inserts)'],
+          answer: '3 (cat, car, card, care → 4 actually)',
         },
       },
     ],
@@ -1766,187 +2927,301 @@ int check(TreeNode node) {
 
 
   // ============================================================
-  // 8. GRAPHS (Representation Only — Traversal in DAA)
+  // 11. GRAPHS
   // ============================================================
   graphs: {
-    title: 'Graphs — Representation',
-    why: 'Graphs model networks, maps, dependencies, social connections — anything with relationships between entities. Graph representation determines the efficiency of every algorithm built on top.',
-
+    title: 'Graphs',
+    why: 'Graphs are the most powerful and general data structure. Social networks, Google Maps, the internet — all are graphs. Mastering graphs means mastering BFS, DFS, shortest path, and cycle detection.',
     concepts: [
       {
         name: 'What is a Graph?',
-        body: `A graph G = (V, E) where:
-  V = set of vertices (nodes)
-  E = set of edges (connections between nodes)
+        body: `A graph is a set of vertices (nodes) connected by edges.
+
+Unlike trees, graphs:
+  • Can have cycles
+  • Can be disconnected
+  • Edges can be directed or undirected
+  • Edges can have weights
+
+Key terminology:
+  • Vertex (V): a node
+  • Edge (E): connection between two vertices
+  • Degree: number of edges connected to a vertex
+  • Path: sequence of vertices connected by edges
+  • Cycle: path that starts and ends at same vertex
+  • Connected Graph: every vertex can reach every other
 
 Types:
-  Directed   : edges have direction (A → B ≠ B → A)
-  Undirected : edges have no direction (A — B same as B — A)
-  Weighted   : edges have a cost/distance
-  Unweighted : all edges equal
+  • Undirected: edges have no direction (A—B means A↔B)
+  • Directed (Digraph): edges have direction (A→B not same as B→A)
+  • Weighted: edges have costs/distances
+  • DAG (Directed Acyclic Graph): directed, no cycles`,
+        ascii: `Undirected Graph:
+  1 — 2
+  |   |
+  3 — 4
+  |
+  5
 
-Degree:
-  Undirected: degree of node = number of edges connected to it
-  Directed  : in-degree = edges coming in, out-degree = edges going out`,
-        ascii: `Undirected:          Directed:
-   1 — 2               1 → 2
-   |   |               ↑   |
-   3 — 4               3 ← 4`,
+Directed Graph:
+  1 → 2 → 3
+  ↑       |
+  4 ← ← ←
+
+Weighted Graph:
+  A --(5)-- B
+  |         |
+ (3)       (2)
+  |         |
+  C --(4)-- D`,
       },
-
       {
-        name: 'Adjacency Matrix',
-        body: `A 2D array of size V×V. matrix[i][j] = 1 if edge from i to j, else 0.
-For weighted graph: matrix[i][j] = weight.
+        name: 'Graph Representations',
+        body: `Two main ways to represent a graph:
 
-Space: O(V²) — expensive for sparse graphs.
+1. Adjacency Matrix: 2D boolean array
+   matrix[i][j] = true if edge from i to j
+   Space: O(V²) — even if sparse
 
-Pros:
-  O(1) edge existence check
-  Good for dense graphs
-
-Cons:
-  O(V²) space always — wasteful for sparse graphs
-  Iterating neighbors of a node → O(V) even if only 1 neighbor exists
-
-Edge Case:
-  Self-loop: matrix[i][i] = 1.
-  Undirected: matrix is symmetric — matrix[i][j] = matrix[j][i].`,
-        ascii: `Graph: 0-1, 0-2, 1-2, 2-3
-
-     0  1  2  3
-  0 [0][1][1][0]
-  1 [1][0][1][0]
-  2 [1][1][0][1]
-  3 [0][0][1][0]`,
-        code: `int V = 4;
-int[][] matrix = new int[V][V];
-
-void addEdge(int u, int v) {    // undirected
-    matrix[u][v] = 1;
-    matrix[v][u] = 1;
-}
-
-boolean hasEdge(int u, int v) {
-    return matrix[u][v] == 1;    // O(1)
-}`,
-      },
-
-      {
-        name: 'Adjacency List',
-        body: `An array of lists. adj[i] contains all neighbors of node i.
-Space: O(V + E) — efficient for sparse graphs.
-
-Pros:
-  Space proportional to actual edges
-  Iterating neighbors of a node → O(degree) only
-
-Cons:
-  Edge existence check → O(degree) — must scan the list
-
-This is the PREFERRED representation for most graph algorithms (BFS, DFS, Dijkstra).
-
-Edge Case:
-  Isolated node (no edges): adj[i] = empty list. The node still exists in the array.
-  Duplicate edges: adding same edge twice creates duplicate entries. Check before adding if needed.`,
-        ascii: `Graph: 0-1, 0-2, 1-2, 2-3
-
-adj[0]: [1, 2]
-adj[1]: [0, 2]
-adj[2]: [0, 1, 3]
-adj[3]: [2]`,
-        code: `Map<Integer, List<Integer>> adj = new HashMap<>();
-
-void addEdge(int u, int v) {    // undirected
-    adj.computeIfAbsent(u, k -> new ArrayList<>()).add(v);
-    adj.computeIfAbsent(v, k -> new ArrayList<>()).add(u);
-}
-
-void addDirectedEdge(int u, int v) {
-    adj.computeIfAbsent(u, k -> new ArrayList<>()).add(v);
-}
-
-// Weighted graph — store int[] {neighbor, weight}
-Map<Integer, List<int[]>> adjW = new HashMap<>();
-void addWeightedEdge(int u, int v, int w) {
-    adjW.computeIfAbsent(u, k -> new ArrayList<>()).add(new int[]{v, w});
-    adjW.computeIfAbsent(v, k -> new ArrayList<>()).add(new int[]{u, w});
-}`,
-      },
-
-      {
-        name: 'Adjacency List vs Matrix — When to Use',
-        body: `Use Adjacency Matrix when:
-  - Graph is DENSE (many edges, close to V² edges)
-  - Need O(1) edge existence queries frequently
-  - V is small (e.g., V ≤ 1000)
-
-Use Adjacency List when:
-  - Graph is SPARSE (few edges relative to V²)
-  - Running BFS / DFS / Dijkstra — need to iterate neighbors
-  - V is large (e.g., V = 100,000)
+2. Adjacency List: array of lists
+   list[i] = list of all neighbors of vertex i
+   Space: O(V + E) — efficient for sparse graphs
 
 Most interview problems use Adjacency List.`,
-        ascii: `Dense graph (V=4, 6 edges of 6 possible):
-  Matrix wastes little space → OK
+        ascii: `Graph: 4 vertices, edges: (0,1)(0,2)(1,3)(2,3)
 
-Sparse graph (V=1000, 1200 edges of ~500,000 possible):
-  Matrix: 1,000,000 cells, mostly 0 → wasteful
-  List  : only 1200 entries → efficient`,
-      },
+Adjacency Matrix:
+    0  1  2  3
+0 [ 0, 1, 1, 0 ]
+1 [ 1, 0, 0, 1 ]
+2 [ 1, 0, 0, 1 ]
+3 [ 0, 1, 1, 0 ]
 
-      {
-        name: 'Edge List Representation',
-        body: `Simply store all edges as a list of (u, v) pairs or (u, v, weight) for weighted.
-Space: O(E).
+Adjacency List:
+0: [1, 2]
+1: [0, 3]
+2: [0, 3]
+3: [1, 2]`,
+        code: `int V = 4;
+// Adjacency List (undirected graph)
+List<List<Integer>> adj = new ArrayList<>();
+for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
 
-Used specifically by Kruskal's MST algorithm (which sorts all edges by weight).
-Not useful for BFS/DFS (can't efficiently find neighbors of a specific node).`,
-        code: `// Edge list for weighted graph — store as int[][]{u, v, weight}
-int[][] edges = {
-    {0, 1, 4},    // u=0, v=1, weight=4
-    {0, 2, 1},
-    {1, 3, 2},
-    {2, 3, 5},
-};
-
-// Sort by weight (for Kruskal)
-Arrays.sort(edges, (a, b) -> a[2] - b[2]);`,
-      },
-    ],
-
-    formulas: [
-      { label: 'Adjacency Matrix space',        formula: 'O(V²)' },
-      { label: 'Adjacency List space',          formula: 'O(V + E)' },
-      { label: 'Matrix: edge check',            formula: 'O(1)' },
-      { label: 'List: edge check',              formula: 'O(degree)' },
-      { label: 'Matrix: iterate neighbors',     formula: 'O(V)' },
-      { label: 'List: iterate neighbors',       formula: 'O(degree)' },
-    ],
-
-    freqTypes: [
-      {
-        type: 'Build Graph from Edge List Input',
-        approach: 'Read edges, build adjacency list. Standard for most graph interview problems.',
-        example: {
-          q: 'Build a graph with 4 nodes and edges: (0,1), (0,2), (1,3), (2,3).',
-          code: `Map<Integer, List<Integer>> buildGraph(int n, int[][] edgeList) {
-    Map<Integer, List<Integer>> adj = new HashMap<>();
-    for (int[] e : edgeList) {
-        adj.computeIfAbsent(e[0], k -> new ArrayList<>()).add(e[1]);
-        adj.computeIfAbsent(e[1], k -> new ArrayList<>()).add(e[0]);    // omit for directed
-    }
-    return adj;
+// Add edge 0-1 (undirected)
+void addEdge(int u, int v) {
+    adj.get(u).add(v);
+    adj.get(v).add(u); // remove for directed graph
 }
 
-int[][] edges = {{0,1},{0,2},{1,3},{2,3}};
-Map<Integer, List<Integer>> graph = buildGraph(4, edges);
-// graph.get(0) = [1, 2]
-// graph.get(1) = [0, 3]`,
-          answer: 'Adjacency list built in O(V + E)',
+addEdge(0, 1); addEdge(0, 2);
+addEdge(1, 3); addEdge(2, 3);`,
+      },
+      {
+        name: 'Operation: BFS (Breadth First Search)',
+        body: `Goal: Visit all vertices level by level, starting from a source.
+
+How it works:
+  1. Enqueue source, mark as visited
+  2. While queue not empty:
+     a. Dequeue vertex u
+     b. Process u
+     c. For each unvisited neighbor v: mark visited, enqueue v
+
+Uses:
+  • Shortest path in unweighted graph
+  • Level-order traversal
+  • Finding all reachable nodes
+
+Time:  O(V + E)
+Space: O(V)`,
+        ascii: `Graph: 0-(1)-(3)
+             |
+            (2)-(4)
+
+BFS from 0:
+Queue: [0]
+Process 0 → enqueue neighbors 1, 2: [1, 2]
+Process 1 → enqueue 3: [2, 3]
+Process 2 → enqueue 4: [3, 4]
+Process 3 → no new neighbors: [4]
+Process 4 → done
+
+BFS order: 0, 1, 2, 3, 4`,
+        code: `void bfs(int start, int V) {
+    boolean[] visited = new boolean[V];
+    Queue<Integer> queue = new LinkedList<>();
+
+    visited[start] = true;
+    queue.offer(start);
+
+    while (!queue.isEmpty()) {
+        int u = queue.poll();
+        System.out.print(u + " ");
+
+        for (int v : adj.get(u)) {
+            if (!visited[v]) {
+                visited[v] = true;
+                queue.offer(v);
+            }
+        }
+    }
+}`,
+      },
+      {
+        name: 'Operation: DFS (Depth First Search)',
+        body: `Goal: Explore as deep as possible along each branch before backtracking.
+
+How it works (recursive):
+  1. Mark current vertex as visited
+  2. Process current vertex
+  3. For each unvisited neighbor: recurse
+
+Uses:
+  • Cycle detection
+  • Topological sort
+  • Finding connected components
+  • Solving mazes/puzzles
+
+Time:  O(V + E)
+Space: O(V) recursion stack`,
+        ascii: `Graph: 0-(1)-(3)
+             |
+            (2)-(4)
+
+DFS from 0:
+Visit 0 → go to 1
+  Visit 1 → go to 3
+    Visit 3 → no new neighbors, backtrack
+  Backtrack to 1, no more neighbors
+Backtrack to 0 → go to 2
+  Visit 2 → go to 4
+    Visit 4 → done
+
+DFS order: 0, 1, 3, 2, 4`,
+        code: `void dfs(int u, boolean[] visited) {
+    visited[u] = true;
+    System.out.print(u + " ");
+
+    for (int v : adj.get(u)) {
+        if (!visited[v]) {
+            dfs(v, visited);
+        }
+    }
+}
+
+// Call:
+boolean[] visited = new boolean[V];
+dfs(0, visited);`,
+      },
+      {
+        name: 'Operation: Cycle Detection (Undirected)',
+        body: `Goal: Detect if an undirected graph contains a cycle.
+
+How it works (BFS/DFS with parent tracking):
+  During DFS, if we visit a neighbor that is already visited AND is not the parent → cycle!
+
+Time:  O(V + E)
+Space: O(V)`,
+        ascii: `Graph: 0-1-2-0 (triangle → cycle!)
+
+DFS from 0, parent=-1:
+  Visit 1, parent=0
+    Visit 2, parent=1
+      Neighbor 0 is visited and not parent → CYCLE!`,
+        code: `boolean hasCycleUndirected(int u, int parent, boolean[] visited) {
+    visited[u] = true;
+    for (int v : adj.get(u)) {
+        if (!visited[v]) {
+            if (hasCycleUndirected(v, u, visited)) return true;
+        } else if (v != parent) {
+            return true; // visited neighbor that's not parent = cycle
+        }
+    }
+    return false;
+}`,
+      },
+      {
+        name: 'Operation: Shortest Path (BFS — Unweighted)',
+        body: `Goal: Find the shortest path (minimum edges) from source to all vertices.
+
+BFS naturally gives shortest path in unweighted graphs because it explores level by level.
+
+How it works:
+  Track distance array: dist[v] = min edges from source to v.
+  Initialize dist[source] = 0, all others = infinity.
+  During BFS: dist[v] = dist[u] + 1 for each neighbor.
+
+Time:  O(V + E)
+Space: O(V)`,
+        code: `int[] shortestPath(int start, int V) {
+    int[] dist = new int[V];
+    Arrays.fill(dist, -1);
+    dist[start] = 0;
+
+    Queue<Integer> queue = new LinkedList<>();
+    queue.offer(start);
+
+    while (!queue.isEmpty()) {
+        int u = queue.poll();
+        for (int v : adj.get(u)) {
+            if (dist[v] == -1) { // not visited
+                dist[v] = dist[u] + 1;
+                queue.offer(v);
+            }
+        }
+    }
+    return dist; // dist[i] = shortest path length from start to i
+}`,
+      },
+      {
+        name: 'Operation: Connected Components',
+        body: `Goal: Count how many separate connected components exist in the graph.
+
+How it works:
+  Run DFS/BFS from each unvisited vertex.
+  Each new DFS start = new component.
+
+Time:  O(V + E)`,
+        code: `int countComponents(int V) {
+    boolean[] visited = new boolean[V];
+    int count = 0;
+    for (int i = 0; i < V; i++) {
+        if (!visited[i]) {
+            dfs(i, visited);
+            count++; // new component
+        }
+    }
+    return count;
+}`,
+      },
+    ],
+    formulas: [
+      { label: 'BFS / DFS Time', formula: 'O(V + E)' },
+      { label: 'BFS / DFS Space', formula: 'O(V)' },
+      { label: 'Adjacency List Space', formula: 'O(V + E)' },
+      { label: 'Adjacency Matrix Space', formula: 'O(V²)' },
+      { label: 'BFS Shortest Path (unweighted)', formula: 'O(V + E)' },
+    ],
+    freqTypes: [
+      {
+        type: 'Number of islands (grid as graph)',
+        approach: 'Each cell is a vertex. DFS/BFS from each unvisited land cell, mark all connected. Count DFS calls.',
+        example: {
+          q: 'Count islands in grid: [[1,1,0],[0,1,0],[0,0,1]]',
+          steps: ['DFS from (0,0): marks (0,0),(0,1),(1,1) → island 1', 'DFS from (2,2) → island 2'],
+          answer: '2 islands',
+        },
+      },
+      {
+        type: 'Detect cycle in directed graph',
+        approach: 'DFS with recursion stack. If we revisit a node currently in the stack → cycle.',
+        example: {
+          q: 'Does graph 0→1→2→0 have a cycle?',
+          steps: ['Visit 0 (recStack[0]=true)', 'Visit 1 (recStack[1]=true)', 'Visit 2 (recStack[2]=true)', 'Neighbor 0 is in recStack → CYCLE'],
+          answer: 'Yes, cycle detected',
         },
       },
     ],
   },
-  
+
 };

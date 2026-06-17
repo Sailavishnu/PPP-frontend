@@ -1,50 +1,54 @@
 import { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
 
-let _initialized = false;
+// Keyed by theme so re-init happens only when dark/light switches.
+let _initializedTheme = null;
 
 function initMermaid(dark) {
+  const theme = dark ? 'dark' : 'light';
+  if (_initializedTheme === theme) return;   // ← guard: never double-init
+  _initializedTheme = theme;
+
   mermaid.initialize({
     startOnLoad: false,
     theme: dark ? 'dark' : 'neutral',
     themeVariables: dark ? {
-      primaryColor: '#312e81',
-      primaryTextColor: '#e0e4f0',
-      primaryBorderColor: '#4f46e5',
-      lineColor: '#6366f1',
-      secondaryColor: '#1e1b4b',
-      tertiaryColor: '#13131f',
-      background: '#0d0d1a',
-      mainBkg: '#1a1a2e',
-      nodeBorder: '#4f46e5',
-      clusterBkg: '#1e1e2e',
-      titleColor: '#a5b4fc',
+      primaryColor:        '#312e81',
+      primaryTextColor:    '#e0e4f0',
+      primaryBorderColor:  '#4f46e5',
+      lineColor:           '#6366f1',
+      secondaryColor:      '#1e1b4b',
+      tertiaryColor:       '#13131f',
+      background:          '#0d0d1a',
+      mainBkg:             '#1a1a2e',
+      nodeBorder:          '#4f46e5',
+      clusterBkg:          '#1e1e2e',
+      titleColor:          '#a5b4fc',
       edgeLabelBackground: '#1a1a2e',
       fontFamily: 'ui-monospace, SFMono-Regular, monospace',
     } : {
-      primaryColor: '#eef2ff',
-      primaryTextColor: '#1e2340',
-      primaryBorderColor: '#6366f1',
-      lineColor: '#6366f1',
-      secondaryColor: '#f0f2ff',
-      tertiaryColor: '#f8f9ff',
-      background: '#ffffff',
-      mainBkg: '#f0f2ff',
-      nodeBorder: '#6366f1',
-      clusterBkg: '#f8f9ff',
-      titleColor: '#4338ca',
+      primaryColor:        '#eef2ff',
+      primaryTextColor:    '#1e2340',
+      primaryBorderColor:  '#6366f1',
+      lineColor:           '#6366f1',
+      secondaryColor:      '#f0f2ff',
+      tertiaryColor:       '#f8f9ff',
+      background:          '#ffffff',
+      mainBkg:             '#f0f2ff',
+      nodeBorder:          '#6366f1',
+      clusterBkg:          '#f8f9ff',
+      titleColor:          '#4338ca',
       edgeLabelBackground: '#eef2ff',
       fontFamily: 'ui-monospace, SFMono-Regular, monospace',
     },
     flowchart: { curve: 'basis', padding: 15 },
     sequence:  { actorMargin: 50, messageMargin: 35 },
   });
-  _initialized = true;
 }
 
 export default function MermaidDiagram({ code, className = '' }) {
-  const ref   = useRef(null);
-  const [svg, setSvg]     = useState('');
+  const ref             = useRef(null);
+  const [svg, setSvg]   = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -54,8 +58,8 @@ export default function MermaidDiagram({ code, className = '' }) {
 
     const id = `mmd-${Math.random().toString(36).slice(2)}`;
     mermaid.render(id, code.trim())
-      .then(({ svg }) => { setSvg(svg); setError(''); })
-      .catch(err   => { setError(err?.message ?? 'Diagram error'); setSvg(''); });
+      .then(({ svg: rendered }) => { setSvg(rendered); setError(''); })
+      .catch(err              => { setError(err?.message ?? 'Diagram error'); setSvg(''); });
   }, [code]);
 
   if (error) {
