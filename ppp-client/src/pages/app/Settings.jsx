@@ -92,7 +92,7 @@ function AccountTab({ user }) {
     }
     setSavingPwd(true);
     try {
-      await api.post('/auth/change-password', { currentPassword, newPassword });
+      await api.put('/auth/change-password', { currentPassword, newPassword });
       toast.success('Password updated successfully');
       setCurrentPassword('');
       setNewPassword('');
@@ -239,27 +239,52 @@ function PreferencesTab({ theme, setTheme, user }) {
 
 // ── Notifications Tab ─────────────────────────────────────────────────────────
 
+const NOTIF_ITEMS = [
+  { key: 'dailyReminder',  label: 'Daily reminder',  desc: 'Get a reminder to study at your set time',            defaultOn: true  },
+  { key: 'srDue',          label: 'SR due alerts',   desc: 'When problems are due for revision',                  defaultOn: true  },
+  { key: 'friendActivity', label: 'Friend activity', desc: 'When friends solve problems or reach milestones',     defaultOn: false },
+  { key: 'driveAlerts',    label: 'Drive alerts',    desc: 'Campus placement drive notifications',                defaultOn: true  },
+  { key: 'weeklyReport',   label: 'Weekly report',   desc: 'Your weekly progress summary',                        defaultOn: true  },
+];
+
 function NotificationsTab() {
+  // TODO: persist to backend via api.put('/auth/profile', { notifPrefs }) when backend support is added.
+  // For now, persists to localStorage so the UI is stateful across sessions.
+  const stored = (() => {
+    try { return JSON.parse(localStorage.getItem('ppp-notif-prefs') || '{}'); }
+    catch { return {}; }
+  })();
+
+  const initial = Object.fromEntries(
+    NOTIF_ITEMS.map(({ key, defaultOn }) => [key, stored[key] ?? defaultOn])
+  );
+  const [prefs, setPrefs] = useState(initial);
+
+  const toggle = (key) => {
+    setPrefs(prev => {
+      const next = { ...prev, [key]: !prev[key] };
+      localStorage.setItem('ppp-notif-prefs', JSON.stringify(next));
+      return next;
+    });
+  };
+
   return (
     <div className="max-w-lg">
       <Card className="p-6">
         <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Notification Preferences</h2>
         <div className="space-y-4">
-          {[
-            ['Daily reminder',  'Get a reminder to study at your set time'],
-            ['SR due alerts',   'When problems are due for revision'],
-            ['Friend activity', 'When friends solve problems or reach milestones'],
-            ['Drive alerts',    'Campus placement drive notifications'],
-            ['Weekly report',   'Your weekly progress summary'],
-          ].map(([label, desc]) => (
-            <div key={label} className="flex items-center justify-between py-2 border-b border-[#E2E6F0] dark:border-[#272A38] last:border-0">
+          {NOTIF_ITEMS.map(({ key, label, desc }) => (
+            <div key={key} className="flex items-center justify-between py-2 border-b border-[#E2E6F0] dark:border-[#272A38] last:border-0">
               <div>
                 <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">{label}</div>
                 <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">{desc}</div>
               </div>
-              <div className="w-11 h-6 rounded-full bg-indigo-500 cursor-pointer relative flex-shrink-0">
-                <div className="absolute right-1 top-1 w-4 h-4 rounded-full bg-white"/>
-              </div>
+              <button
+                onClick={() => toggle(key)}
+                className={`w-11 h-6 rounded-full transition-colors duration-200 relative flex-shrink-0 ${prefs[key] ? 'bg-indigo-500' : 'bg-[#D1D5DB] dark:bg-[#374151]'}`}
+              >
+                <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${prefs[key] ? 'right-1' : 'left-1'}`}/>
+              </button>
             </div>
           ))}
         </div>
@@ -270,26 +295,51 @@ function NotificationsTab() {
 
 // ── Privacy Tab ───────────────────────────────────────────────────────────────
 
+const PRIVACY_ITEMS = [
+  { key: 'showStreak',         label: 'Show streak to friends',  desc: 'Friends can see your daily streak',                       defaultOn: true  },
+  { key: 'showSolvedCount',    label: 'Show solved count',        desc: "Friends can see how many problems you've solved",          defaultOn: true  },
+  { key: 'allowFriendReqs',    label: 'Allow friend requests',    desc: 'Let others send you friend requests',                     defaultOn: true  },
+  { key: 'showCollege',        label: 'Show college name',        desc: 'Display your college on your profile',                    defaultOn: true  },
+];
+
 function PrivacyTab() {
+  // TODO: persist to backend via api.put('/auth/profile', { privacyPrefs }) when backend support is added.
+  // For now, persists to localStorage so the UI is stateful across sessions.
+  const stored = (() => {
+    try { return JSON.parse(localStorage.getItem('ppp-privacy-prefs') || '{}'); }
+    catch { return {}; }
+  })();
+
+  const initial = Object.fromEntries(
+    PRIVACY_ITEMS.map(({ key, defaultOn }) => [key, stored[key] ?? defaultOn])
+  );
+  const [prefs, setPrefs] = useState(initial);
+
+  const toggle = (key) => {
+    setPrefs(prev => {
+      const next = { ...prev, [key]: !prev[key] };
+      localStorage.setItem('ppp-privacy-prefs', JSON.stringify(next));
+      return next;
+    });
+  };
+
   return (
     <div className="max-w-lg">
       <Card className="p-6">
         <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Privacy Settings</h2>
         <div className="space-y-4">
-          {[
-            ['Show streak to friends',    'Friends can see your daily streak'],
-            ["Show solved count",         "Friends can see how many problems you've solved"],
-            ['Allow friend requests',     'Let others send you friend requests'],
-            ['Show college name',         'Display your college on your profile'],
-          ].map(([label, desc]) => (
-            <div key={label} className="flex items-center justify-between py-2 border-b border-[#E2E6F0] dark:border-[#272A38] last:border-0">
+          {PRIVACY_ITEMS.map(({ key, label, desc }) => (
+            <div key={key} className="flex items-center justify-between py-2 border-b border-[#E2E6F0] dark:border-[#272A38] last:border-0">
               <div>
                 <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">{label}</div>
                 <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">{desc}</div>
               </div>
-              <div className="w-11 h-6 rounded-full bg-indigo-500 cursor-pointer relative flex-shrink-0">
-                <div className="absolute right-1 top-1 w-4 h-4 rounded-full bg-white"/>
-              </div>
+              <button
+                onClick={() => toggle(key)}
+                className={`w-11 h-6 rounded-full transition-colors duration-200 relative flex-shrink-0 ${prefs[key] ? 'bg-indigo-500' : 'bg-[#D1D5DB] dark:bg-[#374151]'}`}
+              >
+                <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${prefs[key] ? 'right-1' : 'left-1'}`}/>
+              </button>
             </div>
           ))}
         </div>
@@ -344,22 +394,55 @@ function BlockedPanel() {
 // ── Connected Tab ─────────────────────────────────────────────────────────────
 
 function ConnectedTab() {
+  const user = useAuthStore(s => s.user);
+  const googleConnected = Boolean(user?.googleId);
+
+  const accounts = [
+    {
+      name: 'GitHub',
+      icon: '🐙',
+      desc: 'Import projects and commits',
+      connected: false,
+      comingSoon: true,
+    },
+    {
+      name: 'LeetCode',
+      icon: '⚡',
+      desc: 'Sync solved problems',
+      connected: false,   // no real sync implemented yet
+      comingSoon: true,
+    },
+    {
+      name: 'Google',
+      icon: '🔵',
+      desc: 'Login with Google',
+      connected: googleConnected,
+      comingSoon: false,
+    },
+  ];
+
   return (
     <div className="max-w-lg space-y-4">
-      {[
-        { name: 'GitHub',   icon: '🐙', desc: 'Import projects and commits',  connected: false },
-        { name: 'LeetCode', icon: '⚡', desc: 'Sync solved problems',          connected: true  },
-        { name: 'Google',   icon: '🔵', desc: 'Login with Google',             connected: true  },
-      ].map(acc => (
+      {accounts.map(acc => (
         <Card key={acc.name} className="p-4 flex items-center gap-4">
           <div className="text-3xl">{acc.icon}</div>
           <div className="flex-1">
             <div className="font-medium text-sm text-[#07090f] dark:text-[#F0F2FF]">{acc.name}</div>
             <div className="text-xs text-[#3d4468] dark:text-[#8890A8]">{acc.desc}</div>
           </div>
-          <Button size="sm" variant={acc.connected ? 'secondary' : 'primary'}>
-            {acc.connected ? 'Disconnect' : 'Connect'}
-          </Button>
+          {acc.comingSoon ? (
+            <span className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#8890A8] dark:text-[#6b7080] border border-[#E2E6F0] dark:border-[#272A38]">
+              Coming Soon
+            </span>
+          ) : acc.connected ? (
+            <span className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+              Connected
+            </span>
+          ) : (
+            <Button size="sm" variant="primary" disabled>
+              Connect
+            </Button>
+          )}
         </Card>
       ))}
     </div>

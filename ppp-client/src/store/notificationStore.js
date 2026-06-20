@@ -49,8 +49,8 @@ export const useNotificationStore = create((set, get) => ({
 
   markRead: async (id) => {
     set(state => ({
-      items: state.items.map(n => n.id === id ? { ...n, read: true } : n),
-      unread: Math.max(0, state.unread - (state.items.find(n => n.id === id && !n.read) ? 1 : 0)),
+      items: state.items.filter(n => n.id !== id),
+      unread: Math.max(0, state.unread - 1),
     }));
     try { await markNotifRead(id); } catch (err) { console.warn('notif markRead failed', err.message); }
   },
@@ -59,10 +59,10 @@ export const useNotificationStore = create((set, get) => ({
   // Used when the user opens the chat the notification points to.
   markByTarget: async (targetUrl) => {
     set(state => {
-      const matched = state.items.filter(n => n.targetUrl === targetUrl && !n.read);
+      const matched = state.items.filter(n => n.targetUrl === targetUrl);
       if (!matched.length) return state;
       return {
-        items:  state.items.map(n => n.targetUrl === targetUrl ? { ...n, read: true } : n),
+        items:  state.items.filter(n => n.targetUrl !== targetUrl),
         unread: Math.max(0, state.unread - matched.length),
       };
     });
@@ -71,7 +71,7 @@ export const useNotificationStore = create((set, get) => ({
   },
 
   markAllRead: async () => {
-    set(state => ({ items: state.items.map(n => ({ ...n, read: true })), unread: 0 }));
+    set(state => ({ items: [], unread: 0 }));
     try { await markAllNotifsRead(); } catch (err) { console.warn('notif markAllRead failed', err.message); }
   },
 
