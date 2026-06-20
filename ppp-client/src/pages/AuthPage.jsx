@@ -333,7 +333,7 @@ function GoogleProfileModal({ onComplete }) {
 
             {/* Mobile */}
             <div style={{ marginBottom:12 }}>
-              <FL>Mobile (optional)</FL>
+              <FL>Mobile <span style={{opacity:0.6, fontWeight:400, textTransform:'none'}}>(is for sharing otp and notification)</span></FL>
               <GF sm type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10}
                 placeholder="9876543210"
                 value={form.phone}
@@ -707,7 +707,7 @@ function SignupForm({ onSwitchToLogin }) {
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:10 }}>
             <div><FL>Email Address</FL><GF sm type="email" placeholder="you@college.edu" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} required/></div>
             <div>
-              <FL>Mobile <span style={{opacity:0.6, fontWeight:400}}>(optional)</span></FL>
+              <FL>Mobile <span style={{opacity:0.6, fontWeight:400, textTransform:'none'}}>(is for sharing otp and notification)</span></FL>
               <GF sm type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10}
                 placeholder="9876543210"
                 value={form.phone}
