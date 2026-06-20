@@ -236,8 +236,9 @@ function AreaSection({ area, onLearn, results }) {
 function TopicGlassCard({ topic, area, bestScore, onLearn }) {
   const content = TOPIC_CONTENT[topic.id];
   const qCount = getQuestionsByTopic(topic.id).length;
-  const fCount = content?.formulas?.length ?? 0;
-  const ftCount = content?.freqTypes?.length ?? 0;
+  // Support both old schema (formulas/freqTypes) and new schema (formulaSheet/patternLibrary)
+  const fCount  = content?.formulaSheet?.length ?? content?.formulas?.length ?? 0;
+  const ftCount = content?.patternLibrary?.length ?? content?.freqTypes?.length ?? 0;
 
   return (
     <div className="relative rounded-xl overflow-hidden group

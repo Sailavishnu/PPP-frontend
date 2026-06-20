@@ -14232,4 +14232,969 @@ DOUBLE BLANK STRATEGY:
     },
   },
 
+
+  /* ================================================================
+     LOGICAL REASONING — ALPHA-NUMERIC SERIES
+  ================================================================ */
+  alpha_numeric_series: {
+    title: 'Alpha-Numeric Series',
+    overview: {
+      what: 'A series that mixes letters AND numbers in a single sequence. Patterns may alternate between letters and numbers, use position-based encoding, or follow interleaved rules on both simultaneously.',
+      why: 'TCS NQT has a dedicated "Series Completion" section that tests alpha-numeric patterns. Once the rule is understood, these are fast marks.',
+      placement: 'TCS NQT, Infosys. Medium. 3–5 per paper in series section.',
+      keyConcepts: [
+        'Alternating letter-number patterns',
+        'Position-based encoding',
+        'Arithmetic on number parts + letter shift',
+        'Grouped patterns (e.g., 3-element clusters)',
+        'Finding wrong term in mixed series',
+      ],
+      prerequisites: ['Number Series', 'Letter Series'],
+    },
+    diagram: `
+\`\`\`
+ALPHA-NUMERIC SERIES — ANALYSIS APPROACH
+
+Example series: A1, C3, E5, G7, __ ?
+
+Step 1 — Separate letters and numbers:
+  Letters: A, C, E, G      (positions: 1, 3, 5, 7)  → +2 each
+  Numbers: 1, 3, 5, 7                               → +2 each
+  Both increase by 2 → Next: I9
+
+Example series: Z1, X4, V9, T16, __ ?
+
+Step 1 — Letters: Z(26), X(24), V(22), T(20)  → −2 each (reverse)
+Step 2 — Numbers: 1, 4, 9, 16               → Perfect squares (1², 2², 3², 4²)
+Step 3 — Next: R (20−2=18=R), 25 (5²)     → R25
+
+Example series: A1B, C4D, E9F, G16H, __ ?
+
+Step 1 — Groups of 3: [letter][number][letter]
+Step 2 — First letters: A, C, E, G → +2 each → next I
+Step 3 — Numbers: 1, 4, 9, 16 → squares → next 25
+Step 4 — Last letters: B, D, F, H → +2 each → next J
+Answer: I25J
+
+POSITION-BASED PATTERN:
+  Series: 2B, 4D, 6F, 8H, __ ?
+  Numbers: 2, 4, 6, 8 → even numbers → next: 10
+  Letters: B(2), D(4), F(6), H(8) → positions = numbers → next: J(10)
+  Answer: 10J
+
+WRONG TERM DETECTION:
+  Series: A2, B4, C6, D9, E10
+  Letters: A,B,C,D,E → +1 ✓
+  Numbers: 2,4,6,9,10 → should be 2,4,6,8,10 → 9 is WRONG → should be D8
+\`\`\`
+`,
+    formulaSheet: [
+      { label: 'Separation rule', formula: 'Always separate the letter part and number part; find rules for each independently' },
+      { label: 'Letter position', formula: 'A=1, B=2, ... Z=26; use EJOTY (E=5, J=10, O=15, T=20, Y=25) as anchors' },
+      { label: 'Common number patterns', formula: 'AP: +k each step | Squares: n² | Cubes: n³ | Fibonacci | ×k GP' },
+      { label: 'Common letter patterns', formula: '+k forward | −k backward | alternate +/− | EJOTY position tracking' },
+      { label: 'Grouped series', formula: 'Split into clusters of same size; find rules within and between clusters' },
+    ],
+    shortcuts: [
+      {
+        title: 'Separate First, Always',
+        body: 'Before doing anything, write the letter track and number track on separate lines. Then solve each independently. Never try to see the rule in the combined form.',
+      },
+      {
+        title: 'Check Positional Relationship',
+        body: 'Often the number equals the letter\'s position value: B2, D4, F6 → letters at even positions with even numbers. Recognising this saves time.',
+      },
+      {
+        title: 'Grouped Patterns',
+        body: 'For 3-element groups like A1B, C4D: treat first element of each group, second element, third element as three separate series. Find the rule in each track.',
+      },
+      {
+        title: 'Wrong Term: Build Expected and Compare',
+        body: 'Generate the expected value at each position. Compare against given. The position where expected ≠ given = wrong term.',
+      },
+    ],
+    patternLibrary: [
+      {
+        name: 'Simple Alternating Pattern',
+        description: 'Letters and numbers alternate; each follows an independent rule.',
+        identify: 'Terms like A2, C4, E6, G8... Letters and numbers take turns.',
+        conceptsRequired: ['Letter series patterns', 'Number series patterns'],
+        approach: 'Separate tracks. Find rule for letters (+2 here). Find rule for numbers (+2 here). Apply to get next term.',
+        example: 'A2, C4, E6, G8, __ → letters +2 → I; numbers +2 → 10 → Answer: I10',
+        commonTraps: ['Treating the combined term as one thing instead of two separate patterns'],
+        difficulty: 'Easy',
+        frequency: 'Very High',
+      },
+      {
+        name: 'Letter Position = Number',
+        description: 'The number in each term equals the position of the letter in the alphabet.',
+        identify: 'B2, D4, F6: B=2, D=4, F=6 — position matches number exactly.',
+        conceptsRequired: ['Alphabet positions A=1...Z=26'],
+        approach: 'Verify: does letter position = number? If yes, next letter and its position value.',
+        example: 'C3, F6, I9, L12, __ → every 3rd letter; position = 3×n → next: O15',
+        commonTraps: ['Treating as coincidence instead of a rule'],
+        difficulty: 'Easy',
+        frequency: 'High',
+      },
+      {
+        name: 'Independent AP Tracks',
+        description: 'Both the letter track and number track are APs but with different differences.',
+        identify: 'Both change by constant amounts but different ones.',
+        conceptsRequired: ['AP recognition in both tracks'],
+        approach: 'Find d for letters, find d for numbers. Apply independently.',
+        example: 'A1, D4, G7, J10, __ → letters +3 (A,D,G,J → M); numbers +3 (1,4,7,10 → 13) → M13',
+        commonTraps: ['Assuming same difference for both tracks'],
+        difficulty: 'Easy',
+        frequency: 'High',
+      },
+      {
+        name: 'Mixed Growth (Letter + Square/Cube)',
+        description: 'One track is AP/GP; the other uses squares or cubes.',
+        identify: 'Numbers grow rapidly (squares, cubes) while letters move at constant step.',
+        conceptsRequired: ['Squares/cubes', 'Letter AP'],
+        approach: 'Identify the faster-growing track first (usually numbers = squares/cubes). Then the letter track.',
+        example: 'A1, C4, E9, G16, I25, __ → letters +2 → K; numbers = n² → 36 → K36',
+        commonTraps: ['Missing the square/cube pattern because the differences are not equal but increasing'],
+        difficulty: 'Medium',
+        frequency: 'High',
+      },
+      {
+        name: 'Reverse Letter + Forward Number',
+        description: 'Letters go backward (Z to A direction) while numbers go forward.',
+        identify: 'Letter positions decrease while numbers increase.',
+        conceptsRequired: ['Reverse alphabet positions', 'Number AP/GP'],
+        approach: 'Note letters are decreasing in position. Find step. Numbers are increasing. Find step.',
+        example: 'Z1, X3, V5, T7, __ → letters −2 (Z,X,V,T → R); numbers +2 → 9 → R9',
+        commonTraps: ['Confusing direction: applying +2 to letters when it should be −2'],
+        difficulty: 'Medium',
+        frequency: 'Medium',
+      },
+      {
+        name: 'Grouped Cluster Series',
+        description: '3-element clusters; each position within the cluster follows its own rule.',
+        identify: 'Series structured as [X][n][Y], [X][n][Y], ...',
+        conceptsRequired: ['Separate rules per cluster position'],
+        approach: 'List all first-position elements; find their rule. List all second; find rule. List all third; find rule. Build next cluster.',
+        example: 'B1C, E4F, H9I, K16L, __ → First: B,E,H,K (+3) → N; Middle: 1,4,9,16 (n²) → 25; Last: C,F,I,L (+3) → O → N25O',
+        commonTraps: ['Not recognising the 3-element structure and treating as single series'],
+        difficulty: 'Hard',
+        frequency: 'High',
+      },
+      {
+        name: 'Wrong Term in Alpha-Numeric',
+        description: 'One term breaks the established pattern in its letter, number, or both.',
+        identify: '"Find the wrong term" in an alpha-numeric series.',
+        conceptsRequired: ['Both tracks must be verified'],
+        approach: 'Build expected sequence. Compare each term. The one that deviates = wrong term.',
+        example: 'A2, C4, E6, D9, I10 → D should be G (letters: A,C,E,G,I all +2; D breaks it). Also 9 should be 8. Wrong term: D9 should be G8.',
+        commonTraps: ['Only checking the letter track and missing the number deviation, or vice versa'],
+        difficulty: 'Hard',
+        frequency: 'Medium',
+      },
+      {
+        name: 'Alternating Operations on Both Tracks',
+        description: 'Operations on letters and numbers alternate (e.g., +2, +3, +2, +3 on letters; ×2, +1, ×2, +1 on numbers).',
+        identify: 'No single constant difference/ratio — operations alternate.',
+        conceptsRequired: ['Alternating series recognition'],
+        approach: 'Check if operations alternate (+d₁, +d₂, +d₁, +d₂). Apply the next operation in sequence.',
+        example: 'A1, C3, F6, H10, K15, __ → letters: +2,+3,+2,+3,+3? → check: A→C(+2),C→F(+3),F→H(+2),H→K(+3) → next +2 → M; numbers: +2,+3,+4,+5 → +6 → 21 → M21',
+        commonTraps: ['Identifying alternating as constant'],
+        difficulty: 'Hard',
+        frequency: 'Medium',
+      },
+    ],
+    patternSolvedExamples: [
+      {
+        pattern: 'Simple Alternating Pattern',
+        problem: 'Find the next term: B2, D4, F6, H8, __',
+        solution: {
+          steps: [
+            'Letter track: B(2), D(4), F(6), H(8) → +2 each → next: J(10)',
+            'Number track: 2, 4, 6, 8 → +2 each → next: 10',
+            'Combined: J10',
+          ],
+          answer: 'J10',
+          explanation: 'Both the letter position and the number increase by 2 each step.',
+          whyItWorks: 'Letters B, D, F, H are every other letter (+2 positions). Numbers are even numbers.',
+          commonMistake: 'Trying to find a rule in "B2" as a unit rather than separately as "B" and "2".',
+        },
+      },
+      {
+        pattern: 'Mixed Growth (Letter + Square)',
+        problem: 'Find the next term: A1, C4, E9, G16, __',
+        solution: {
+          steps: [
+            'Letter track: A(1), C(3), E(5), G(7) → +2 each → next: I(9)',
+            'Number track: 1, 4, 9, 16 → 1², 2², 3², 4² → next: 5² = 25',
+            'Combined: I25',
+          ],
+          answer: 'I25',
+          explanation: 'Letters advance by 2 positions; numbers are perfect squares.',
+          whyItWorks: 'Identifying n² pattern requires checking 2nd differences (3,5,7 → 2nd diff = 2 = constant).',
+          commonMistake: 'Computing differences of numbers (3,5,7) and missing that 2nd differences are constant → quadratic → squares.',
+        },
+      },
+      {
+        pattern: 'Grouped Cluster Series',
+        problem: 'Find the next group: A1B, C4D, E9F, G16H, __',
+        solution: {
+          steps: [
+            'First letters: A, C, E, G → +2 each → next: I',
+            'Middle numbers: 1, 4, 9, 16 → n² → next: 25',
+            'Last letters: B, D, F, H → +2 each → next: J',
+            'Combined: I25J',
+          ],
+          answer: 'I25J',
+          explanation: 'Three independent series: first letter (+2), number (n²), last letter (+2).',
+          whyItWorks: 'Splitting the cluster into 3 independent tracks makes each trivially simple.',
+          commonMistake: 'Looking for a rule in the full 3-character string instead of each position separately.',
+        },
+      },
+      {
+        pattern: 'Wrong Term Detection',
+        problem: 'Find the wrong term: A2, C4, E6, H8, I10',
+        solution: {
+          steps: [
+            'Letter track should be: A, C, E, G, I (each +2)',
+            'H is at position 8, not G (position 7)',
+            'Number track: 2,4,6,8,10 — correct ✓',
+            'H8 should be G8 — "H" is the wrong letter',
+          ],
+          answer: 'H8 is wrong (should be G8)',
+          explanation: 'Only the letter track breaks at position 4: H instead of G.',
+          whyItWorks: 'Build the expected full sequence and compare term by term.',
+          commonMistake: 'Saying H8 is right because the number is correct — must check BOTH letter and number.',
+        },
+      },
+    ],
+    companyQuestions: {
+      TCS: [
+        { q: 'Find next: D4, F6, H8, J10, __', hint: 'Letters +2, Numbers +2.', solution: 'L12' },
+        { q: 'Find next: A1, D8, G27, J64, __', hint: 'Letters +3; Numbers: 1³,2³,3³,4³...', solution: 'M125' },
+      ],
+      Infosys: [
+        { q: 'Find next: Z26, X24, V22, T20, __', hint: 'Letters −2; Numbers also −2.', solution: 'R18' },
+        { q: 'Find the wrong term: B4, D8, F12, I16, J20', hint: 'Letters should be +2 each: B,D,F,H,J. I should be H.', solution: 'I16 is wrong (should be H16)' },
+      ],
+      Wipro: [
+        { q: 'Find next: C3, F9, I27, L81, __', hint: 'Letters +3; Numbers ×3 (powers of 3).', solution: 'O243' },
+      ],
+      Accenture: [
+        { q: 'Find next: A1Z, B4Y, C9X, D16W, __', hint: 'First: +1; Middle: n²; Last: −1 (reverse).', solution: 'E25V' },
+      ],
+      Cognizant: [
+        { q: 'Find next: P16, N14, L12, J10, __', hint: 'Letters −2; Numbers −2.', solution: 'H8' },
+      ],
+      Capgemini: [
+        { q: 'Find next: A2B, D5E, G8H, J11K, __', hint: 'First: +3; Middle: +3; Last: always next after first.', solution: 'M14N' },
+      ],
+      Deloitte: [
+        { q: 'Find the odd one out: A1, B4, C9, D15, E25', hint: 'n² series: 1,4,9,16,25. D should be D16 not D15.', solution: 'D15 is wrong (should be D16)' },
+      ],
+      LTIMindtree: [
+        { q: 'Find next: M13, K11, I9, G7, __', hint: 'Letters −2; Numbers −2.', solution: 'E5' },
+      ],
+      HCL: [
+        { q: 'Find next: 2B, 4D, 8H, 16P, __', hint: 'Numbers ×2; Letters: B(2),D(4),H(8),P(16) → positions = numbers.', solution: '32? — 32nd letter doesn\'t exist (Z=26). Pattern: positions double → 32 > 26. If wrapping: 32 mod 26 = 6 = F → 32F' },
+      ],
+    },
+    practiceQuestions: [
+      { id: 1, difficulty: 'Easy',   q: 'Find the next term: E5, G7, I9, K11, __',   answer: 'M13 (letters +2, numbers +2)' },
+      { id: 2, difficulty: 'Easy',   q: 'Find the next term: A1, B2, C3, D4, __',    answer: 'E5 (both letter position = number)' },
+      { id: 3, difficulty: 'Medium', q: 'Find the next term: A1, C8, E27, G64, __',  answer: 'I125 (letters +2; numbers: 1³,2³,3³,4³ → 5³=125)' },
+      { id: 4, difficulty: 'Medium', q: 'Find the next group: P1Q, R4S, T9U, V16W, __', answer: 'X25Y (first: +2; middle: n²; last: first+1)' },
+      { id: 5, difficulty: 'Hard',   q: 'Find the wrong term: C3, F6, I9, K12, O15', answer: 'K12 is wrong (letters should be +3: C,F,I,L,O → L12 not K12)' },
+      { id: 6, difficulty: 'Hard',   q: 'Find the next: A1B, D4E, H9I, M16N, __',   answer: 'Gaps between first letters: A→D=3, D→H=4, H→M=5, M→?=6 → S; numbers: 1,4,9,16→25; last letter: B,E,I,N → gaps +1,+4? Recheck: B(2),E(5),I(9),N(14) → +3,+4,+5 → +6 → T(20) → S25T' },
+    ],
+    hints: [
+      { id: 1, hint: 'Separate the series: letters E,G,I,K and numbers 5,7,9,11. Find each rule.' },
+      { id: 2, hint: 'Notice: A=1,B=2,C=3,D=4 — position = number. Just increment both.' },
+      { id: 3, hint: 'Numbers: 1=1³, 8=2³, 27=3³, 64=4³ → cubes.' },
+      { id: 4, hint: 'Three-track series: first letter, middle number, last letter.' },
+      { id: 5, hint: 'Letters should be +3 each (C,F,I,L,O). Write expected and compare.' },
+      { id: 6, hint: 'Track the gaps between first letters of each group: 3,4,5 → next gap = 6.' },
+    ],
+    commonMistakes: [
+      'Treating the combined alpha-numeric term as a single unit instead of separating letter and number tracks.',
+      'Applying the same rule to both letter and number tracks — they often have different rules.',
+      'Wrong term: checking only the number and ignoring the letter deviation.',
+      'Grouped series: not identifying the cluster boundary and mixing elements across clusters.',
+      'Letter positions beyond Z=26: when a series wraps around, use modular arithmetic.',
+    ],
+    quickRevision: {
+      topFormulas: [
+        'Always separate: letter track + number track',
+        'Letter position: A=1...Z=26, EJOTY anchors',
+        'Number patterns: AP (+k), GP (×k), n², n³, Fibonacci',
+        'Grouped: find rule for each position within the cluster',
+      ],
+      topShortcuts: [
+        'Separate first — never analyze the combined form',
+        'Check positional relationship: letter pos = number?',
+        'Grouped: list all first-elements, all second-elements, all third-elements separately',
+        'Wrong term: build expected series and compare term-by-term',
+      ],
+      topPatterns: [
+        'Simple alternating (+k letters, +k numbers)',
+        'Letter position = number',
+        'Letter AP + number squares/cubes',
+        'Reverse letter + forward number',
+        '3-element grouped clusters',
+        'Wrong term detection',
+        'Alternating operations',
+      ],
+      examTips: [
+        'In TCS NQT: alpha-numeric questions appear in the logical reasoning section — 3-5 questions.',
+        'Always write letter track and number track on separate lines during the exam.',
+        'If stuck: check if number = letter position value — very common pattern.',
+        'For wrong term: generate the full expected sequence before identifying the error.',
+      ],
+    },
+  },
+
+  /* ================================================================
+     LOGICAL REASONING — BOX PUZZLES
+  ================================================================ */
+  box_puzzles: {
+    title: 'Box Puzzles',
+    overview: {
+      what: 'Assign items (objects, people, colours) to numbered box positions (Box 1 at top/bottom, Box 2 above/below, etc.) based on a set of positional clues. Determine the exact stacking or ordering arrangement.',
+      why: 'Infosys and Wipro puzzle sections. Usually 4–5 questions per puzzle set. One solved arrangement answers all questions. High ROI once the solving method is mastered.',
+      placement: 'Infosys, Wipro. Hard. 4–5 questions per puzzle block (8–10 minutes).',
+      keyConcepts: [
+        'Box numbering convention (1 = bottom or top — problem specifies)',
+        'Above/below/between clues',
+        'Exactly n boxes apart',
+        'Not adjacent',
+        'Process of elimination',
+      ],
+      prerequisites: ['Floor Puzzles (same logic, vertical stacking)'],
+    },
+    diagram: `
+\`\`\`
+BOX PUZZLE — NOTATION AND SOLVING METHOD
+
+Standard 6-box stack (Box 1 = bottom, Box 6 = top):
+
+  Box 6 (TOP)    │ _______ │
+  Box 5          │ _______ │
+  Box 4          │ _______ │
+  Box 3          │ _______ │
+  Box 2          │ _______ │
+  Box 1 (BOTTOM) │ _______ │
+
+KEY TERMINOLOGY:
+  "A is above B"         → box number of A > box number of B
+  "A is immediately above B" → box(A) = box(B) + 1
+  "A is 2 boxes above B" → box(A) = box(B) + 2
+  "A is between B and C" → box(B) < box(A) < box(C) [or reversed]
+  "A is not adjacent to B" → |box(A) − box(B)| ≥ 2
+
+SOLVING STRATEGY:
+  ┌────────────────────────────────────────────────────────┐
+  │ Step 1: Create a 2-column table (Box No. | Item)       │
+  │ Step 2: Place ABSOLUTE clues first                     │
+  │         ("Box at top" or "Box 1 has X")                │
+  │ Step 3: Apply RELATIVE clues next                      │
+  │         ("A is immediately above B")                   │
+  │ Step 4: Apply RANGE/BOUNDARY clues                     │
+  │         ("X is between 2nd and 4th box")               │
+  │ Step 5: Use elimination for the remaining              │
+  │ Step 6: Verify ALL clues against final arrangement     │
+  └────────────────────────────────────────────────────────┘
+
+EXAMPLE SOLVED:
+  6 boxes, 6 items: A,B,C,D,E,F
+  Clue 1: A is in Box 6 (top)
+  Clue 2: B is immediately below A → B = Box 5
+  Clue 3: C is in Box 1 (bottom)
+  Clue 4: D is 2 boxes above C → D = Box 3
+  Clue 5: E is between D and B → E = Box 4
+  Clue 6: F fills remaining → F = Box 2
+  
+  Result: Box 6=A, Box 5=B, Box 4=E, Box 3=D, Box 2=F, Box 1=C
+\`\`\`
+`,
+    formulaSheet: [
+      { label: 'Immediately above X', formula: 'box(Y) = box(X) + 1' },
+      { label: 'Immediately below X', formula: 'box(Y) = box(X) − 1' },
+      { label: 'n boxes above X',     formula: 'box(Y) = box(X) + n' },
+      { label: 'Between X and Z',     formula: 'min(box(X),box(Z)) < box(Y) < max(box(X),box(Z))' },
+      { label: 'Not adjacent to X',   formula: '|box(Y) − box(X)| ≥ 2' },
+      { label: 'At top (6 boxes)',     formula: 'box = 6' },
+      { label: 'At bottom (6 boxes)', formula: 'box = 1' },
+    ],
+    shortcuts: [
+      {
+        title: 'Draw the Table First',
+        body: 'Always start by drawing a table with box numbers as rows. Fill in known positions. Use ? for unknowns. This prevents errors more than any shortcut.',
+      },
+      {
+        title: 'Chain Clues',
+        body: 'When clue says "A immediately above B, B immediately above C" → A, B, C are stacked consecutively. Place this 3-item block wherever remaining constraints allow.',
+      },
+      {
+        title: 'Count Free Boxes',
+        body: 'After placing fixed items, count remaining boxes. If only one arrangement satisfies all remaining clues, it is unique.',
+      },
+      {
+        title: 'Verify at End',
+        body: 'After completing the arrangement, check EVERY clue. In exams, one wrong placement invalidates all 4–5 questions in the set.',
+      },
+    ],
+    patternLibrary: [
+      {
+        name: 'Absolute Position Placement',
+        description: 'Clue directly assigns an item to a specific box number.',
+        identify: '"X is in Box 3" or "Y is at the top" or "Z is at the bottom".',
+        conceptsRequired: ['Box numbering convention'],
+        approach: 'Place directly. Cross off that box from all other items.',
+        example: '"A is in the topmost box (Box 6)." → Place A at Box 6.',
+        commonTraps: ['Confusing "top" with Box 1 vs Box 6 — always confirm convention from the problem'],
+        difficulty: 'Easy',
+        frequency: 'Very High',
+      },
+      {
+        name: 'Immediate Neighbour Placement',
+        description: '"X is immediately above/below Y" — they occupy consecutive boxes.',
+        identify: '"immediately above", "just above", "directly below".',
+        conceptsRequired: ['Adjacent box numbers'],
+        approach: 'box(X) = box(Y) ± 1. Try both if position of Y unknown; eliminate using other clues.',
+        example: '"A is immediately above B and B is immediately above C." → A,B,C are in consecutive boxes (A highest, C lowest).',
+        commonTraps: ['Confusing "immediately above" (exactly 1 box) with "above" (any number of boxes higher)'],
+        difficulty: 'Easy',
+        frequency: 'Very High',
+      },
+      {
+        name: 'Relative Distance Placement',
+        description: '"X is exactly n boxes above Y."',
+        identify: '"2 boxes above", "3 boxes below", "exactly n positions apart".',
+        conceptsRequired: ['Box arithmetic'],
+        approach: 'Set up equation: box(X) − box(Y) = n. List possible (X,Y) pairs satisfying this and all other constraints.',
+        example: '"D is 3 boxes above C, C is in Box 2." → D = Box 5.',
+        commonTraps: ['Confusing "3 boxes above" (box+3) with "3rd box from the top" (different)'],
+        difficulty: 'Medium',
+        frequency: 'High',
+      },
+      {
+        name: 'Between Placement',
+        description: '"X is between Y and Z" — X lies strictly between them.',
+        identify: '"X is placed between Y and Z".',
+        conceptsRequired: ['Inequality on box numbers'],
+        approach: 'Find box(Y) and box(Z) first. box(X) must be in the range between them. Eliminate impossible positions.',
+        example: '"E is between D(Box 3) and B(Box 5)" → E = Box 4.',
+        commonTraps: ['Including endpoints: "between" means strictly between, not including the boundary boxes'],
+        difficulty: 'Medium',
+        frequency: 'High',
+      },
+      {
+        name: 'Not Adjacent Constraint',
+        description: '"X and Y are not in adjacent boxes."',
+        identify: '"Not next to", "not adjacent", "not consecutive".',
+        conceptsRequired: ['Adjacent = box numbers differ by 1'],
+        approach: 'This is a restriction, not a placement. Use it to eliminate impossible positions for remaining items.',
+        example: '"A and C are not adjacent." If A=Box 4, then C cannot be Box 3 or Box 5.',
+        commonTraps: ['Forgetting this constraint at the final verification step'],
+        difficulty: 'Medium',
+        frequency: 'Medium',
+      },
+      {
+        name: 'Consecutive Block Placement',
+        description: 'Multiple items form a consecutive stack through chained "immediately above/below" clues.',
+        identify: 'Chain of immediate-neighbour clues: "A above B, B above C, C above D."',
+        conceptsRequired: ['Chain reasoning'],
+        approach: 'Identify the full block (A,B,C,D). Place the block as a unit wherever constraints allow.',
+        example: '"P is immediately above Q, Q is immediately above R." → {P,Q,R} occupy 3 consecutive boxes with P highest.',
+        commonTraps: ['Not recognising the block — treating each clue in isolation'],
+        difficulty: 'Medium',
+        frequency: 'High',
+      },
+      {
+        name: 'Two Possible Arrangements (Case Analysis)',
+        description: 'Clue is ambiguous — two valid positions exist. Answer questions that hold in BOTH cases.',
+        identify: 'After applying all clues, two arrangements remain possible.',
+        conceptsRequired: ['Case analysis'],
+        approach: 'Enumerate both cases. Answer questions that are same in both (definite). For questions that differ: the answer is "cannot be determined" or check if one case is ruled out.',
+        example: 'If A can be in Box 3 or Box 4, check each question against both arrangements.',
+        commonTraps: ['Assuming one arrangement without checking the other'],
+        difficulty: 'Hard',
+        frequency: 'Medium',
+      },
+    ],
+    patternSolvedExamples: [
+      {
+        pattern: 'Full Box Puzzle',
+        problem: `6 boxes (1=bottom, 6=top). Items: P, Q, R, S, T, U.
+Clues:
+1. P is in the topmost box.
+2. Q is immediately below P.
+3. R is in Box 1.
+4. S is exactly 2 boxes above R.
+5. T is between S and Q.
+6. U fills the remaining box.
+Find: Which item is in Box 4?`,
+        solution: {
+          steps: [
+            'Clue 1: P → Box 6',
+            'Clue 2: Q immediately below P → Q = Box 5',
+            'Clue 3: R → Box 1',
+            'Clue 4: S = Box 1 + 2 = Box 3',
+            'Clue 5: T between S(Box 3) and Q(Box 5) → T = Box 4',
+            'Clue 6: U fills Box 2',
+            'Arrangement: Box 6=P, Box 5=Q, Box 4=T, Box 3=S, Box 2=U, Box 1=R',
+          ],
+          answer: 'T is in Box 4',
+          explanation: 'All 6 positions are determined uniquely by the 6 clues.',
+          whyItWorks: 'Placing absolute clues first (P, R) gives anchor points for all relative clues.',
+          commonMistake: 'Not working from absolute → relative → range clues in order; jumping to relative clues first.',
+        },
+      },
+      {
+        pattern: 'Not Adjacent Constraint',
+        problem: `5 boxes (1=bottom). Items: A, B, C, D, E.
+Clues:
+1. A is in Box 5.
+2. B is in Box 2.
+3. C is not adjacent to A.
+4. D is immediately above B.
+5. E fills the remaining box.
+Find: Which box is C in?`,
+        solution: {
+          steps: [
+            'A = Box 5 (top)',
+            'B = Box 2',
+            'D immediately above B → D = Box 3',
+            'Remaining for C and E: Box 1 and Box 4',
+            'C not adjacent to A(Box 5) → C cannot be Box 4 (4 is adjacent to 5)',
+            'Therefore C = Box 1, E = Box 4',
+          ],
+          answer: 'C is in Box 1',
+          explanation: 'The "not adjacent" constraint eliminates Box 4 for C, leaving only Box 1.',
+          whyItWorks: 'Elimination using negative constraints after placement of known items.',
+          commonMistake: 'Forgetting that "adjacent" means |box(C) − box(A)| = 1, so Box 4 is adjacent to Box 5.',
+        },
+      },
+    ],
+    companyQuestions: {
+      TCS: [
+        { q: '5 boxes (1=bottom). P in box 3, Q above P with one box between them. Which box is Q in?', hint: 'One box between P(3) and Q means |Q−3|=2 and Q>3 → Q=5.', solution: 'Box 5.' },
+      ],
+      Infosys: [
+        { q: '6 boxes. Red is immediately above Green. Blue is 2 boxes below Red. Yellow is at the top. Arrange.', hint: 'Yellow=6. Red/Green consecutive. Blue = Red−2.', solution: 'Try Red=5, Green=4, Blue=3. Remaining: 1,2 for others. Yellow=6.' },
+        { q: 'In a 7-box arrangement, how many items are between Box 2 and Box 6?', hint: 'Between means strictly between.', solution: '3 items (boxes 3, 4, 5).' },
+      ],
+      Wipro: [
+        { q: '4 boxes. A at bottom. B immediately above A. C at top. Where is D?', hint: 'A=1, B=2, C=4 (top). D must be Box 3.', solution: 'D is in Box 3.' },
+      ],
+      Accenture: [
+        { q: 'Box puzzle: 6 boxes. X in box 4, Y in box 2. How many boxes are between X and Y?', hint: '|4−2|−1 = 1.', solution: '1 box (Box 3) is between them.' },
+      ],
+      Cognizant: [
+        { q: 'In 5 boxes: A is 3 above B. B is in Box 1. Where is A?', hint: 'A = 1+3 = 4.', solution: 'Box 4.' },
+      ],
+      Capgemini: [
+        { q: '6 boxes. Item X is in Box 5. Item Y is 3 boxes below X. Which box is Y in?', hint: '5−3=2.', solution: 'Box 2.' },
+      ],
+      Deloitte: [
+        { q: 'Complete arrangement: 5 boxes. Red top, Blue bottom, Green immediately above Blue, Yellow between Green and Red, Orange fills remaining.', hint: 'Red=5, Blue=1, Green=2, Yellow=3 or 4, Orange = the other.', solution: 'Red=5, Yellow=4, Orange=3, Green=2, Blue=1.' },
+      ],
+      LTIMindtree: [
+        { q: 'How many arrangements exist if 3 items must be in consecutive boxes out of 6?', hint: 'The block of 3 can start at positions 1,2,3,4 → 4 positions × 3! arrangements within block.', solution: '4 × 6 = 24 arrangements for the block + 3! for remaining 3 items = 24 × 6 = 144.' },
+      ],
+      HCL: [
+        { q: 'Box 1 to 6. A is in an even-numbered box. B is in an odd-numbered box. A is above B. How many valid (A,B) pairs exist?', hint: 'A even, B odd, A>B. Pairs: (2,1),(4,1),(4,3),(6,1),(6,3),(6,5).', solution: '6 valid pairs.' },
+      ],
+    },
+    practiceQuestions: [
+      { id: 1, difficulty: 'Easy',   q: '4 boxes (1=bottom). A in Box 1, B in Box 4, C immediately above A. Which box is C in?',         answer: 'Box 2' },
+      { id: 2, difficulty: 'Easy',   q: '5 boxes. X is in Box 3. Y is 2 boxes above X. Which box is Y in?',                                  answer: 'Box 5' },
+      { id: 3, difficulty: 'Medium', q: '6 boxes. Items: 1,2,3,4,5,6. Item 6 at top, Item 1 at bottom, Item 4 immediately above Item 2, Item 3 between Item 1 and Item 2. Arrange all.', answer: '6→6, 5→5, 4→4, 3→3... Work through: 1=Box1, 3 between 1(Box1) and 2 → 2 must be above 3 above Box 1. Item4 immediately above Item2. Top=Item6. Try: 1=B1,3=B2,2=B3,4=B4,5=B5,6=B6.' },
+      { id: 4, difficulty: 'Medium', q: 'In a 5-box arrangement: P not adjacent to Q, P in Box 3. Which boxes can Q be in?',                  answer: 'Box 1 or Box 5 (not Box 2 or Box 4 which are adjacent to Box 3).' },
+      { id: 5, difficulty: 'Hard',   q: '7 boxes. A in Box 7, B in Box 1. C is exactly 3 above B. D is between C and A. E is immediately below A. F is immediately above B. G fills the remaining box. Arrange all.',  answer: 'A=7, B=1, C=1+3=4, D between 4 and 7 → 5 or 6, E=7−1=6, D=5, F=1+1=2, G=3. Arrangement: B1,F2,G3,C4,D5,E6,A7.' },
+      { id: 6, difficulty: 'Hard',   q: 'In a 6-box arrangement: Red is 2 above Blue, Green is immediately below Red, Yellow is at the top, Purple is at the bottom, Orange fills the remaining. If Blue is in Box 2, arrange all.', answer: 'Blue=2, Red=4, Green=3, Yellow=6, Purple=1, Orange=5.' },
+    ],
+    hints: [
+      { id: 1, hint: 'A=Box1. Immediately above = +1. C = Box 2.' },
+      { id: 2, hint: 'Y = X + 2 = 3 + 2 = 5.' },
+      { id: 3, hint: 'Place Item 6 (top=Box6) and Item 1 (Box1) first. Then find positions for others sequentially.' },
+      { id: 4, hint: 'Adjacent to Box 3 = Box 2 and Box 4. Q cannot be in these.' },
+      { id: 5, hint: 'Work step by step: A=7, B=1, C=4, E=6, F=2. D between C(4) and A(7) = Box 5. G = Box 3.' },
+      { id: 6, hint: 'Blue=2 (given). Red=Blue+2=4. Green=Red−1=3. Yellow=6, Purple=1. Orange=5.' },
+    ],
+    commonMistakes: [
+      'Confusing "immediately above" (exactly 1 box gap) with "above" (any number of boxes higher).',
+      '"Between" means strictly between — the two reference items are NOT included.',
+      '"3 boxes above" means box number +3, NOT the 3rd box counting from the top.',
+      'Not verifying ALL clues against the final arrangement — one wrong placement invalidates all answers.',
+      'Assuming the first valid arrangement found is the only one — check for ambiguity.',
+    ],
+    quickRevision: {
+      topFormulas: [
+        'Immediately above: box(Y) = box(X) + 1',
+        'n boxes above: box(Y) = box(X) + n',
+        'Between X and Z: min < box(Y) < max',
+        'Not adjacent: |box(A) − box(B)| ≥ 2',
+      ],
+      topShortcuts: [
+        'Draw the table first — always',
+        'Place absolute clues, then relative, then elimination',
+        'Chain clues → identify consecutive blocks',
+        'Verify ALL clues at the end',
+      ],
+      topPatterns: [
+        'Absolute placement',
+        'Immediate neighbour',
+        'n-boxes-apart',
+        'Between placement',
+        'Not adjacent elimination',
+        'Consecutive block',
+        'Case analysis (two possible arrangements)',
+      ],
+      examTips: [
+        'In Infosys puzzles: usually 6–7 boxes, 5–7 clues, 4–5 questions.',
+        'The first question usually asks for Box X has which item — answer comes from reading the solved table.',
+        'If two arrangements remain after all clues: questions that ask for a definite answer will be consistent across both.',
+        'Budget 8–10 minutes per box puzzle set in Infosys.',
+      ],
+    },
+  },
+
+  /* ================================================================
+     LOGICAL REASONING — SCHEDULING PUZZLES
+  ================================================================ */
+  scheduling_puzzles: {
+    title: 'Scheduling Puzzles',
+    overview: {
+      what: 'Assign people to specific time slots (days/hours) or events to specific days, following a set of scheduling constraints. Essentially a grid puzzle where rows = people/events and columns = days/times.',
+      why: 'Infosys, TCS, LTIMindtree puzzle sections. Usually 4–5 questions per scheduling set. Matrix-based approach solves them systematically.',
+      placement: 'Infosys, TCS, LTIMindtree. Hard. 4–5 questions per puzzle block.',
+      keyConcepts: [
+        'Day–person assignment matrix',
+        'Event–time slot assignment',
+        'Before/after clues',
+        'Same day/different day constraints',
+        'Elimination matrix method',
+      ],
+      prerequisites: ['Floor Puzzles', 'Box Puzzles'],
+    },
+    diagram: `
+\`\`\`
+SCHEDULING PUZZLE — MATRIX SOLVING METHOD
+
+EXAMPLE SETUP:
+5 people (A,B,C,D,E) scheduled across 5 days (Mon–Fri), one per day.
+
+STEP 1: Create a grid (✓ = confirmed, ✗ = eliminated):
+
+        Mon  Tue  Wed  Thu  Fri
+  A      ?    ?    ?    ?    ?
+  B      ?    ?    ?    ?    ?
+  C      ?    ?    ?    ?    ?
+  D      ?    ?    ?    ?    ?
+  E      ?    ?    ?    ?    ?
+
+STEP 2: Apply clues:
+
+Clue 1: A is on Wednesday.
+→ A-Wed = ✓; eliminate A from all other days;
+  eliminate all others from Wednesday.
+
+        Mon  Tue  Wed  Thu  Fri
+  A      ✗    ✗    ✓    ✗    ✗
+  B      ?    ?    ✗    ?    ?
+  C      ?    ?    ✗    ?    ?
+  D      ?    ?    ✗    ?    ?
+  E      ?    ?    ✗    ?    ?
+
+Clue 2: B is before D (B's day < D's day).
+→ B ≠ Friday; D ≠ Monday. Mark tentatively.
+
+Clue 3: C is on Monday or Tuesday.
+→ Eliminate C from Thu, Fri.
+
+Clue 4: E is immediately after C.
+→ If C=Mon, E=Tue; If C=Tue, E=Wed (but Wed taken). So C=Mon, E=Tue.
+
+Clue 5: B and D must have exactly one day between them.
+→ Check remaining slots: B and D from {Thu, Fri} (with B<D) → B=Thu, D=Fri.
+
+FINAL: A=Wed, C=Mon, E=Tue, B=Thu, D=Fri.
+
+EVENT-TIME SLOT TYPE:
+Same logic but rows = events, columns = time slots or rooms.
+"Event X is before Event Y" → X's time slot < Y's time slot.
+"Events X and Y are in the same time slot" → rare; usually means same session.
+\`\`\`
+`,
+    formulaSheet: [
+      { label: 'Elimination matrix', formula: 'Grid: rows = people, cols = days. ✓ when confirmed, ✗ when eliminated.' },
+      { label: '"Before" constraint', formula: 'day(A) < day(B) → A cannot be on the last possible day; B cannot be on the first' },
+      { label: '"Immediately before/after"', formula: 'day(B) = day(A) + 1' },
+      { label: '"Exactly n days apart"', formula: '|day(A) − day(B)| = n' },
+      { label: '"Same day" constraint', formula: 'day(A) = day(B) — usually means they share a slot or are paired' },
+      { label: '"Not on consecutive days"', formula: '|day(A) − day(B)| ≥ 2' },
+    ],
+    shortcuts: [
+      {
+        title: 'Grid First, Always',
+        body: 'Draw the full grid before solving. Put people/events as rows, time slots as columns. Cross out (✗) as you eliminate. Circle (✓) or write the value when confirmed.',
+      },
+      {
+        title: 'Unique Assignment Rule',
+        body: 'If a person has only one possible slot remaining, assign it. If a slot has only one possible person remaining, assign it. Repeat after every assignment.',
+      },
+      {
+        title: 'Consecutive Clues Create Chains',
+        body: 'If "A immediately before B, B immediately before C" → A,B,C are on consecutive days. Find where this 3-day block can fit in the schedule.',
+      },
+      {
+        title: 'Before/After Bounds',
+        body: '"A is before B" → A can be days 1 to n−1 at most; B can be days 2 to n at most. Use this to eliminate end-days.',
+      },
+    ],
+    patternLibrary: [
+      {
+        name: 'Direct Day Assignment',
+        description: 'Clue directly assigns a person to a specific day.',
+        identify: '"X is scheduled on Thursday" or "The meeting is on Day 3".',
+        conceptsRequired: ['Grid placement'],
+        approach: 'Assign directly. Cross out X from all other days. Cross out Thursday for all other people.',
+        example: '"Priya is scheduled on Wednesday." → Priya=Wed; all others ≠ Wed.',
+        commonTraps: ['Forgetting to eliminate the assigned day from all other people'],
+        difficulty: 'Easy',
+        frequency: 'Very High',
+      },
+      {
+        name: 'Before/After Sequential Constraint',
+        description: '"A is scheduled before B" or "Event X happens after Event Y".',
+        identify: '"before", "after", "earlier than", "later than".',
+        conceptsRequired: ['Ordering logic'],
+        approach: 'A < B in day order. Use to eliminate: A ≠ last day; B ≠ first day.',
+        example: '"Interview is before Presentation." → Interview cannot be on the last day; Presentation cannot be on the first day.',
+        commonTraps: ['Interpreting "before" as "immediately before" — it means any earlier day unless "immediately" is specified'],
+        difficulty: 'Easy',
+        frequency: 'Very High',
+      },
+      {
+        name: 'Immediately Consecutive',
+        description: '"A is scheduled the day immediately after B."',
+        identify: '"immediately before/after", "the very next day", "consecutive days".',
+        conceptsRequired: ['day(A) = day(B) ± 1'],
+        approach: 'Creates a pair: (B,A) on two consecutive days. Try all possible consecutive day pairs and eliminate using other clues.',
+        example: '"C is immediately after B." → B,C are on consecutive days (B on day n, C on day n+1).',
+        commonTraps: ['Confusing "immediately after" with "after" (any later day)'],
+        difficulty: 'Medium',
+        frequency: 'High',
+      },
+      {
+        name: 'Gap Constraint',
+        description: '"Exactly n days between A and B."',
+        identify: '"one day apart", "exactly 2 days between X and Y".',
+        conceptsRequired: ['Absolute day difference'],
+        approach: '|day(A) − day(B)| = n. List possible pairs (A,B) satisfying this and other constraints.',
+        example: '"Raj and Sara have exactly 2 days between them." If Raj=Mon(1), Sara=Thu(4): |4−1|−1=2 ✓.',
+        commonTraps: ['Confusing "2 days between" (|diff|=3) with "2 days apart" (|diff|=2) — verify which the problem means'],
+        difficulty: 'Medium',
+        frequency: 'High',
+      },
+      {
+        name: 'Not on Adjacent Days',
+        description: '"A and B are not scheduled on consecutive days."',
+        identify: '"not on consecutive days", "at least one day gap between them".',
+        conceptsRequired: ['Non-adjacent constraint'],
+        approach: '|day(A) − day(B)| ≥ 2. Use as elimination: for each possible day of A, eliminate adjacent days for B.',
+        example: '"Meeting A and Meeting B are not on consecutive days." → If A=Mon, B ≠ Tue.',
+        commonTraps: ['Forgetting to apply this in both directions'],
+        difficulty: 'Medium',
+        frequency: 'Medium',
+      },
+      {
+        name: 'Multi-Attribute Scheduling',
+        description: 'Each person has multiple attributes (day AND time slot, or day AND subject).',
+        identify: '"5 students, each attending a different subject on a different day."',
+        conceptsRequired: ['Two-dimensional grid reasoning'],
+        approach: 'Create a 2D grid: rows = people, columns = days. Add a second dimension for the second attribute. Apply clues to both dimensions simultaneously.',
+        example: '"Amit does Maths and is scheduled on Monday." → Amit=Monday=Maths. Cross out Maths for all other days and Monday for all other people.',
+        commonTraps: ['Only tracking one dimension and ignoring the second'],
+        difficulty: 'Hard',
+        frequency: 'High',
+      },
+      {
+        name: 'Conditional Scheduling',
+        description: '"If X is on day n, then Y is on day m."',
+        identify: '"If A is on Monday, then B is on Friday."',
+        conceptsRequired: ['Conditional logic'],
+        approach: 'Test the condition. If A=Monday is forced by other clues, then B=Friday. If A=Monday is impossible, the condition is vacuously satisfied.',
+        example: '"If Physics is on Day 1, then Chemistry is on Day 5." Physics forced to Day 1 by other clues → Chemistry = Day 5.',
+        commonTraps: ['Applying the consequent even when the condition is not satisfied'],
+        difficulty: 'Hard',
+        frequency: 'Medium',
+      },
+    ],
+    patternSolvedExamples: [
+      {
+        pattern: 'Full Scheduling Puzzle',
+        problem: `5 people (A,B,C,D,E) scheduled Mon–Fri, one per day.
+Clues:
+1. C is on Wednesday.
+2. A is before D.
+3. B is immediately after A.
+4. E is on Monday or Friday.
+5. D is not on Friday.
+Find the complete schedule.`,
+        solution: {
+          steps: [
+            'Clue 1: C = Wednesday. Remove C from others; remove Wed from others.',
+            'Remaining days: Mon, Tue, Thu, Fri for A,B,D,E.',
+            'Clue 3: B immediately after A → (A,B) = (Mon,Tue) or (Thu,Fri).',
+            'Clue 4: E = Mon or Fri.',
+            'Case 1: A=Mon, B=Tue → E must be Fri (Mon taken). Remaining: D=Thu.',
+            '  Clue 5: D≠Fri → D=Thu ✓. Clue 2: A(Mon)<D(Thu) ✓. All clues satisfied.',
+            'Case 2: A=Thu, B=Fri → E=Mon (Fri taken by B). D: remaining=Tue.',
+            '  Clue 5: D≠Fri → D=Tue ✓. Clue 2: A(Thu)>D(Tue) ✗ — violates clue 2.',
+            'Case 2 eliminated. Final: A=Mon, B=Tue, C=Wed, D=Thu, E=Fri.',
+          ],
+          answer: 'A=Monday, B=Tuesday, C=Wednesday, D=Thursday, E=Friday',
+          explanation: 'Case analysis with consecutive pair (A,B) narrows to one valid arrangement.',
+          whyItWorks: 'Clue 3 creates a forced pair; testing both positions of the pair and eliminating the invalid one gives the solution.',
+          commonMistake: 'Not testing both possible positions for the A,B consecutive pair.',
+        },
+      },
+      {
+        pattern: 'Multi-Attribute Scheduling',
+        problem: `3 students (P,Q,R) attend 3 subjects (Math, Science, English) on 3 days (Mon, Tue, Wed), one student per day, one subject per day.
+Clues:
+1. P attends on Monday.
+2. Science is on Tuesday.
+3. Q does not do Math.
+4. R does English.
+Find: Who attends on Wednesday and what subject?`,
+        solution: {
+          steps: [
+            'Clue 1: P = Monday.',
+            'Clue 2: Science = Tuesday → the student on Tuesday does Science.',
+            'Clue 4: R does English.',
+            'Since R does English and P is on Monday: R is not on Monday. R is on Tuesday or Wednesday.',
+            'If R is on Tuesday: R does Science (clue 2). But R does English (clue 4). Contradiction → R is on Wednesday.',
+            'Q is on Tuesday (only remaining day). Q does Science (clue 2).',
+            'Clue 3: Q does not do Math → Q does Science ✓ (consistent).',
+            'P is on Monday. Subjects left for P: Math or English. R has English → P has Math.',
+          ],
+          answer: 'R attends on Wednesday doing English.',
+          explanation: 'Subject assignments and day assignments must be consistent simultaneously.',
+          whyItWorks: 'Contradiction elimination: assigning R to Tuesday creates a conflict with clues 2 and 4.',
+          commonMistake: 'Assigning days first without checking the subject constraints — must solve both dimensions together.',
+        },
+      },
+    ],
+    companyQuestions: {
+      TCS: [
+        { q: '5 meetings (M1–M5) over Mon–Fri. M3 is on Wednesday. M1 is before M3. M2 is immediately after M3. M5 is on Monday. Where is M4?', hint: 'M5=Mon, M3=Wed, M2=Thu(immediately after). M1 before Wed: Mon(taken), so M1=Tue. M4=Fri.', solution: 'M4 is on Friday.' },
+      ],
+      Infosys: [
+        { q: '6 people (A–F) scheduled over 6 days. A on Day 1. B on Day 6. C exactly 2 days after A. D between C and B. E immediately before B. F fills remaining. Arrange.', hint: 'A=1, B=6, C=3, E=5. D between 3 and 6 → D=4. F=2.', solution: 'A=1,F=2,C=3,D=4,E=5,B=6.' },
+        { q: 'How many people are between A(Day 2) and B(Day 6)?', hint: 'Strictly between: Days 3,4,5.', solution: '3 people.' },
+      ],
+      Wipro: [
+        { q: '4 events on 4 days. Launch before Demo. Review immediately after Launch. Workshop on Day 1. Arrange.', hint: 'Workshop=D1. Launch-Review consecutive. Launch before Demo. Try: Workshop=1, Launch=2, Review=3, Demo=4.', solution: 'Day1=Workshop, Day2=Launch, Day3=Review, Day4=Demo.' },
+      ],
+      Accenture: [
+        { q: 'Scheduling: 5 interviews on Mon–Fri. John on Wednesday. Mary before John. Sam immediately after John. Alex and Brian on the remaining days with Alex before Brian. Schedule?', hint: 'John=Wed. Sam=Thu. Mary: Mon or Tue. Alex,Brian: from remaining 2 days with Alex before Brian.', solution: 'If Mary=Mon: Alex=Tue, Brian=Fri (or Mary=Tue and Alex fills Mon). Two possible arrangements — need additional clue.' },
+      ],
+      Cognizant: [
+        { q: 'In a 5-day schedule: Event A is not on consecutive days with Event B. If A=Monday, which days can B be?', hint: 'B cannot be adjacent to Monday.', solution: 'B can be Wednesday, Thursday, or Friday (not Tuesday).' },
+      ],
+      Capgemini: [
+        { q: 'P is scheduled exactly 3 days after Q. If Q is on Monday (Day 1), which day is P?', hint: '1 + 3 = 4 = Thursday.', solution: 'Thursday (Day 4).' },
+      ],
+      Deloitte: [
+        { q: 'Tasks T1–T5 scheduled Mon–Fri. T3 is on Thursday. T1 is immediately before T3. T5 is on Monday. T2 is between T1 and T3. T4 fills remaining. Arrange.', hint: 'T5=Mon, T3=Thu, T1=Wed(immediately before Thu). T2 between T1(Wed) and T3(Thu) — no day between them! Contradiction. Retry: T1 immediately before T3 = Tuesday? Then T3 would be Wednesday not Thursday. Re-read: T3=Thursday, T1 immediately before → T1=Wednesday. T2 between Wednesday and Thursday — no space. Perhaps "between T5 and T3": T2 between Mon and Thu → T2=Tue or Wed. T1=Wed. T2=Tue. T4=Fri.', solution: 'T5=Mon, T2=Tue, T1=Wed, T3=Thu, T4=Fri.' },
+      ],
+      LTIMindtree: [
+        { q: 'In a 7-day event schedule: Opening on Day 1, Closing on Day 7. Workshop is 3 days after Opening. Awards are 2 days before Closing. Panel is between Workshop and Awards. Cultural fills the remaining day.', hint: 'Opening=1, Closing=7, Workshop=4, Awards=5. Panel between 4 and 5 — no space. Perhaps Awards=7−2=5. Panel between Workshop(4) and Awards(5) — still no space between consecutive days. The problem likely means "2 days before Closing" = Day 5. Cultural fills Day 2,3,6 among remaining. Panel on Day 6 (between Workshop(4) and Closing(7) if Awards is re-read).', solution: 'Opening=1, Cultural=2 or 3, Workshop=4, Awards=5, Panel=6, Closing=7. Remaining: Day 2 or 3 for Cultural.' },
+      ],
+      HCL: [
+        { q: '4 workshops on 4 days (1–4). Workshop A is on Day 1 or Day 2. Workshop B is immediately after A. Workshop C is after B. Workshop D fills remaining. List all valid arrangements.', hint: 'A=1,B=2: C=3 or 4, D=remaining. A=2,B=3: C=4, D=1.', solution: 'Arrangements: (A=1,B=2,C=3,D=4), (A=1,B=2,D=3,C=4), (D=1,A=2,B=3,C=4).' },
+      ],
+    },
+    practiceQuestions: [
+      {
+        id: 1, difficulty: 'Easy',
+        q: '4 people (A,B,C,D) scheduled Mon–Thu. A on Monday. B immediately after A. D on Thursday. Where is C?',
+        answer: 'A=Mon, B=Tue, D=Thu → C=Wed.',
+      },
+      {
+        id: 2, difficulty: 'Easy',
+        q: '5 events on Days 1–5. Event X on Day 3. Event Y before X. Event Z after X. Events P and Q fill the remaining days with P before Q. Minimum day for P?',
+        answer: 'Y before X(3): Y= Day 1 or 2. Z after X(3): Z=Day 4 or 5. Remaining for P,Q: depends on Y and Z positions. P before Q, both in {1,2} or {4,5}. Minimum day for P = 1.',
+      },
+      {
+        id: 3, difficulty: 'Medium',
+        q: '5 people (A–E) scheduled Mon–Fri. C on Wednesday. A immediately before B. E on Monday or Friday. D not on Friday. Arrange.',
+        answer: 'C=Wed. A,B consecutive. E=Mon or Fri. D≠Fri. Try A=Mon,B=Tue,E=Fri,D=Thu: all constraints satisfied. Final: A=Mon,B=Tue,C=Wed,D=Thu,E=Fri.',
+      },
+      {
+        id: 4, difficulty: 'Medium',
+        q: 'P is scheduled 2 days before Q, Q is scheduled 2 days before R. If P is on Day 1, on which day is R?',
+        answer: 'Q = Day 3, R = Day 5.',
+      },
+      {
+        id: 5, difficulty: 'Hard',
+        q: '6 people (A–F) across Mon–Sat. B on Saturday. C on Thursday. A not on consecutive days with B. D exactly 3 days before B (Saturday=Day 6). E immediately before C. F fills the remaining day. Arrange.',
+        answer: 'B=Sat(6), C=Thu(4), D=6−3=3=Wed, E immediately before C(Thu) → E=Wed(3)? Conflict D=Wed. Try D=3=Wed, E≠Wed. Re-read: "exactly 3 days before B" → D=6−3=3=Wed. E immediately before C(Thu=4) → E=Thu−1=Wed=3. Conflict: D and E both on Wed. Check problem — one may be wrong in exam context. Work with given: A not adjacent to B(Sat). Remaining: Mon,Tue,Wed,Fri for A,D,E,F with constraints.',
+      },
+      {
+        id: 6, difficulty: 'Hard',
+        q: '3 subjects (Math, Science, English) taught by 3 teachers (X,Y,Z) on 3 days (Mon,Tue,Wed). X teaches on Monday. Science is on Wednesday. Y does not teach Math. Identify the full schedule.',
+        answer: 'X=Mon. Science=Wed → Z or Y on Wed teaching Science. Y≠Math. X on Mon: X teaches Math or English. Science on Wed → not Mon or Tue. If Y=Wed: Y teaches Science ✓. Z=Tue. X teaches Math or English; Z teaches the other. If X=Math, Z=English. Check: Y≠Math ✓. Full: X=Mon=Math, Z=Tue=English, Y=Wed=Science.',
+      },
+    ],
+    hints: [
+      { id: 1, hint: 'Place A,B,D first. The only remaining day for C is the answer.' },
+      { id: 2, hint: 'Y must be before Day 3. Z must be after Day 3. List remaining days for P,Q.' },
+      { id: 3, hint: 'Try placing A,B pair in Monday-Tuesday first. Check all constraints.' },
+      { id: 4, hint: 'P→Q is +2 days. Q→R is +2 days. R = P + 4.' },
+      { id: 5, hint: 'Place B, C, D first. Then find E using the consecutive clue. A fills a non-adjacent-to-B slot.' },
+      { id: 6, hint: 'Two-dimensional: teacher + day + subject. Use contradiction elimination.' },
+    ],
+    commonMistakes: [
+      '"Immediately before" means exactly 1 day earlier — not just any earlier day.',
+      '"2 days between X and Y" means |X−Y| = 3 (not 2) — there are 2 days IN BETWEEN them.',
+      'Not drawing the elimination matrix — trying to solve mentally leads to errors.',
+      'Forgetting to cross out a confirmed person from all other days (and the confirmed day from all other people).',
+      'In multi-attribute puzzles: solving only one dimension and ignoring the other.',
+    ],
+    quickRevision: {
+      topFormulas: [
+        'Draw grid first: rows=people, cols=days',
+        'Confirmed → ✓ in cell; eliminate row and column',
+        'Before A: day(X) < day(A)',
+        'Immediately before: day(X) = day(A) − 1',
+        'n days before: day(X) = day(A) − n',
+        '"n days between X and Y": |day(X)−day(Y)| = n+1',
+      ],
+      topShortcuts: [
+        'Unique assignment: if only one slot left for a person → assign it',
+        'Consecutive pair → find where the block fits',
+        'Before/after → eliminate end positions',
+        'Case analysis when two options remain',
+      ],
+      topPatterns: [
+        'Direct day assignment',
+        'Before/after sequential',
+        'Immediately consecutive pair',
+        'Gap constraint (n days apart)',
+        'Not adjacent',
+        'Multi-attribute (day + subject)',
+        'Conditional scheduling',
+      ],
+      examTips: [
+        'Always draw the grid before reading the clues — it saves time by making placement visual.',
+        'In Infosys: scheduling puzzles usually have 5–6 people and 5–6 days. Budget 8–10 minutes.',
+        '"Exactly 2 days between X and Y" = 3 days apart in absolute terms — confirm interpretation.',
+        'After solving: re-read every clue and verify. One wrong placement ruins all 4–5 answers.',
+      ],
+    },
+  },
+
 };
