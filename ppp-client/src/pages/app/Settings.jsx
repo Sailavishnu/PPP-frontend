@@ -55,11 +55,7 @@ function AccountTab({ user }) {
   const [targetGradYear, setTargetGradYear] = useState(user?.targetGradYear ?? '');
   const [savingProfile,  setSavingProfile]  = useState(false);
 
-  // Password fields
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword,     setNewPassword]     = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [savingPwd,       setSavingPwd]       = useState(false);
+
 
   // Delete account
   const [deleting, setDeleting] = useState(false);
@@ -77,32 +73,7 @@ function AccountTab({ user }) {
     }
   };
 
-  const changePassword = async () => {
-    if (!currentPassword || !newPassword) {
-      toast.error('Please fill in all password fields');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      toast.error('New passwords do not match');
-      return;
-    }
-    if (newPassword.length < 8) {
-      toast.error('New password must be at least 8 characters');
-      return;
-    }
-    setSavingPwd(true);
-    try {
-      await api.put('/auth/change-password', { currentPassword, newPassword });
-      toast.success('Password updated successfully');
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to update password');
-    } finally {
-      setSavingPwd(false);
-    }
-  };
+
 
   const deleteAccount = async () => {
     if (!window.confirm('Are you sure? This will permanently delete your account and all data. This cannot be undone.')) return;
@@ -143,17 +114,7 @@ function AccountTab({ user }) {
         </div>
       </Card>
 
-      <Card className="p-6">
-        <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Change Password</h2>
-        <div className="space-y-3">
-          <Input label="Current Password"     type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="••••••••" />
-          <Input label="New Password"         type="password" value={newPassword}     onChange={e => setNewPassword(e.target.value)}     placeholder="Min 8 characters" />
-          <Input label="Confirm New Password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="••••••••" />
-          <Button variant="secondary" className="w-full" onClick={changePassword} disabled={savingPwd}>
-            {savingPwd ? 'Updating…' : 'Update Password'}
-          </Button>
-        </div>
-      </Card>
+
 
       <Card className="p-6 border-red-200 dark:border-red-800">
         <h2 className="font-semibold text-red-600 dark:text-red-400 mb-2">Danger Zone</h2>
@@ -395,7 +356,7 @@ function BlockedPanel() {
 
 function ConnectedTab() {
   const user = useAuthStore(s => s.user);
-  const googleConnected = Boolean(user?.googleId);
+  const googleConnected = Boolean(user?.isGoogleUser);
 
   const accounts = [
     {

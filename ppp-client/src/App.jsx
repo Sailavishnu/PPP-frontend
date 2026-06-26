@@ -3,9 +3,6 @@ import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './store/authStore';
 
 import Landing from './pages/Landing';
-import AuthPage from './pages/AuthPage';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
 import OnboardingLayout from './pages/onboarding/OnboardingLayout';
 
 import AppLayout from './components/layout/AppLayout';
@@ -33,7 +30,7 @@ import AdminApp from './admin/AdminApp';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuthStore();
-  return isAuthenticated ? children : <Navigate to="/login" replace />;
+  return isAuthenticated ? children : <Navigate to="/" replace />;
 }
 
 function OnboardedRoute({ children }) {
@@ -57,10 +54,6 @@ export default function App() {
       <Toaster position="top-right" />
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/login"  element={<AuthPage />} />
-        <Route path="/signup" element={<AuthPage />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route
           path="/admin/*"
           element={
