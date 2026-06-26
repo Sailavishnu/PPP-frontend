@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { saveOnboarding } from '../../services/authService';
-import Step1Companies from './Step1Companies';
-import Step2Date from './Step2Date';
-import Step3Language from './Step3Language';
-import Step4Comfort from './Step4Comfort';
-import Step5Time from './Step5Time';
-import Step6Senior from './Step6Senior';
+import Step1Profile from './Step1Profile';
+import Step2Companies from './Step1Companies'; // We'll keep the file names the same for now, just change imports
+import Step3Date from './Step2Date';
+import Step4Language from './Step3Language';
+import Step5Comfort from './Step4Comfort';
+import Step6Time from './Step5Time';
+import Step7Senior from './Step6Senior';
 
-const STEPS = [Step1Companies, Step2Date, Step3Language, Step4Comfort, Step5Time, Step6Senior];
-const LABELS = ['Target Companies', 'Target Date', 'Language', 'Comfort Level', 'Daily Time', 'Role'];
+const STEPS = [Step1Profile, Step2Companies, Step3Date, Step4Language, Step5Comfort, Step6Time, Step7Senior];
+const LABELS = ['Personal Details', 'Target Companies', 'Target Date', 'Language', 'Comfort Level', 'Daily Time', 'Role'];
 
 export default function OnboardingLayout() {
   const { step } = useParams();
