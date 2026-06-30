@@ -5,30 +5,76 @@ export default function ResumeGuide() {
   const [activeSection, setActiveSection] = useState('structure');
 
   const navItems = [
-    { id: 'structure',  label: 'Section Structure', icon: '🗂️' },
-    { id: 'formatting', label: 'Formatting Rules',  icon: '📐' },
-    { id: 'ats',        label: 'ATS Checklist',     icon: '🤖' },
-    { id: 'verbs',      label: 'Action Verbs',      icon: '⚡' },
-    { id: 'quantify',   label: 'Quantify Impact',   icon: '📊' },
-    { id: 'mistakes',   label: 'Common Mistakes',   icon: '🚫' },
+    { id: 'structure',  label: 'Section Structure', icon: '🗂️', desc: 'What to include in each section' },
+    { id: 'formatting', label: 'Formatting Rules',  icon: '📐', desc: 'Font, spacing & layout' },
+    { id: 'ats',        label: 'ATS Checklist',     icon: '🤖', desc: 'Pass automated screening' },
+    { id: 'verbs',      label: 'Action Verbs',      icon: '⚡', desc: 'Strong bullet starters' },
+    { id: 'quantify',   label: 'Quantify Impact',   icon: '📊', desc: 'Add metrics & numbers' },
+    { id: 'mistakes',   label: 'Common Mistakes',   icon: '🚫', desc: 'Pitfalls to avoid' },
   ];
 
-  return (
-    <div className="space-y-6">
+  const currentIdx = navItems.findIndex(n => n.id === activeSection);
 
-      {/* Sub-nav */}
-      <div className="flex gap-1.5 flex-wrap p-1 rounded-2xl bg-[#F0F2FF] dark:bg-[#1a1a2e]">
+  return (
+    <div className="space-y-4">
+
+      {/* ── Desktop: Horizontal card nav / Mobile: Scrollable pills ── */}
+      <div className="hidden sm:grid sm:grid-cols-3 md:grid-cols-6 gap-2">
+        {navItems.map((n, i) => (
+          <button key={n.id} onClick={() => setActiveSection(n.id)}
+            className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border-2 transition-all text-center
+              ${activeSection === n.id
+                ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 shadow-sm shadow-indigo-500/10'
+                : 'border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] hover:border-indigo-300 dark:hover:border-indigo-700'
+              }`}>
+            <span className="text-xl">{n.icon}</span>
+            <span className={`text-xs font-semibold leading-tight ${
+              activeSection === n.id
+                ? 'text-indigo-700 dark:text-indigo-300'
+                : 'text-[#07090f] dark:text-[#F0F2FF]'
+            }`}>{n.label}</span>
+            <span className={`text-[10px] leading-tight ${
+              activeSection === n.id ? 'text-indigo-500 dark:text-indigo-400' : 'text-[#8890A8]'
+            }`}>{n.desc}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Mobile: sticky scrollable pills */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1 sm:hidden -mx-1 px-1"
+        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {navItems.map(n => (
           <button key={n.id} onClick={() => setActiveSection(n.id)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all flex-shrink-0 whitespace-nowrap ${
               activeSection === n.id
-                ? 'bg-white dark:bg-[#272A38] text-[#07090f] dark:text-[#F0F2FF] shadow-sm'
-                : 'text-[#3d4468] dark:text-[#8890A8] hover:text-[#07090f] dark:hover:text-[#F0F2FF]'
+                ? 'bg-indigo-500 text-white shadow-sm'
+                : 'bg-[#F0F2FF] dark:bg-[#1a1a2e] text-[#3d4468] dark:text-[#8890A8] hover:bg-indigo-100 dark:hover:bg-indigo-900/20'
             }`}>
             <span>{n.icon}</span>
             {n.label}
           </button>
         ))}
+      </div>
+
+      {/* Prev/Next navigation */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => currentIdx > 0 && setActiveSection(navItems[currentIdx - 1].id)}
+          disabled={currentIdx === 0}
+          className="flex items-center gap-1 text-xs font-medium text-indigo-500 hover:text-indigo-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/></svg>
+          {currentIdx > 0 ? navItems[currentIdx - 1].label : 'Prev'}
+        </button>
+        <span className="text-[10px] text-[#8890A8]">{currentIdx + 1} / {navItems.length}</span>
+        <button
+          onClick={() => currentIdx < navItems.length - 1 && setActiveSection(navItems[currentIdx + 1].id)}
+          disabled={currentIdx === navItems.length - 1}
+          className="flex items-center gap-1 text-xs font-medium text-indigo-500 hover:text-indigo-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >
+          {currentIdx < navItems.length - 1 ? navItems[currentIdx + 1].label : 'Next'}
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
       {activeSection === 'structure'  && <StructureSection />}

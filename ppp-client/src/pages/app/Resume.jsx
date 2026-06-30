@@ -578,7 +578,8 @@ function JDMatchTab({ resumeText }) {
 
 export default function Resume() {
   const [tab, setTab]           = useState('guide');
-  const [analysisData, setData] = useState(null);  // { text, checks, ruleScore, aiResult, finalScore }
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [analysisData, setData] = useState(null);
 
   function handleAnalyzed(data) {
     setData(data);
@@ -586,16 +587,24 @@ export default function Resume() {
   }
 
   const TABS = [
-    { id: 'guide',    label: '📖 Guide' },
-    { id: 'upload',   label: '📤 Upload' },
-    { id: 'ats',      label: '🎯 ATS Check' },
-    { id: 'ai',       label: '✨ AI Rewrites' },
-    { id: 'improved', label: '🚀 Improved Resume' },
-    { id: 'jd',       label: '🔗 JD Match' },
+    { id: 'guide',    label: 'Guide',           icon: '📖', desc: 'Resume writing tips',    locked: false },
+    { id: 'upload',   label: 'Upload',          icon: '📤', desc: 'Upload your resume',     locked: false },
+    { id: 'ats',      label: 'ATS Check',       icon: '🎯', desc: 'ATS score & analysis',   locked: !analysisData },
+    { id: 'ai',       label: 'AI Rewrites',     icon: '✨', desc: 'Bullet point rewrites',  locked: !analysisData },
+    { id: 'improved', label: 'Improved Resume', icon: '🚀', desc: 'Full AI rewrite',        locked: !analysisData },
+    { id: 'jd',       label: 'JD Match',        icon: '🔗', desc: 'Match with job posting', locked: false },
   ];
 
+  const currentTab = TABS.find(t => t.id === tab);
+  const currentIndex = TABS.findIndex(t => t.id === tab);
+
+  function selectTab(id) {
+    setTab(id);
+    setMenuOpen(false);
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Resume Hub</h1>
         <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">
@@ -603,24 +612,127 @@ export default function Resume() {
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-[#E2E6F0] dark:border-[#272A38] overflow-x-auto">
-        {TABS.map(({ id, label }) => (
-          <button key={id} onClick={() => setTab(id)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-all -mb-px whitespace-nowrap
-              ${tab === id
-                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-[#3d4468] dark:text-[#8890A8] hover:text-[#4B5168]'}`}>
-            {label}
-            {id === 'ats' && analysisData && (
-              <span className={`ml-2 text-xs font-bold ${scoreColor(analysisData.finalScore)}`}>
-                {analysisData.finalScore}
-              </span>
-            )}
-          </button>
-        ))}
+      {/* ── Mobile: Dropdown trigger ──────────────────────────────── */}
+      <div className="sm:hidden relative">
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 transition-all"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xs font-bold">
+              {currentIndex + 1}
+            </div>
+            <div className="text-left">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm">{currentTab?.icon}</span>
+                <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{currentTab?.label}</span>
+                {tab === 'ats' && analysisData && (
+                  <span className={`text-xs font-bold ${scoreColor(analysisData.finalScore)}`}>
+                    {analysisData.finalScore}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-indigo-500 dark:text-indigo-400">{currentTab?.desc}</p>
+            </div>
+          </div>
+          <svg className={`w-5 h-5 text-indigo-500 transition-transform ${menuOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        {/* Dropdown menu */}
+        {menuOpen && (
+          <>
+            {/* Backdrop */}
+            <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+            {/* Menu */}
+            <div className="absolute top-full left-0 right-0 mt-2 z-50 rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] bg-white dark:bg-[#1a1a2e] shadow-xl shadow-black/10 overflow-hidden">
+              {TABS.map(({ id, label, icon, desc, locked }, i) => {
+                const isActive = tab === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => !locked && selectTab(id)}
+                    disabled={locked}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors border-b border-[#E2E6F0]/50 dark:border-[#272A38]/50 last:border-b-0
+                      ${isActive
+                        ? 'bg-indigo-50 dark:bg-indigo-900/20'
+                        : locked
+                          ? 'opacity-40 cursor-not-allowed'
+                          : 'hover:bg-[#F8F9FF] dark:hover:bg-[#13131f]'
+                      }`}
+                  >
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0
+                      ${isActive ? 'bg-indigo-500 text-white' : 'bg-[#E2E6F0] dark:bg-[#272A38] text-[#3d4468] dark:text-[#8890A8]'}`}>
+                      {i + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm">{icon}</span>
+                        <span className={`text-sm font-semibold ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-[#07090f] dark:text-[#F0F2FF]'}`}>{label}</span>
+                        {locked && <span className="text-[10px]">🔒</span>}
+                        {id === 'ats' && analysisData && (
+                          <span className={`text-xs font-bold ${scoreColor(analysisData.finalScore)}`}>{analysisData.finalScore}</span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#8890A8]">{desc}</p>
+                    </div>
+                    {isActive && (
+                      <div className="w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* Progress bar */}
+        <div className="mt-3 h-1 bg-[#E2E6F0] dark:bg-[#272A38] rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500"
+            style={{ width: `${((currentIndex + 1) / TABS.length) * 100}%` }} />
+        </div>
       </div>
 
+      {/* ── Desktop: Horizontal step nav ─────────────────────────── */}
+      <div className="hidden sm:block">
+        <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+          {TABS.map(({ id, label, icon, desc, locked }, i) => {
+            const isActive = tab === id;
+            const isDone = id === 'ats' && analysisData;
+            return (
+              <button key={id} onClick={() => !locked && setTab(id)} disabled={locked}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl border-2 transition-all min-w-[170px] flex-shrink-0 text-left
+                  ${isActive
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 shadow-sm'
+                    : locked
+                      ? 'border-[#E2E6F0] dark:border-[#272A38] opacity-40 cursor-not-allowed'
+                      : 'border-[#E2E6F0] dark:border-[#272A38] bg-[#F8F9FF] dark:bg-[#13131f] hover:border-indigo-300 cursor-pointer'
+                  }`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0
+                  ${isActive ? 'bg-indigo-500 text-white' : isDone ? 'bg-emerald-500 text-white' : 'bg-[#E2E6F0] dark:bg-[#272A38] text-[#3d4468] dark:text-[#8890A8]'}`}>
+                  {isDone && !isActive ? '✓' : i + 1}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm">{icon}</span>
+                    <span className={`text-sm font-semibold truncate ${isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-[#07090f] dark:text-[#F0F2FF]'}`}>{label}</span>
+                    {id === 'ats' && analysisData && <span className={`text-xs font-bold ${scoreColor(analysisData.finalScore)}`}>{analysisData.finalScore}</span>}
+                    {locked && <span className="text-[10px]">🔒</span>}
+                  </div>
+                  <p className={`text-[11px] truncate ${isActive ? 'text-indigo-500' : 'text-[#8890A8]'}`}>{desc}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-2 h-1.5 bg-[#E2E6F0] dark:bg-[#272A38] rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500"
+            style={{ width: `${((currentIndex + 1) / TABS.length) * 100}%` }} />
+        </div>
+      </div>
+
+      {/* ── Tab content ────────────────────────────────────────────── */}
       {tab === 'guide'    && <ResumeGuide />}
       {tab === 'upload'   && <UploadTab onAnalyzed={handleAnalyzed} />}
       {tab === 'ats'      && <ATSTab data={analysisData} />}

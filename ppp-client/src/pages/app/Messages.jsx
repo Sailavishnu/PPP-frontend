@@ -85,6 +85,7 @@ function TopActionBar({ onNewChat, onOpenSettings }) {
   );
 
   return (
+    <>
     <div className="flex items-center gap-3 px-4 py-3 bg-[#F8F9FF] dark:bg-[#13131f] border-b border-[#E2E6F0] dark:border-[#272A38]">
       {/* My identity */}
       <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -113,6 +114,11 @@ function TopActionBar({ onNewChat, onOpenSettings }) {
         <SettingsIcon size={16} />
       </button>
     </div>
+    <div className="flex items-center gap-2 px-4 py-1.5 bg-indigo-50 dark:bg-indigo-950/30 border-b border-indigo-100 dark:border-indigo-900/30 text-xs text-indigo-600 dark:text-indigo-400">
+      <span className="material-symbols-outlined text-sm" style={{ fontSize: '14px' }}>info</span>
+      Only the last 500 messages per conversation are stored.
+    </div>
+    </>
   );
 }
 
