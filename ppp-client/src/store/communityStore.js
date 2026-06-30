@@ -274,6 +274,30 @@ export const useCommunityStore = create(
         }
       },
 
+      receiveMessage: (chatId, rawMsg) => {
+        const msg = normalizeMessage(rawMsg);
+        set(state => {
+          const chatMsgs = state.messages[chatId] || [];
+          if (chatMsgs.some(m => m.id === msg.id)) return state; // dedupe
+          
+          const isMsgActive = state.activeChatId === chatId;
+          
+          return {
+            messages: { ...state.messages, [chatId]: [...chatMsgs, msg] },
+            conversations: state.conversations.map(c => {
+              if (c.id === chatId) {
+                return {
+                  ...c,
+                  unread: isMsgActive ? 0 : (c.unread || 0) + 1,
+                  lastMessageAt: msg.createdAt,
+                };
+              }
+              return c;
+            }).sort((a, b) => new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0))
+          };
+        });
+      },
+
       deleteMessage: async (chatId, msgId, scope = 'me') => {
         // Optimistic: remove (for 'me') or mark deleted (for 'everyone')
         set(state => {

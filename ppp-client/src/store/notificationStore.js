@@ -37,15 +37,21 @@ export const useNotificationStore = create((set, get) => ({
     }
   },
 
-  // Start polling every N ms (default 15s). Idempotent.
-  startPolling: (intervalMs = 15000) => {
-    if (pollTimer) return;
-    get().sync();
-    pollTimer = setInterval(() => get().sync(), intervalMs);
+  receiveNotification: (rawNotif) => {
+    const notif = normalize(rawNotif);
+    set(state => {
+      // dedupe
+      if (state.items.some(n => n.id === notif.id)) return state;
+      return {
+        items: [notif, ...state.items].slice(0, 50),
+        unread: state.unread + 1,
+      };
+    });
   },
-  stopPolling: () => {
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-  },
+
+  // Socket replaces polling
+  startPolling: () => {},
+  stopPolling: () => {},
 
   markRead: async (id) => {
     set(state => ({

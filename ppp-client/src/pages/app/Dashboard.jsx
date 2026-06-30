@@ -20,6 +20,8 @@ import Badge from '../../components/common/Badge';
 import { useAuthStore } from '../../store/authStore';
 import { useCardAnimate } from '../../hooks/useCardAnimate';
 import { fetchDashboard } from '../../services/dashboardService';
+import { fetchScoreboard } from '../../services/usersService';
+import { X, TrendingUp } from 'lucide-react';
 
 const SKILL_META = {
   dsa: { label: 'DSA', color: 'from-indigo-500 to-violet-500' },
@@ -189,6 +191,23 @@ export default function Dashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  
+  const [scoreboardOpen, setScoreboardOpen] = useState(false);
+  const [scoreboard, setScoreboard] = useState([]);
+  const [loadingScoreboard, setLoadingScoreboard] = useState(false);
+
+  const openScoreboard = async () => {
+    setScoreboardOpen(true);
+    setLoadingScoreboard(true);
+    try {
+      const res = await fetchScoreboard();
+      setScoreboard(res.data.users);
+    } catch(err) {
+      console.error(err);
+    } finally {
+      setLoadingScoreboard(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -221,7 +240,7 @@ export default function Dashboard() {
       <div className="space-y-4" ref={animRef}>
         <div>
           <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Dashboard</h1>
-          <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">Your real progress, trends, and next actions should appear here.</p>
+          <p className="text-[#3d4468] dark:text-white text-sm mt-1">Track your progress, view recent activity, and manage your learning goals.</p>
         </div>
         <Card className="p-5 border border-rose-200 bg-rose-50 dark:border-rose-900/40 dark:bg-rose-900/10">
           <div className="flex items-start gap-3">
@@ -256,20 +275,74 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6" ref={animRef}>
-      <div className="flex items-start justify-between flex-wrap gap-4">
+      <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Good to see you, {firstName}</h1>
-          <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">
-            Stage {user.currentStage || 1}
-            {summary.daysToTarget == null ? ' · Set a target date in onboarding to unlock deadline tracking' : ` · ${summary.daysToTarget > 0 ? `${summary.daysToTarget} days to target` : 'Target date reached'}`}
-            {user.targetCompanies?.length ? ` · ${user.targetCompanies.join(', ')}` : ''}
+          <h1 className="text-xl sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Good to see you, {firstName}</h1>
+          <p className="text-[#3d4468] dark:text-white text-xs sm:text-sm mt-1">
+            Track your progress, view recent activity, and manage your learning goals.
           </p>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold">
-          <Flame size={16} />
-          {user.streak || 0} day streak
+        <div className="flex items-center gap-2 flex-wrap">
+          <button 
+            onClick={openScoreboard}
+            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors text-xs sm:text-sm"
+          >
+            <Trophy size={14} />
+            Scoreboard
+          </button>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-semibold text-xs sm:text-sm">
+            <Flame size={14} />
+            {user.streak || 0} day streak
+          </div>
         </div>
       </div>
+
+      {scoreboardOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <Card className="w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="px-5 py-4 border-b border-[#E2E6F0] dark:border-[#272A38] flex items-center justify-between bg-gradient-to-r from-indigo-50 to-white dark:from-[#1a1a2e] dark:to-[#13131f]">
+              <div className="flex items-center gap-2 text-[#07090f] dark:text-[#F0F2FF]">
+                <Trophy size={20} className="text-amber-500" />
+                <h2 className="text-lg font-bold">XP Scoreboard</h2>
+              </div>
+              <button onClick={() => setScoreboardOpen(false)} className="text-[#8890A8] hover:text-[#07090f] dark:hover:text-[#F0F2FF]">
+                <X size={20} />
+              </button>
+            </div>
+            
+            <div className="p-0 overflow-y-auto flex-1">
+              {loadingScoreboard ? (
+                <div className="p-8 text-center text-[#8890A8] text-sm">Loading scoreboard...</div>
+              ) : (
+                <div className="divide-y divide-[#E2E6F0] dark:divide-[#272A38]">
+                  {scoreboard.map((u, i) => (
+                    <div key={u.id} className={`px-5 py-3 flex items-center justify-between ${u.id === authUser?.id ? 'bg-indigo-50/50 dark:bg-indigo-900/10' : ''}`}>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-6 text-center font-bold text-sm ${i === 0 ? 'text-amber-500' : i === 1 ? 'text-slate-400' : i === 2 ? 'text-amber-700' : 'text-[#8890A8]'}`}>
+                          #{i + 1}
+                        </div>
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white text-xs font-bold">
+                          {u.name?.[0]?.toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF]">
+                            {u.name} {u.id === authUser?.id && <span className="text-xs text-indigo-500 ml-1">(You)</span>}
+                          </div>
+                          <div className="text-xs text-[#8890A8]">{u.college || u.jobRole || 'Student'}</div>
+                        </div>
+                      </div>
+                      <div className="font-bold text-[#07090f] dark:text-[#F0F2FF] flex items-center gap-1.5">
+                        <TrendingUp size={14} className="text-emerald-500" />
+                        {u.xp || 0} XP
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
+      )}
 
       <Card className="p-5 overflow-hidden relative">
         <div className="absolute inset-0 opacity-70 bg-[radial-gradient(circle_at_top_right,_rgba(79,70,229,0.14),_transparent_42%),radial-gradient(circle_at_bottom_left,_rgba(245,158,11,0.12),_transparent_36%)]" />
@@ -301,7 +374,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
             <SummaryCard
               icon={Target}
               label="Today"

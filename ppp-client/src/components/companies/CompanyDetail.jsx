@@ -24,22 +24,32 @@ export default function CompanyDetail({ company, onBack }) {
           </svg>
         </button>
 
-        <div className="flex items-center gap-4 flex-1">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl font-black flex-shrink-0"
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white text-xl sm:text-2xl font-black flex-shrink-0"
                style={{ background: company.color }}>
             {company.logo}
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">{company.name}</h1>
-            <p className="text-sm text-[#3d4468] dark:text-[#8890A8]">{company.tagline}</p>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] truncate">{company.name}</h1>
+            <p className="text-xs sm:text-sm text-[#3d4468] dark:text-[#8890A8]">{company.tagline}</p>
           </div>
-          <div className="ml-auto hidden sm:flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-sm font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-2 ml-auto flex-shrink-0">
+            <span className="hidden sm:inline px-3 py-1 rounded-full text-sm font-semibold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
               {company.ctc}
             </span>
             <DiffBadge diff={company.difficulty} />
           </div>
         </div>
+      </div>
+
+      {/* Disclaimer */}
+      <div className="flex items-start gap-2 p-3 rounded-xl bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/30 text-blue-700 dark:text-blue-300">
+        <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p className="text-xs">
+          <strong>Disclaimer:</strong> The information provided here is based on research and AI-generated insights. Please verify company details independently before making any decisions. Do not rely solely on this information.
+        </p>
       </div>
 
       {/* Tab bar */}

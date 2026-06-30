@@ -71,11 +71,11 @@ export default function Aptitude() {
             </button>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
               {view === 'home' ? 'Aptitude' : activeTopic?.label}
             </h1>
-            <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-0.5">
-              {view === 'home' ? 'Quant, Logical & Verbal — company-tagged preparation' :
+            <p className="text-[#3d4468] dark:text-white text-xs sm:text-sm mt-0.5">
+              {view === 'home' ? 'Practice Quant, Logical & Verbal — company-tagged preparation.' :
                `${activeTopic?.areaLabel} · Learn formulas & solve examples`}
             </p>
           </div>

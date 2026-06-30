@@ -69,12 +69,11 @@ export default function Subjects() {
             </button>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
               {view === 'home'  ? 'Subjects' : activeTopic?.label}
             </h1>
-            <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-0.5">
-              {view === 'home'  ? 'DSA, OOP, DBMS, OS, CN & more — placement ready' : 
-                                 `${activeTopic?.areaLabel} · Concepts, diagrams & examples`}
+            <p className="text-[#3d4468] dark:text-white text-xs sm:text-sm mt-0.5">
+              Learn any topic you want with AI-powered guidance.
             </p>
           </div>
         </div>
@@ -245,25 +244,47 @@ function TopicGlassCard({ topic, area, bestScore, onLearn }) {
   const fCount    = content?.formulas?.length ?? 0;
   const ftCount   = content?.freqTypes?.length ?? 0;
 
-  return (
-    <div className="relative rounded-xl overflow-hidden group
-                    border border-white/10 dark:border-white/5
-                    backdrop-blur-md
-                    bg-white/60 dark:bg-[#13131f]/80
-                    shadow-sm hover:shadow-md
-                    transition-all duration-200 hover:-translate-y-0.5">
+  const isHighlighted = topic.label.toLowerCase().includes('dsa pattern') || topic.label.toLowerCase() === 'dsa patterns';
 
-      {/* Gradient top accent */}
-      <div className={`h-0.5 bg-gradient-to-r ${area.color}`} />
+  return (
+    <div
+      className={`relative rounded-xl overflow-hidden group
+                  shadow-sm hover:shadow-md
+                  transition-all duration-200 hover:-translate-y-1
+                  ${isHighlighted
+                    ? 'border-2 border-indigo-500 dark:border-indigo-400'
+                    : 'border border-white/10 dark:border-white/5 bg-white/60 dark:bg-[#13131f]/80 backdrop-blur-md'}`}
+      style={isHighlighted ? {
+        background: 'linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(168,85,247,0.10) 100%)',
+        boxShadow: '0 0 0 2px rgba(99,102,241,0.3), 0 4px 20px rgba(99,102,241,0.25)',
+      } : {}}
+    >
+      {/* Gradient top accent — extra thick + animated for highlight */}
+      {isHighlighted ? (
+        <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 animate-pulse" />
+      ) : (
+        <div className={`h-0.5 bg-gradient-to-r ${area.color}`} />
+      )}
 
       <div className="p-4 space-y-3">
         {/* Header */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xl">{topic.icon}</span>
-            <span className="text-sm font-semibold text-[#07090f] dark:text-[#F0F2FF] leading-tight">
+            <span className={`text-sm font-semibold leading-tight ${
+              isHighlighted
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-500 dark:from-indigo-300 dark:to-violet-300 bg-clip-text text-transparent'
+                : 'text-[#07090f] dark:text-[#F0F2FF]'
+            }`}>
               {topic.label}
             </span>
+            {isHighlighted && (
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold
+                bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm shadow-indigo-500/40
+                animate-bounce" style={{ animationDuration: '2s' }}>
+                ⚡ Must Do
+              </span>
+            )}
           </div>
           {bestScore != null && (
             <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${

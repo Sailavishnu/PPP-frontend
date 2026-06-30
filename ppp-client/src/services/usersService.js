@@ -1,6 +1,7 @@
 import api from './api';
 
 export const fetchUsers      = (role)   => api.get('/users', { params: { role } });
+export const fetchScoreboard = ()       => api.get('/users', { params: { sort: 'xp' } });
 export const fetchBlocked    = ()       => api.get('/users/blocked');
 export const fetchUser       = (id)     => api.get(`/users/${id}`);
 export const blockUser       = (id)     => api.post(`/users/${id}/block`);

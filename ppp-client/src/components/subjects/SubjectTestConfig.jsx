@@ -29,13 +29,7 @@ export default function SubjectTestConfig({ preSelectedTopics = [], onStartTest,
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-12">
 
-      {/* Back button */}
-      <button onClick={onBack}
-        className="flex items-center gap-2 p-2 rounded-xl hover:bg-[#F0F2FF] dark:hover:bg-[#1a1a2e] transition-colors text-[#3d4468] dark:text-[#8890A8]">
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/>
-        </svg>
-      </button>
+
 
       {/* Area containers with spacing */}
       {SUBJECT_AREAS.map(area => (

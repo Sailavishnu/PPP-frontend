@@ -155,15 +155,13 @@ export default function TakeTest() {
             <CheckSquare size={24} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">
               {view === 'config' ? 'Take a Test' :
                view === 'session' ? 'Test in Progress' :
                'Test Result'}
             </h1>
-            <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-0.5">
-              {view === 'config' ? 'Select a category to customize and start your practice test' :
-               view === 'session' ? 'Answer each question before time runs out' :
-               'Review your performance and explanations'}
+            <p className="text-[#3d4468] dark:text-white text-xs sm:text-sm mt-0.5">
+              Test yourself on one or multiple topics and evaluate your knowledge.
             </p>
           </div>
         </div>

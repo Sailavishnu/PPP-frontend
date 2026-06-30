@@ -51,9 +51,18 @@ export default function Companies() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Company Hub</h1>
-        <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">
-          Drive patterns, interview rounds, and complete prep guides
+        <h1 className="text-xl sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Company Hub</h1>
+        <p className="text-[#3d4468] dark:text-white text-xs sm:text-sm mt-1">
+          Research top companies, interview rounds, and prepare with AI insights.
+        </p>
+      </div>
+
+      <div className="flex items-start gap-2 p-3 rounded-xl bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/30 text-blue-700 dark:text-blue-300">
+        <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p className="text-xs">
+          <strong>Disclaimer:</strong> The information provided here is based on research and AI-generated insights. Please verify company details independently before making any decisions. Do not rely solely on this information.
         </p>
       </div>
 

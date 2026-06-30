@@ -200,8 +200,8 @@ function ExperiencesTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-2 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex gap-2 flex-wrap flex-1">
           {companies.map(c => (
             <button key={c} onClick={() => setFilter(c)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all
@@ -212,9 +212,9 @@ function ExperiencesTab() {
             </button>
           ))}
         </div>
-        <div>
+        <div className="flex-shrink-0">
           <button onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white font-semibold shadow-lg hover:brightness-105 transform hover:-translate-y-0.5 transition-all duration-150"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white font-semibold shadow-lg hover:brightness-105 transform hover:-translate-y-0.5 transition-all duration-150 text-sm"
             style={{ boxShadow: '0 6px 20px rgba(99,102,241,0.35)' }}>
             Leave an interview experience
           </button>
@@ -395,9 +395,9 @@ export default function Community() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Community</h1>
-        <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">
-          Learn from seniors who've cracked the placement — read experiences, ask questions, chat directly
+        <h1 className="text-xl sm:text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Community</h1>
+        <p className="text-[#3d4468] dark:text-white text-xs sm:text-sm mt-0.5">
+          Connect, discuss, and learn with other learners.
         </p>
       </div>
 

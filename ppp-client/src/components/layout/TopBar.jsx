@@ -4,6 +4,7 @@ import { Menu, Bell, Sun, Moon, Settings, LogOut, User, Search } from 'lucide-re
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { useNotificationStore } from '../../store/notificationStore';
+import { useCommunityStore } from '../../store/communityStore';
 import { getRank } from '../../utils/uiMeta';
 import { logout as apiLogout } from '../../services/authService';
 
@@ -22,6 +23,8 @@ export default function TopBar() {
   const unread      = useNotificationStore(s => s.unread);
   const markRead    = useNotificationStore(s => s.markRead);
   const markAllRead = useNotificationStore(s => s.markAllRead);
+  const unreadMsgs  = useCommunityStore(s => s.conversations.reduce((sum, c) => sum + (c.unread || 0), 0));
+  const totalUnread = unread + unreadMsgs;
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen,   setNotifOpen]   = useState(false);
@@ -61,9 +64,12 @@ export default function TopBar() {
       {/* Hamburger */}
       <button
         onClick={openSidebar}
-        className="p-2 rounded-xl hover:bg-white/40 dark:hover:bg-white/12 text-[#1e2340] dark:text-[#9096B0] transition-colors"
+        className="relative p-2 rounded-xl hover:bg-white/40 dark:hover:bg-white/12 text-[#1e2340] dark:text-[#9096B0] transition-colors"
       >
         <Menu size={20} />
+        {totalUnread > 0 && (
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white dark:ring-[#13151E]" />
+        )}
       </button>
 
       {/* Logo */}
@@ -99,9 +105,9 @@ export default function TopBar() {
           className="relative p-2 rounded-xl hover:bg-white/40 dark:hover:bg-white/12 text-[#1e2340] dark:text-[#9096B0] transition-colors"
         >
           <Bell size={18} />
-          {unread > 0 && (
+          {totalUnread > 0 && (
             <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-              {unread > 9 ? '9+' : unread}
+              {totalUnread > 9 ? '9+' : totalUnread}
             </span>
           )}
         </button>
