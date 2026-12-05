@@ -4,11 +4,13 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { useAuthStore } from '../store/authStore';
 import * as authService from '../services/authService';
 import { toast } from 'react-hot-toast';
+import AuthModal from '../components/auth/AuthModal';
 import './Landing.css';
 
 export default function Landing() {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
   const setAuth = useAuthStore((s) => s.setAuth);
   
@@ -241,12 +243,10 @@ export default function Landing() {
             <a className="text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md" href="#about">About</a>
           </div>
           <button 
-            onClick={() => googleLogin()}
+            onClick={() => setShowAuthModal(true)}
             className="btn-pulse bg-surface-container-highest hover:bg-surface-container-high text-on-surface px-4 md:px-6 py-2 md:py-2.5 rounded-full font-label-md text-label-md flex items-center gap-2 transition-all hover:scale-105 active:scale-95 border border-white/5 cursor-pointer"
           >
-            <img alt="Google" className="w-4 h-4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRgNDa2iD05wT8SpyL7tZ-wWp7LQDe9oIVvNvZylQ8weVK4F0SmGlstIACO6GyQDiIDIZGyq9TFgzW2GmUlXkeXNZruU4o1sOqcgU_yozUViCz3FGu9qEa9c8f-KlFSW-Ek-WBHJloXjqsbhUJShfB7NNmeM0LfTIXF9pkLHOBr5ulrHdu1brZhXWY_1Dc_KdBSv7Ycd_bpbZKrk9cVntHxlUEoKJNF1vaK7A585BqB6EZk1h8RhTdDwNw4xcv8iiEE6JABsSTxOEH" />
-            <span className="hidden sm:inline">Continue with Google</span>
-            <span className="sm:hidden">Google</span>
+            <span>Get Started</span>
           </button>
         </div>
       </nav>
@@ -267,9 +267,10 @@ export default function Landing() {
           </p>
           <div className="flex flex-col items-center gap-4 w-full">
             <button 
-              onClick={() => googleLogin()}
+              onClick={() => setShowAuthModal(true)}
               className="btn-pulse bg-white text-black hover:bg-indigo-50 px-8 md:px-10 py-4 rounded-full font-headline-sm text-xl md:text-headline-sm flex items-center justify-center gap-3 transition-all hover:scale-105 active:scale-95 shadow-2xl shadow-indigo-500/20 w-full max-w-sm md:w-auto cursor-pointer"
             >
+              <span>Get Started Free</span>
               <img alt="Google" className="w-6 h-6" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqHn9ajpQwFEcmzcG2WhYnjuNcxO3e4qtKM37qVW7vOiF19JauwBMf-PJdxYfUwWw8KH6IyqRF5LpyEC-T3OqT4OF3Rrr3cc_gpDZ_tXWP1tqiCLvB9XlxF2OcVO4N3WlXlBSPD5ozQduLXXfDBV8CENKV2dTJd0-VFYd1d7qEV_kuJLeiey3gutm_GR1MnKVG40beam9FEy41BEEqavjiI03219Ioag3UFPKfM3f2a9bgjV625_BlA1HIpTNG8wJKOJfwBJpgNCRS" />
               Continue with Google
             </button>
@@ -464,9 +465,10 @@ export default function Landing() {
               <h2 className="font-display-lg-mobile md:font-headline-md text-2xl md:text-4xl text-white mb-6 md:mb-8 leading-tight">Ready to start your placement journey?</h2>
               <p className="font-body-lg text-white/80 mb-10 md:mb-12 max-w-xl mx-auto">Join thousands of students who have already accelerated their career path with our expert-curated preparation engine.</p>
               <button 
-                onClick={() => googleLogin()}
+                onClick={() => setShowAuthModal(true)}
                 className="btn-pulse bg-white text-black hover:bg-white/90 px-8 md:px-10 py-4 rounded-full font-headline-sm text-xl md:text-headline-sm flex items-center justify-center gap-3 transition-all mx-auto hover:scale-105 active:scale-95 shadow-2xl w-full max-w-sm md:w-auto cursor-pointer"
               >
+                <span>Start Preparing Today</span>
                 <img alt="Google" className="w-6 h-6" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDFhhqX315mZTSqfmD8kLZtecBAV77uqKZMAOSGP2lt9OtT7H2deALU6fpSZ0Y46BFeQh4hldHjRtPwwfviEoqmIiWih1VdadMjRVdGggVr_CqW_gsfDczLj1DZHb7YRO638cfs2UV_ZMJg-feIC1cCas8LK2K3yg-dVB3XKZu2YvrUxicrRH0St6UAXyJv3lZpSXBKT9Sv6CiEe2meW7uRGVuGq5SCRhcpWMZtqPgnEbIX5CgVVHqdHWSg1UKGPLSewf6D3AeZst0" />
                 Continue with Google
               </button>
@@ -544,6 +546,8 @@ export default function Landing() {
           </div>
         </div>
       )}
+
+      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
     </div>
   );
 }
