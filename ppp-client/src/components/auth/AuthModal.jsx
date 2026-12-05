@@ -30,7 +30,7 @@ export default function AuthModal({ onClose }) {
         const res = await authService.googleAuth({ access_token: tokenResponse.access_token });
         setAuth(res.data.user);
         toast.success('Welcome back!');
-        if (res.data.needsProfile) {
+        if (res.data.needsProfile || !res.data.user.onboardingComplete) {
           navigate('/onboarding/1');
         } else {
           navigate('/app/home');
