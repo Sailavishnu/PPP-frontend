@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuthStore } from './store/authStore';
 
 import Landing from './pages/Landing';
+import Login from './pages/Login';
 import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -54,9 +55,58 @@ function SubjectRedirect() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Toaster position="top-right" />
+      <Toaster 
+        position="top-center"
+        toastOptions={{
+          // Default options for all toasts
+          duration: 5000,
+          style: {
+            background: '#fff',
+            color: '#1e2340',
+            padding: '16px 24px',
+            fontSize: '16px',
+            fontWeight: '600',
+            borderRadius: '12px',
+            boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)',
+            maxWidth: '500px',
+            minWidth: '320px',
+          },
+          // Success toasts
+          success: {
+            duration: 3000,
+            style: {
+              background: '#10B981',
+              color: '#fff',
+            },
+            iconTheme: {
+              primary: '#fff',
+              secondary: '#10B981',
+            },
+          },
+          // Error toasts - stay longer so users can read them
+          error: {
+            duration: 6000,
+            style: {
+              background: '#EF4444',
+              color: '#fff',
+            },
+            iconTheme: {
+              primary: '#fff',
+              secondary: '#EF4444',
+            },
+          },
+          // Loading toasts
+          loading: {
+            style: {
+              background: '#6366F1',
+              color: '#fff',
+            },
+          },
+        }}
+      />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />

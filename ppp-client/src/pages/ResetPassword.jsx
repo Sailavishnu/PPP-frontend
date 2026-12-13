@@ -9,6 +9,9 @@ export default function ResetPassword() {
   const location = useLocation();
   const emailFromState = location.state?.email || '';
 
+  // Redirect if user didn't come from forgot password page
+  const [shouldRedirect, setShouldRedirect] = useState(!emailFromState);
+
   const [formData, setFormData] = useState({
     email: emailFromState,
     otp: '',
@@ -21,6 +24,31 @@ export default function ResetPassword() {
   const [success, setSuccess] = useState(false);
   const [countdown, setCountdown] = useState(3);
   const [errors, setErrors] = useState({});
+
+  // If no email was passed, redirect to forgot password
+  if (shouldRedirect) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FC] dark:bg-[#0C0E14] flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white dark:bg-[#13151E] p-8 rounded-3xl border border-[#E2E6F0] dark:border-[#272A38] shadow-sm text-center">
+          <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-900/20 flex items-center justify-center mx-auto mb-6">
+            <Lock className="w-8 h-8 text-red-600 dark:text-red-400" />
+          </div>
+          <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-4">
+            Invalid Access
+          </h2>
+          <p className="text-[#3d4468] dark:text-[#8890A8] mb-6">
+            To reset your password, you must first request an OTP from the forgot password page.
+          </p>
+          <button
+            onClick={() => navigate('/forgot-password')}
+            className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3.5 rounded-xl transition-all"
+          >
+            Go to Forgot Password
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -187,12 +215,14 @@ export default function ResetPassword() {
                 type="email"
                 name="email"
                 value={formData.email}
-                onChange={handleInputChange}
-                required
-                className="w-full px-4 py-3 rounded-xl bg-[#F8F9FC] dark:bg-[#0C0E14] border border-[#E2E6F0] dark:border-[#272A38] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-[#07090f] dark:text-[#F0F2FF]"
+                readOnly
+                disabled
+                className="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-[#1A1D2E] border border-[#E2E6F0] dark:border-[#272A38] text-[#07090f] dark:text-[#F0F2FF] cursor-not-allowed opacity-75"
                 placeholder="you@example.com"
               />
-              {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+              <p className="mt-1.5 text-xs text-[#8890A8]">
+                Email cannot be changed
+              </p>
             </div>
 
             {/* OTP Field */}
@@ -224,8 +254,8 @@ export default function ResetPassword() {
                 />
               </div>
               {errors.otp && <p className="mt-1 text-xs text-red-500">{errors.otp}</p>}
-              <p className="mt-1.5 text-xs text-[#8890A8]">
-                Check your email for the 6-digit code (valid for 10 minutes)
+              <p className="mt-2 text-xs text-[#8890A8]">
+                OTP expires in 10 minutes
               </p>
             </div>
 
@@ -255,9 +285,6 @@ export default function ResetPassword() {
                 </button>
               </div>
               {errors.newPassword && <p className="mt-1 text-xs text-red-500">{errors.newPassword}</p>}
-              <p className="mt-1.5 text-xs text-[#8890A8]">
-                Min 8 characters, 1 uppercase, 1 lowercase, 1 number
-              </p>
             </div>
 
             {/* Confirm Password Field */}

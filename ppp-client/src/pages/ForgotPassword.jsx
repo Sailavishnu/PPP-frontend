@@ -22,22 +22,33 @@ export default function ForgotPassword() {
 
     try {
       const res = await authService.forgotPassword({ email });
-      setSubmitted(true);
-      toast.success('OTP sent! Check your email.');
       
-      // Redirect to reset password page after 2 seconds
-      setTimeout(() => {
-        navigate('/reset-password', { state: { email } });
-      }, 2000);
+      // If we get a success response with the email, user exists
+      if (res.data.email) {
+        setSubmitted(true);
+        toast.success('OTP sent! Check your email.');
+        
+        // Redirect to reset password page after 2 seconds
+        setTimeout(() => {
+          navigate('/reset-password', { state: { email } });
+        }, 2000);
+      } else {
+        // Generic response - user may not exist
+        toast.error('If this email is registered, you will receive an OTP. Please check your inbox or sign up first.');
+        setSubmitted(false);
+      }
     } catch (error) {
       console.error('Forgot password error:', error);
-      // Don't reveal if email exists or not for security
-      toast.success('If that email exists, you will receive an OTP shortly.');
-      setSubmitted(true);
+      const errorMessage = error.response?.data?.message;
       
-      setTimeout(() => {
-        navigate('/reset-password', { state: { email } });
-      }, 2000);
+      // Check if it's a Google user
+      if (errorMessage && errorMessage.includes('Google Sign-In')) {
+        toast.error('This account uses Google Sign-In. Please use "Continue with Google" button on the login page.');
+      } else {
+        // For security, don't reveal if email exists
+        toast.error('Email not found. Please sign up first or check your email address.');
+      }
+      setSubmitted(false);
     } finally {
       setLoading(false);
     }
