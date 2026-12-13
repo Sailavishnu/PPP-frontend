@@ -13,6 +13,10 @@ const LANGS = [
 export default function Step3Language({ data, onNext, onBack }) {
   const [lang, setLang] = useState(data.learningLanguage || '');
 
+  const handleSkip = () => {
+    onNext({ learningLanguage: null });
+  };
+
   return (
     <Card className="p-8">
       <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-2">What's your preferred coding language?</h2>
@@ -29,6 +33,9 @@ export default function Step3Language({ data, onNext, onBack }) {
       </div>
       <div className="flex gap-3">
         {onBack && <Button variant="secondary" onClick={onBack} className="flex-1">Back</Button>}
+        <Button variant="secondary" onClick={handleSkip} className="flex-1">
+          Skip for Now
+        </Button>
         <Button onClick={() => onNext({ learningLanguage: lang })} disabled={!lang} className="flex-1">Continue →</Button>
       </div>
     </Card>

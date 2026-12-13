@@ -12,6 +12,10 @@ const OPTIONS = [
 export default function Step5Time({ data, onNext, onBack, saving }) {
   const [hours, setHours] = useState(data.dailyHours || null);
 
+  const handleSkip = () => {
+    onNext({ dailyHours: null });
+  };
+
   return (
     <Card className="p-8">
       <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-2">How many hours can you dedicate daily?</h2>
@@ -28,6 +32,9 @@ export default function Step5Time({ data, onNext, onBack, saving }) {
       </div>
       <div className="flex gap-3">
         {onBack && <Button variant="secondary" onClick={onBack} disabled={saving} className="flex-1">Back</Button>}
+        <Button variant="secondary" onClick={handleSkip} disabled={saving} className="flex-1">
+          Skip for Now
+        </Button>
         <Button onClick={() => onNext({ dailyHours: hours })} disabled={!hours || saving} className="flex-1">
           Next →
         </Button>

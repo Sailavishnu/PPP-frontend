@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Card from '../../components/common/Card';
 import { useCardAnimate } from '../../hooks/useCardAnimate';
 import Badge from '../../components/common/Badge';
@@ -7,15 +8,22 @@ import { useAuthStore } from '../../store/authStore';
 import { getRank } from '../../utils/uiMeta';
 import { getNextRank, xpProgress } from '../../data/mockData';
 import { updateProfile } from '../../services/authService';
-import { Flame, BookOpen, Target, Star, Save, X } from 'lucide-react';
+import { Flame, BookOpen, Target, Star, Save, X, AlertCircle, Settings } from 'lucide-react';
 
 export default function Profile() {
   const { user, updateUser } = useAuthStore();
+  const navigate = useNavigate();
   const skills = user?.skillVector ?? { dsa: 0.55, aptitude: 0.60, coreCS: 0.45, oops: 0.50, communication: 0.65 };
   const xp = user?.xp ?? 0;
   const rank = getRank(xp);
   const next = getNextRank(xp);
   const pct = xpProgress(xp);
+
+  // Check if profile is incomplete
+  const isProfileIncomplete = !user?.targetCompanies?.length || 
+                              !user?.learningLanguage || 
+                              !user?.comfortLevel || 
+                              !user?.dailyHours;
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving]   = useState(false);
@@ -90,6 +98,34 @@ export default function Profile() {
           {!editing && <Button variant="secondary" size="sm" onClick={() => setEditing(true)} className="sm:self-start">Edit Profile</Button>}
         </div>
       </Card>
+
+      {/* Profile Incomplete Alert */}
+      {isProfileIncomplete && !editing && (
+        <Card className="p-5 bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <AlertCircle className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-200 mb-1">
+                Complete Your Profile
+              </h3>
+              <p className="text-sm text-amber-800 dark:text-amber-300 mb-3">
+                You skipped some onboarding steps. Complete your profile to get personalized recommendations and better study plans.
+              </p>
+              <Button 
+                variant="primary" 
+                size="sm"
+                onClick={() => navigate('/onboarding/2')}
+                className="bg-amber-600 hover:bg-amber-700"
+              >
+                <Settings size={14} className="inline mr-1" />
+                Complete Profile Setup
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Bio + edit panel */}
       <Card i={0} className="p-6 space-y-4">
@@ -194,12 +230,83 @@ export default function Profile() {
         </div>
       </Card>
 
+      {/* Learning Preferences */}
       <Card i={0} className="p-6">
-        <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Target Companies</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Learning Preferences</h2>
+          {!editing && (
+            <button 
+              onClick={() => navigate('/onboarding/3')}
+              className="text-xs text-indigo-500 hover:text-indigo-600 font-medium"
+            >
+              Update
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div className="text-xs text-[#8890A8] mb-1">Preferred Language</div>
+            <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">
+              {user?.learningLanguage ? (
+                <span className="capitalize">{user.learningLanguage}</span>
+              ) : (
+                <span className="italic text-[#8890A8]">Not set</span>
+              )}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-[#8890A8] mb-1">DSA Comfort Level</div>
+            <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">
+              {user?.comfortLevel ? (
+                <span className="capitalize">{user.comfortLevel}</span>
+              ) : (
+                <span className="italic text-[#8890A8]">Not set</span>
+              )}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-[#8890A8] mb-1">Daily Study Goal</div>
+            <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">
+              {user?.dailyHours ? (
+                <span>{user.dailyHours} hour{user.dailyHours > 1 ? 's' : ''}/day</span>
+              ) : (
+                <span className="italic text-[#8890A8]">Not set</span>
+              )}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-[#8890A8] mb-1">Target Date</div>
+            <div className="text-sm font-medium text-[#07090f] dark:text-[#F0F2FF]">
+              {user?.targetDate ? (
+                <span>{new Date(user.targetDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+              ) : (
+                <span className="italic text-[#8890A8]">Not set</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <Card i={0} className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Target Companies</h2>
+          {!editing && (
+            <button 
+              onClick={() => navigate('/onboarding/2')}
+              className="text-xs text-indigo-500 hover:text-indigo-600 font-medium"
+            >
+              Update
+            </button>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
-          {(user?.targetCompanies?.length ? user.targetCompanies : ['TCS', 'Infosys', 'Amazon']).map(c => (
-            <Badge key={c} variant="accent">{c}</Badge>
-          ))}
+          {user?.targetCompanies?.length ? (
+            user.targetCompanies.map(c => (
+              <Badge key={c} variant="accent">{c}</Badge>
+            ))
+          ) : (
+            <span className="text-sm italic text-[#8890A8]">No target companies set</span>
+          )}
         </div>
       </Card>
     </div>

@@ -6,6 +6,10 @@ import Input from '../../components/common/Input';
 export default function Step2Date({ data, onNext, onBack }) {
   const [date, setDate] = useState(data.targetDate || '');
 
+  const handleSkip = () => {
+    onNext({ targetDate: null });
+  };
+
   return (
     <Card className="p-8">
       <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-2">When is your target placement drive?</h2>
@@ -21,6 +25,9 @@ export default function Step2Date({ data, onNext, onBack }) {
       </div>
       <div className="flex gap-3">
         {onBack && <Button variant="secondary" onClick={onBack} className="flex-1">Back</Button>}
+        <Button variant="secondary" onClick={handleSkip} className="flex-1">
+          Skip for Now
+        </Button>
         <Button onClick={() => onNext({ targetDate: date })} disabled={!date} className="flex-1">Continue →</Button>
       </div>
     </Card>

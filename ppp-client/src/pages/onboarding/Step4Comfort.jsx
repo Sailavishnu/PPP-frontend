@@ -12,6 +12,10 @@ const LEVELS = [
 export default function Step4Comfort({ data, onNext, onBack }) {
   const [level, setLevel] = useState(data.comfortLevel || '');
 
+  const handleSkip = () => {
+    onNext({ comfortLevel: null });
+  };
+
   return (
     <Card className="p-8">
       <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-2">How comfortable are you with DSA right now?</h2>
@@ -31,6 +35,9 @@ export default function Step4Comfort({ data, onNext, onBack }) {
       </div>
       <div className="flex gap-3">
         {onBack && <Button variant="secondary" onClick={onBack} className="flex-1">Back</Button>}
+        <Button variant="secondary" onClick={handleSkip} className="flex-1">
+          Skip for Now
+        </Button>
         <Button onClick={() => onNext({ comfortLevel: level })} disabled={!level} className="flex-1">Continue →</Button>
       </div>
     </Card>

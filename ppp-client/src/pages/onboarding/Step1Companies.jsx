@@ -21,6 +21,10 @@ export default function Step1Companies({ data, onNext, onBack }) {
 
   const toggle = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
 
+  const handleSkip = () => {
+    onNext({ targetCompanies: [] });
+  };
+
   return (
     <Card className="p-8">
       <h2 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-2">Which companies are you targeting?</h2>
@@ -40,6 +44,9 @@ export default function Step1Companies({ data, onNext, onBack }) {
       </div>
       <div className="flex gap-3">
         {onBack && <Button variant="secondary" onClick={onBack} className="flex-1">Back</Button>}
+        <Button variant="secondary" onClick={handleSkip} className="flex-1">
+          Skip for Now
+        </Button>
         <Button onClick={() => onNext({ targetCompanies: selected })} disabled={selected.length === 0} className="flex-1">
           Continue →
         </Button>

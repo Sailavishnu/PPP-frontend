@@ -96,8 +96,12 @@ export default function Step1Profile({ data, onNext }) {
             <input
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              maxLength={15}
+              onChange={(e) => {
+                // Only allow digits and limit to 10 characters
+                const value = e.target.value.replace(/\D/g, '');
+                setPhone(value.slice(0, 10));
+              }}
+              maxLength={10}
               className="w-full pl-11 pr-4 py-3 rounded-xl bg-[#F8F9FC] dark:bg-[#0C0E14] border border-[#E2E6F0] dark:border-[#272A38] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-[#07090f] dark:text-[#F0F2FF]"
               placeholder="10-digit mobile number"
             />

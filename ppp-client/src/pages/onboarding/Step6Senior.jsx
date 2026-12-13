@@ -14,6 +14,10 @@ export default function Step6Senior({ data, onNext, onBack, saving }) {
   const canFinish = isSenior === false
     || (isSenior === true && company.trim() && jobRole.trim() && gradYear);
 
+  const handleSkip = () => {
+    onNext({ isSenior: false });
+  };
+
   function handleFinish() {
     if (isSenior === false) {
       onNext({ isSenior: false });
@@ -73,6 +77,9 @@ export default function Step6Senior({ data, onNext, onBack, saving }) {
 
       <div className="flex gap-3">
         {onBack && <Button variant="secondary" onClick={onBack} disabled={saving} className="flex-1">Back</Button>}
+        <Button variant="secondary" onClick={handleSkip} disabled={saving} className="flex-1">
+          Skip for Now
+        </Button>
         <Button onClick={handleFinish} disabled={!canFinish || saving} className="flex-1">
           {saving ? 'Saving…' : "Let's Go 🚀"}
         </Button>
