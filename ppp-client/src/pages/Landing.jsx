@@ -230,23 +230,16 @@ export default function Landing() {
       <canvas id="bg-canvas" ref={canvasRef}></canvas>
       
       {/* TopNavBar */}
-      <nav className="fixed top-0 w-full z-50 bg-surface/30 backdrop-blur-xl border-b border-white/10 transition-all duration-300 py-4" id="main-nav" ref={navRef}>
-        <div className="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
-          <div className="flex items-center gap-3 group cursor-pointer">
-            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">P</div>
-            <span className="font-headline-sm text-lg md:text-headline-sm font-bold text-on-surface">Placement Prep</span>
-          </div>
-          <div className="hidden md:flex items-center gap-8">
-            <a className="text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md" href="#platform">Platform</a>
-            <a className="text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md" href="#features">Features</a>
-            <a className="text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md" href="#companies">Companies</a>
-            <a className="text-on-surface-variant hover:text-on-surface transition-colors font-body-md text-body-md" href="#about">About</a>
+      <nav className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-white/10 transition-all duration-300" ref={navRef}>
+        <div className="flex justify-between items-center px-6 md:px-12 py-4 max-w-7xl mx-auto">
+          <div className="text-xl md:text-2xl font-bold text-white">
+            Placement Prep Platform
           </div>
           <button 
             onClick={() => setShowAuthModal(true)}
-            className="btn-pulse bg-surface-container-highest hover:bg-surface-container-high text-on-surface px-4 md:px-6 py-2 md:py-2.5 rounded-full font-label-md text-label-md flex items-center gap-2 transition-all hover:scale-105 active:scale-95 border border-white/5 cursor-pointer"
+            className="bg-white hover:bg-gray-100 text-black font-semibold px-6 py-2.5 rounded-lg transition-all hover:scale-105 active:scale-95"
           >
-            <span>Get Started</span>
+            Login / Sign Up
           </button>
         </div>
       </nav>
