@@ -57,9 +57,8 @@ export default function AuthModal({ onClose }) {
 
     try {
       await authService.register(formData);
-      toast.success('Registration successful! You can now log in.');
-      setMode('login');
-      setFormData({ ...formData, password: '' });
+      toast.success('Account created! Please check your email to verify your account.');
+      if (onClose) onClose();
     } catch (error) {
       console.error('Register error:', error.response?.data || error);
       const errorMsg = error.response?.data?.message || 'Registration failed';
@@ -95,7 +94,9 @@ export default function AuthModal({ onClose }) {
       console.error('Login error:', error.response?.data || error);
       const errorData = error.response?.data;
       
-      if (errorData?.isGoogleUser) {
+      if (errorData?.emailNotVerified) {
+        toast.error('Please verify your email before logging in. Check your inbox!');
+      } else if (errorData?.isGoogleUser) {
         toast.error('This account uses Google Sign-In. Please use the Google button.');
       } else {
         toast.error(errorData?.message || 'Invalid email or password');
