@@ -8,9 +8,9 @@ import { useUsersStore } from '../../store/usersStore';
 import { updateProfile } from '../../services/authService';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
-import { Sun, Moon, Ban } from 'lucide-react';
+import { Sun, Moon, Ban, Lock, Trash2, AlertTriangle, Eye, EyeOff } from 'lucide-react';
 
-const TABS = ['Account', 'Preferences', 'Notifications', 'Privacy', 'Blocked', 'Connected'];
+const TABS = ['Account', 'Personal', 'Preferences', 'Notifications', 'Privacy', 'Blocked', 'Connected'];
 
 export default function Settings() {
   const [tab, setTab] = useState('Account');
@@ -34,6 +34,7 @@ export default function Settings() {
       </div>
 
       {tab === 'Account'      && <AccountTab user={user} />}
+      {tab === 'Personal'     && <PersonalTab />}
       {tab === 'Preferences'  && <PreferencesTab theme={theme} setTheme={setTheme} user={user} />}
       {tab === 'Notifications' && <NotificationsTab />}
       {tab === 'Privacy'      && <PrivacyTab />}
@@ -55,11 +56,6 @@ function AccountTab({ user }) {
   const [targetGradYear, setTargetGradYear] = useState(user?.targetGradYear ?? '');
   const [savingProfile,  setSavingProfile]  = useState(false);
 
-
-
-  // Delete account
-  const [deleting, setDeleting] = useState(false);
-
   const saveProfile = async () => {
     setSavingProfile(true);
     try {
@@ -70,23 +66,6 @@ function AccountTab({ user }) {
       toast.error(err?.response?.data?.message || 'Failed to save profile');
     } finally {
       setSavingProfile(false);
-    }
-  };
-
-
-
-  const deleteAccount = async () => {
-    if (!window.confirm('Are you sure? This will permanently delete your account and all data. This cannot be undone.')) return;
-    const reason = window.prompt('Please tell us why you\'re leaving (optional):') ?? '';
-    setDeleting(true);
-    try {
-      await api.delete('/auth/delete-account', { data: { reason } });
-      toast.success('Account deleted');
-      useAuthStore.getState().logout();
-      window.location.href = '/';
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to delete account');
-      setDeleting(false);
     }
   };
 
@@ -113,15 +92,251 @@ function AccountTab({ user }) {
           </Button>
         </div>
       </Card>
+    </div>
+  );
+}
 
+// ── Personal Tab (Security) ───────────────────────────────────────────────────
 
+function PersonalTab() {
+  const { logout } = useAuthStore();
+  
+  // Change Password
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
-      <Card className="p-6 border-red-200 dark:border-red-800">
-        <h2 className="font-semibold text-red-600 dark:text-red-400 mb-2">Danger Zone</h2>
-        <p className="text-sm text-[#3d4468] dark:text-[#8890A8] mb-4">Once you delete your account, all progress and data will be permanently lost.</p>
-        <Button variant="danger" size="sm" onClick={deleteAccount} disabled={deleting}>
-          {deleting ? 'Deleting…' : 'Delete Account'}
-        </Button>
+  // Delete Account
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  const validatePassword = (password) => {
+    if (!password) return 'Password is required';
+    if (password.length < 8) return 'Password must be at least 8 characters';
+    if (!/(?=.*[a-z])/.test(password)) return 'Must contain a lowercase letter';
+    if (!/(?=.*[A-Z])/.test(password)) return 'Must contain an uppercase letter';
+    if (!/(?=.*\d)/.test(password)) return 'Must contain a number';
+    return '';
+  };
+
+  const handleChangePassword = async () => {
+    setPasswordError('');
+
+    // Validation
+    if (!currentPassword) {
+      setPasswordError('Current password is required');
+      toast.error('Current password is required');
+      return;
+    }
+
+    const newPassError = validatePassword(newPassword);
+    if (newPassError) {
+      setPasswordError(newPassError);
+      toast.error(newPassError);
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Passwords do not match');
+      toast.error('Passwords do not match');
+      return;
+    }
+
+    if (currentPassword === newPassword) {
+      setPasswordError('New password must be different from current password');
+      toast.error('New password must be different');
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      await api.put('/auth/change-password', {
+        currentPassword,
+        newPassword,
+      });
+      toast.success('Password changed successfully! Please login again.');
+      
+      // Clear fields
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      
+      // Logout user to force re-login with new password
+      setTimeout(() => {
+        logout();
+        window.location.href = '/login';
+      }, 2000);
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to change password';
+      setPasswordError(message);
+      toast.error(message);
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmation !== 'DELETE') {
+      toast.error('Please type DELETE to confirm');
+      return;
+    }
+
+    if (!window.confirm('⚠️ FINAL WARNING: This action cannot be undone. All your data will be permanently deleted. Are you absolutely sure?')) {
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      await api.delete('/auth/delete-account');
+      toast.success('Account deleted successfully');
+      logout();
+      window.location.href = '/';
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to delete account');
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-lg space-y-6">
+      {/* Change Password */}
+      <Card className="p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <Lock className="w-5 h-5 text-indigo-500" />
+          <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF]">Change Password</h2>
+        </div>
+        <p className="text-sm text-[#3d4468] dark:text-[#8890A8] mb-6">
+          Update your password to keep your account secure
+        </p>
+
+        {passwordError && (
+          <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
+            {passwordError}
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {/* Current Password */}
+          <div>
+            <label className="block text-sm font-medium text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              Current Password
+            </label>
+            <div className="relative">
+              <input
+                type={showCurrent ? 'text' : 'password'}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full px-4 py-3 pr-12 rounded-xl bg-[#F8F9FC] dark:bg-[#0C0E14] border border-[#E2E6F0] dark:border-[#272A38] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-[#07090f] dark:text-[#F0F2FF]"
+                placeholder="Enter current password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrent(!showCurrent)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8890A8] hover:text-[#4B5168] transition-colors"
+              >
+                {showCurrent ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+          </div>
+
+          {/* New Password */}
+          <div>
+            <label className="block text-sm font-medium text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              New Password
+            </label>
+            <div className="relative">
+              <input
+                type={showNew ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full px-4 py-3 pr-12 rounded-xl bg-[#F8F9FC] dark:bg-[#0C0E14] border border-[#E2E6F0] dark:border-[#272A38] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-[#07090f] dark:text-[#F0F2FF]"
+                placeholder="Enter new password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNew(!showNew)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8890A8] hover:text-[#4B5168] transition-colors"
+              >
+                {showNew ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-[#8890A8]">
+              Must be 8+ characters with uppercase, lowercase, and number
+            </p>
+          </div>
+
+          {/* Confirm Password */}
+          <div>
+            <label className="block text-sm font-medium text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              Confirm New Password
+            </label>
+            <div className="relative">
+              <input
+                type={showConfirm ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full px-4 py-3 pr-12 rounded-xl bg-[#F8F9FC] dark:bg-[#0C0E14] border border-[#E2E6F0] dark:border-[#272A38] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-[#07090f] dark:text-[#F0F2FF]"
+                placeholder="Confirm new password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm(!showConfirm)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8890A8] hover:text-[#4B5168] transition-colors"
+              >
+                {showConfirm ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
+          </div>
+
+          <Button 
+            className="w-full" 
+            onClick={handleChangePassword} 
+            disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}
+          >
+            {changingPassword ? 'Changing Password...' : 'Change Password'}
+          </Button>
+        </div>
+      </Card>
+
+      {/* Delete Account - Danger Zone */}
+      <Card className="p-6 border-2 border-red-200 dark:border-red-800">
+        <div className="flex items-center gap-2 mb-2">
+          <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
+          <h2 className="font-semibold text-red-600 dark:text-red-400">Danger Zone</h2>
+        </div>
+        <p className="text-sm text-[#3d4468] dark:text-[#8890A8] mb-4">
+          Once you delete your account, there is no going back. All your progress, data, and history will be permanently erased.
+        </p>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              Type <span className="font-bold text-red-600">DELETE</span> to confirm
+            </label>
+            <input
+              type="text"
+              value={deleteConfirmation}
+              onChange={(e) => setDeleteConfirmation(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-[#F8F9FC] dark:bg-[#0C0E14] border-2 border-red-200 dark:border-red-800 focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all text-[#07090f] dark:text-[#F0F2FF]"
+              placeholder="Type DELETE"
+            />
+          </div>
+
+          <Button 
+            variant="danger" 
+            className="w-full flex items-center justify-center gap-2" 
+            onClick={handleDeleteAccount}
+            disabled={deleteConfirmation !== 'DELETE' || deleting}
+          >
+            <Trash2 size={16} />
+            {deleting ? 'Deleting Account...' : 'Permanently Delete Account'}
+          </Button>
+        </div>
       </Card>
     </div>
   );
