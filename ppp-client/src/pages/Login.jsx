@@ -55,7 +55,12 @@ export default function Login() {
 
   const validateEmail = (email) => {
     if (!email.trim()) return 'Email is required';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Please enter a valid email';
+    // More permissive email regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      console.log('Email validation failed for:', email);
+      return 'Please enter a valid email';
+    }
     return '';
   };
 
@@ -128,7 +133,29 @@ export default function Login() {
       setFormData({ ...formData, password: '' });
     } catch (error) {
       setLoading(false);
-      const errorMessage = error.response?.data?.message || 'Registration failed. Please try again.';
+      const errorData = error.response?.data;
+      
+      // Handle backend validation errors (Joi)
+      if (errorData?.details && Array.isArray(errorData.details)) {
+        console.log('Backend validation errors:', errorData.details);
+        const validationErrors = { name: '', email: '', password: '', otp: '' };
+        errorData.details.forEach(detail => {
+          if (detail.path === 'name') {
+            validationErrors.name = detail.message;
+            toast.error(detail.message);
+          } else if (detail.path === 'email') {
+            validationErrors.email = detail.message;
+            toast.error(detail.message);
+          } else if (detail.path === 'password') {
+            validationErrors.password = detail.message;
+            toast.error(detail.message);
+          }
+        });
+        setErrors(validationErrors);
+        return;
+      }
+      
+      const errorMessage = errorData?.message || 'Registration failed. Please try again.';
       toast.error(errorMessage);
       
       if (errorMessage.toLowerCase().includes('already registered') || errorMessage.toLowerCase().includes('already exists')) {
@@ -143,12 +170,15 @@ export default function Login() {
     console.log('Login attempt started');
     
     const emailError = validateEmail(formData.email);
-    const passwordError = formData.password ? '' : 'Password is required';
+    const passwordError = validatePassword(formData.password);
     
     setErrors({ name: '', email: emailError, password: passwordError, otp: '' });
     
     if (emailError || passwordError) {
       console.log('Validation failed:', { emailError, passwordError });
+      // Show specific error in toast
+      if (emailError) toast.error(emailError);
+      if (passwordError) toast.error(passwordError);
       return;
     }
 
@@ -172,7 +202,35 @@ export default function Login() {
       setLoading(false);
       const errorData = error.response?.data;
       
-      if (errorData?.emailNotVerified) {
+      // Handle backend validation errors (Joi)
+      if (errorData?.details && Array.isArray(errorData.details)) {
+        console.log('Backend validation errors:', errorData.details);
+        const validationErrors = { name: '', email: '', password: '', otp: '' };
+        errorData.details.forEach(detail => {
+          if (detail.path === 'email') {
+            validationErrors.email = detail.message;
+            toast.error(detail.message);
+          } else if (detail.path === 'password') {
+            validationErrors.password = detail.message;
+            toast.error(detail.message);
+          }
+        });
+        setErrors(validationErrors);
+        return;
+      }
+      
+      if (errorData?.emailNotRegistered) {
+        console.log('Email not registered, switching to signup mode');
+        toast.error('Email not registered. Please sign up first.');
+        setMode('register');
+        setFormData({ ...formData, password: '' }); // Clear password for signup
+        setErrors({
+          name: '',
+          email: '',
+          password: '',
+          otp: '',
+        });
+      } else if (errorData?.emailNotVerified) {
         console.log('Email not verified, switching to OTP mode');
         toast.error('Please verify your email first');
         setMode('verify-otp');
@@ -280,7 +338,7 @@ export default function Login() {
 
           {/* OTP Verification Mode */}
           {mode === 'verify-otp' && (
-            <form onSubmit={handleVerifyOTP} className="space-y-5">
+            <form onSubmit={handleVerifyOTP} noValidate className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-gray-900 mb-2">
                   Verification Code
@@ -337,7 +395,7 @@ export default function Login() {
 
           {/* Login/Register Mode */}
           {mode !== 'verify-otp' && (
-            <form onSubmit={mode === 'login' ? handleLogin : handleRegister} className="space-y-5">
+            <form onSubmit={mode === 'login' ? handleLogin : handleRegister} noValidate className="space-y-5">
               {mode === 'register' && (
                 <div>
                   <label className="block text-sm font-medium text-gray-900 mb-2">
