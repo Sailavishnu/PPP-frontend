@@ -18,28 +18,42 @@ export default function Settings() {
   const { user } = useAuthStore();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-5xl mx-auto">
+      {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Settings</h1>
-        <p className="text-[#3d4468] dark:text-[#8890A8] text-sm mt-1">Manage your account and preferences</p>
+        <h1 className="text-3xl font-bold text-[#07090f] dark:text-[#F0F2FF]">Settings</h1>
+        <p className="text-sm text-[#8890A8] mt-1">Manage your account, preferences, and privacy settings</p>
       </div>
 
-      <div className="flex gap-2 border-b border-[#E2E6F0] dark:border-[#272A38] overflow-x-auto">
-        {TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-all -mb-px whitespace-nowrap ${tab === t ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-[#3d4468] dark:text-[#8890A8] hover:text-[#4B5168]'}`}>
-            {t}
-          </button>
-        ))}
+      {/* Modern Tabs */}
+      <div className="bg-white dark:bg-[#13151E] rounded-2xl border border-[#E2E6F0] dark:border-[#272A38] p-2 shadow-sm">
+        <div className="flex gap-1 overflow-x-auto scrollbar-hide">
+          {TABS.map(t => (
+            <button 
+              key={t} 
+              onClick={() => setTab(t)}
+              className={`px-5 py-2.5 text-sm font-semibold rounded-xl transition-all whitespace-nowrap ${
+                tab === t 
+                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30' 
+                  : 'text-[#3d4468] dark:text-[#8890A8] hover:bg-[#F8F9FC] dark:hover:bg-[#1a1a2e]'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {tab === 'Account'      && <AccountTab user={user} />}
-      {tab === 'Personal'     && <PersonalTab />}
-      {tab === 'Preferences'  && <PreferencesTab theme={theme} setTheme={setTheme} user={user} />}
-      {tab === 'Notifications' && <NotificationsTab />}
-      {tab === 'Privacy'      && <PrivacyTab />}
-      {tab === 'Blocked'      && <BlockedPanel />}
-      {tab === 'Connected'    && <ConnectedTab />}
+      {/* Tab Content */}
+      <div>
+        {tab === 'Account'      && <AccountTab user={user} />}
+        {tab === 'Personal'     && <PersonalTab />}
+        {tab === 'Preferences'  && <PreferencesTab theme={theme} setTheme={setTheme} user={user} />}
+        {tab === 'Notifications' && <NotificationsTab />}
+        {tab === 'Privacy'      && <PrivacyTab />}
+        {tab === 'Blocked'      && <BlockedPanel />}
+        {tab === 'Connected'    && <ConnectedTab />}
+      </div>
     </div>
   );
 }
@@ -61,7 +75,7 @@ function AccountTab({ user }) {
     try {
       const res = await updateProfile({ name, college, branch, targetGradYear });
       updateUser(res.data.user ?? { name, college, branch, targetGradYear });
-      toast.success('Profile updated');
+      toast.success('Profile updated successfully!');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to save profile');
     } finally {
@@ -70,25 +84,95 @@ function AccountTab({ user }) {
   };
 
   return (
-    <div className="max-w-lg space-y-4">
-      <Card className="p-6">
-        <h2 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-4">Profile Information</h2>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-2xl font-bold">
-            {user?.name?.[0] ?? 'U'}
+    <div className="max-w-3xl space-y-6">
+      <Card className="p-8">
+        <h2 className="text-xl font-bold text-[#07090f] dark:text-[#F0F2FF] mb-6">Profile Information</h2>
+        
+        {/* Avatar Section */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-8 pb-8 border-b border-[#E2E6F0] dark:border-[#272A38]">
+          <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-violet-600 flex items-center justify-center text-white text-4xl font-bold shadow-xl">
+            {user?.name?.[0]?.toUpperCase() ?? 'U'}
           </div>
-          <Button variant="secondary" size="sm">Change Photo</Button>
+          <div className="flex-1">
+            <h3 className="font-semibold text-[#07090f] dark:text-[#F0F2FF] mb-1">Profile Picture</h3>
+            <p className="text-sm text-[#8890A8] mb-3">Update your avatar to personalize your profile</p>
+            <Button variant="secondary" size="sm">
+              Change Photo
+            </Button>
+          </div>
         </div>
-        <div className="space-y-4">
-          <Input label="Full Name"        value={name}           onChange={e => setName(e.target.value)} />
-          <Input label="Email"            type="email"           defaultValue={user?.email} disabled />
-          <Input label="College"          value={college}        onChange={e => setCollege(e.target.value)} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Branch"          value={branch}         onChange={e => setBranch(e.target.value)} />
-            <Input label="Target Grad Year" value={targetGradYear} onChange={e => setTargetGradYear(e.target.value)} />
+
+        {/* Form Fields */}
+        <div className="space-y-5">
+          <div>
+            <label className="block text-sm font-semibold text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              Full Name
+            </label>
+            <Input 
+              value={name} 
+              onChange={e => setName(e.target.value)}
+              className="text-base"
+              placeholder="Your full name"
+            />
           </div>
-          <Button className="w-full" onClick={saveProfile} disabled={savingProfile}>
-            {savingProfile ? 'Saving…' : 'Save Changes'}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              Email Address
+            </label>
+            <Input 
+              type="email" 
+              defaultValue={user?.email} 
+              disabled 
+              className="text-base bg-[#F8F9FC] dark:bg-[#0C0E14] cursor-not-allowed opacity-60"
+            />
+            <p className="text-xs text-[#8890A8] mt-1.5">Email cannot be changed</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-sm font-semibold text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+                College
+              </label>
+              <Input 
+                value={college} 
+                onChange={e => setCollege(e.target.value)}
+                className="text-base"
+                placeholder="Your college name"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+                Branch
+              </label>
+              <Input 
+                value={branch} 
+                onChange={e => setBranch(e.target.value)}
+                className="text-base"
+                placeholder="Your branch"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-[#1e2340] dark:text-[#E2E6F0] mb-2">
+              Target Graduation Year
+            </label>
+            <Input 
+              value={targetGradYear} 
+              onChange={e => setTargetGradYear(e.target.value)}
+              className="text-base"
+              placeholder="2025"
+            />
+          </div>
+
+          <Button 
+            className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700" 
+            onClick={saveProfile} 
+            disabled={savingProfile}
+          >
+            {savingProfile ? 'Saving Changes...' : 'Save Changes'}
           </Button>
         </div>
       </Card>
